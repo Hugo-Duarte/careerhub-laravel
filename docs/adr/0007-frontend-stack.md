@@ -1,6 +1,6 @@
 # 0007. Frontend stack
 
-- Status: Accepted
+- Status: Accepted. The frontend directory conventions are superseded by [ADR 0010](0010-frontend-feature-based-architecture.md); all other decisions remain in force.
 - Date: 2026-12-01
 
 ## Decision

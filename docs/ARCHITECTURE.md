@@ -1,0 +1,167 @@
+# CareerHub — Application architecture
+
+**Baseline:** Laravel MVP | 1 December 2026
+
+This document describes the agreed architecture and intended conventions, not a verified inventory of implemented features. Individual decisions and their rationale live in `docs/adr/`. Setup and quality commands live in `README.md`. Agent workflow and approval rules live in `CLAUDE.md`.
+
+## 1. System overview
+
+CareerHub is a modular monolith with an independent React single-page application and a Laravel REST API in one Git repository. The browser accesses application data through the API; Laravel owns business rules, persistence, authorisation and external integrations. The .NET learning project is separate.
+
+```mermaid
+flowchart LR
+    UI[React SPA] -->|REST / JSON| API[Laravel API]
+    API --> DB[(PostgreSQL)]
+    API --> REED[Reed API]
+    API -. future .-> AI[AI provider TBD]
+```
+
+The current phase covers professional profiles, Reed search, manual and saved vacancies, deterministic suitability and application tracking. LLM assessments, embeddings, RAG and bounded tool calling are deferred, not removed from the MVP objectives. No separate AI service, microservices, scheduled jobs or automated applications.
+
+## 2. Repository structure
+
+```text
+careerhub-laravel/
+├── backend/              # Laravel API, Composer and PHPUnit
+├── frontend/             # React SPA, npm and frontend tests
+├── docker/postgres/      # Local database initialisation
+├── docs/                 # Architecture documentation
+│   └── adr/              # Individual architectural decisions
+├── .github/workflows/    # Backend, frontend and full-stack CI
+├── docker-compose.yml
+├── .env.example
+├── CLAUDE.md
+└── README.md
+```
+
+Both applications have independent dependencies, builds and tests. Preserve lockfiles and the approved dependency baseline. The folder layouts below are intended conventions; create directories and classes as features require them.
+
+## 3. Backend — Clean Architecture
+
+| Layer            | Responsibilities                                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Domain           | Plain PHP entities, value objects, enums and authoritative business rules. No Laravel, Eloquent or HTTP dependencies. |
+| Application      | Use cases, input/output DTOs and contracts. Coordinates operations using domain rules and abstractions.               |
+| Infrastructure   | Repository implementations, Eloquent models, persistence mappings and external provider adapters.                     |
+| Presentation     | Routes, invokable controllers, Form Requests and API Resources where appropriate.                                     |
+| Composition root | Laravel service providers bind contracts to implementations.                                                          |
+
+Source-code dependencies point inwards: Presentation → Application → Domain; Infrastructure implements inward-defined contracts. Runtime calls may reach infrastructure through those contracts. The domain never imports infrastructure.
+
+### Organisation
+
+Group related classes by business capability within each layer when useful. Example for a vacancy feature (illustrative names):
+
+```text
+backend/app/
+├── Domain/Vacancies/
+│   ├── Entities/
+│   └── ValueObjects/
+├── Application/Vacancies/
+│   ├── Contracts/
+│   ├── DTOs/
+│   └── UseCases/
+├── Infrastructure/
+│   ├── Persistence/Vacancies/
+│   │   ├── Models/
+│   │   ├── Repositories/
+│   │   └── Mappers/
+│   └── Integrations/Reed/
+├── Http/
+│   ├── Controllers/Vacancies/
+│   ├── Requests/Vacancies/
+│   └── Resources/Vacancies/
+└── Providers/
+```
+
+- Use one invokable controller per application endpoint. Validate and authorise the request, construct the input DTO, invoke the use case and transform its result into an HTTP response. No business or persistence logic in controllers.
+- Use explicit repository contracts and implementations for domain persistence. Contracts express application/domain needs, not generic CRUD abstractions. Keep Eloquent models inside infrastructure; use mappings where needed.
+- Use typed PHP, explicit return types and focused DTOs. Use cases may depend on domain objects and application contracts, not concrete infrastructure.
+- Keep external integrations behind application contracts. Map Reed payloads to internal representations before exposing them to use cases.
+- Introduce cross-repository transaction abstractions only when an actual atomic workflow requires them.
+- Retain the scaffold's infrastructure health check as implemented: the `CheckSystemHealth` use case, the `DatabaseHealthProbe` contract and its probe. Do not add a speculative domain model or further use cases to this simple infrastructure check.
+
+## 4. Frontend — feature-based architecture
+
+React, TypeScript (strict mode), Tailwind CSS, React Router, TanStack React Query and a shared native Fetch client are the approved stack.
+
+```text
+frontend/src/
+├── app/                  # Router, providers and dependency composition
+├── features/
+│   └── vacancies/
+│       ├── pages/
+│       ├── components/
+│       ├── hooks/
+│       ├── contracts/
+│       ├── repositories/
+│       ├── dtos/
+│       ├── useCases/     # When justified
+│       ├── models/       # When justified
+│       └── mappers/      # When justified
+└── shared/
+    ├── api/             # Shared Fetch client and HTTP errors
+    └── components/
+```
+
+| Component                  | Responsibility                                                               |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| Pages and components       | Render data and capture interaction; no direct HTTP calls.                   |
+| Hooks                      | Connect React lifecycle and React Query to application behaviour.            |
+| Use cases                  | Coordinate meaningful multi-step workflows; omit pure pass-through wrappers. |
+| Repository contracts       | Explicit TypeScript interfaces for data-access behaviour.                    |
+| Repository implementations | Call API endpoints using the shared client and map data when required.       |
+| DTOs                       | Typed request and response shapes matching the public backend API.           |
+| Models and mappers         | Optional frontend-specific representations and transformations.              |
+
+Dependency flow: component → hook → use case (if needed) → repository contract → implementation → shared HTTP client → Laravel API. Compose implementations at an appropriate boundary; no dependency-injection framework is required.
+
+Adopt this structure incrementally as relevant features are implemented (ADR 0010). The target location for the shared HTTP client is `src/shared/api/`. The existing scaffold code in `src/api/`, `src/components/` and `src/pages/` is not refactored solely to match the new structure.
+
+### API data contracts
+
+The **public REST API contract**, not the internal PHP application DTO, is the source of truth for frontend DTOs. Laravel request validation and response resources define the exposed data shape. TypeScript DTOs must match names, types, nullability and response envelopes. Keep them aligned when endpoints change. Use interfaces for repository contracts and typed DTOs (interfaces or type aliases as appropriate).
+
+Use an API DTO directly when it meets the UI's needs. Create separate models and mappers only when the representation genuinely differs (for example, converting an API timestamp into a Date). Avoid duplicating identical types or transforming fields without a reason. Automated OpenAPI-based generation is a possible future improvement, not an approved requirement.
+
+Use dedicated React Query hooks for server state and cache management; keep local UI state local. Handle loading, empty, error and success states. Do not duplicate authoritative suitability, permission or application-status rules in the browser. Do not call Reed or future AI providers directly from the browser.
+
+## 5. HTTP and authentication
+
+- Laravel serves the application API as JSON; no Blade-based application UI, Livewire or Inertia. React accesses backend functionality through REST endpoints and required Sanctum authentication endpoints.
+- Sanctum SPA cookie authentication uses stateful requests, CSRF protection and a same-origin development proxy. Authentication configuration is scaffolded; actual login and account behaviour remain feature work.
+- The Vite dev proxy routes `/api` and `/sanctum` to Laravel; use the shared Fetch client for credentials, CSRF and HTTP error handling. Production origins, cookie policy and HTTPS settings must be approved before deployment.
+- Authorise protected operations and scope persistence queries to the authenticated owner. Do not trust client-provided ownership identifiers. Do not leak sensitive errors.
+- Health probe: `GET /api/health` returns 200 when healthy and 503 when the database is unavailable, without internal error details.
+- API versioning, pagination, error envelopes, money/date representations and registration policy must be settled when needed; do not invent requirements.
+
+## 6. Persistence and integrations
+
+PostgreSQL 18 with pgvector available runs in Docker for local development. Laravel and React run independently on the host. The database port is bound to loopback, with a named persistent volume at `/var/lib/postgresql`. Use environment variables and gitignored local configuration.
+
+- Separate `careerhub` and `careerhub_test` databases; enforce test isolation before migrations or destructive operations. Integration tests must use dedicated servers and ports without reusing development servers.
+- Use migrations, constraints and transactions where warranted. The detailed schema will be designed with the features; do not add speculative tables.
+- Reed is the approved job-search provider. The API key stays server-side. Verify usage terms, storage permissions, rate limits and failure behaviour before live integration. Automated tests use fake adapters or HTTP mocks; live checks require explicit approval.
+- Suitability rules are deterministic, returning pass, fail or unknown for explicit criteria; no invented weighted score.
+- pgvector is available but enabling the extension and implementing embeddings are deferred. The AI provider and model choices remain open. Future AI integrations must use explicit contracts and validated outputs, source-linked evidence, bounded read-only tools and human review. Detailed AI architecture will be approved before implementation.
+
+## 7. Quality and verification
+
+| Scope    | Tools and expectations                                                                                                                                                               |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Backend  | PHPUnit for domain and use case unit tests, API and PostgreSQL persistence integration tests; Larastan level 8; Pint. Use camelCase test methods with `#[Test]`.                     |
+| Frontend | Vitest, React Testing Library and MSW; cover repository behaviour, mappings, use cases, hooks and components as appropriate. ESLint, formatting, type checking and production build. |
+| Browser  | Playwright mocked frontend checks and genuine full-stack journeys against Laravel and PostgreSQL. Backend external-provider fakes for full-stack tests.                              |
+| CI       | Backend, frontend and E2E GitHub Actions workflows; retain shared-config triggers and checks on main. No real external service calls or production secrets.                          |
+
+Include relevant negative, authorisation and failure cases alongside each feature. Keep test configuration isolated from the development database. Follow ADR 0005 for database safety. Report actual check results and never weaken tests to obtain a pass. Use the verified commands in README.md. CI success is evidence only after the workflow actually runs.
+
+## 8. Security and governance
+
+Keep credentials and real CV/personal data out of source control and logs. Use synthetic demo data; treat vacancy text and provider responses as untrusted input. No scraping, email sending, automated applications, multi-tenancy or scheduled jobs in the MVP.
+
+Significant architectural changes require engineering-owner approval and a new or superseding ADR. Do not refactor unrelated code merely to match an illustrative folder tree. This document does not authorise implementation, commits or changes to approved dependencies.
+
+## 9. Decision references
+
+Consult `docs/adr/README.md` (or the existing ADR index) and relevant records: 0002 API-only backend, 0003 Clean Architecture, 0004 PostgreSQL/pgvector, 0005 test isolation, 0006 Sanctum, 0007 frontend stack, 0008 testing/CI, 0009 dependencies/lockfiles, 0010 frontend feature-based architecture (supersedes only the frontend directory conventions of 0007 and the API client location in 0006). Reconcile any inconsistencies with the owner before changing an accepted decision.

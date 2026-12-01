@@ -1,6 +1,6 @@
 # CareerHub
 
-Personal job-search assistant (MVP). Laravel REST API in `backend/`, React + TypeScript SPA in `frontend/`, PostgreSQL 18 + pgvector in Docker. Architecture decisions are recorded in [`docs/adr/`](docs/adr/README.md).
+Personal job-search assistant (MVP). Laravel REST API in `backend/`, React + TypeScript SPA in `frontend/`, PostgreSQL 18 + pgvector in Docker. The application architecture is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); individual decisions are recorded in [`docs/adr/`](docs/adr/README.md).
 
 ## Prerequisites
 
