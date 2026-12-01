@@ -39,7 +39,7 @@ final class TestDatabaseGuardBootTest extends TestCase
         self::assertIsString($php);
 
         $process = new Process(
-            [$php, 'artisan', ...$command, '--no-interaction'],
+            [$php, 'artisan', ...$command, '--no-interaction', '--no-ansi'],
             dirname(__DIR__, 3),
             [
                 'APP_ENV' => 'testing',
@@ -50,10 +50,14 @@ final class TestDatabaseGuardBootTest extends TestCase
         );
         $process->run();
 
+        // Symfony Console word-wraps exception messages to the terminal width,
+        // which differs between machines and CI, so compare with whitespace collapsed.
+        $output = (string) preg_replace('/\s+/', ' ', $process->getOutput().$process->getErrorOutput());
+
         self::assertNotSame(0, $process->getExitCode());
         self::assertStringContainsString(
-            'Refusing to run in the testing environment against database "careerhub_guard_probe"',
-            $process->getOutput().$process->getErrorOutput(),
+            'Refusing to run in the testing environment against database "careerhub_guard_probe"; its name must end with "_test".',
+            $output,
         );
     }
 }
