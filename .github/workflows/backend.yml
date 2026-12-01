@@ -1,0 +1,88 @@
+name: Backend
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+      - 'docker-compose.yml'
+      - 'docker/**'
+      - '.env.example'
+      - '.editorconfig'
+      - '.gitattributes'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: careerhub
+          POSTGRES_PASSWORD: ci-only-password
+          # CI only ever has the dedicated test database.
+          POSTGRES_DB: careerhub_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U careerhub -d careerhub_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: careerhub
+      DB_PASSWORD: ci-only-password
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@2.40.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ runner.os }}-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies (from composer.lock)
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Validate composer.json and composer.lock
+        run: composer validate --strict
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Pint
+        run: composer lint
+
+      - name: Larastan
+        run: composer analyse
+
+      - name: PHPUnit (PostgreSQL careerhub_test)
+        run: composer test

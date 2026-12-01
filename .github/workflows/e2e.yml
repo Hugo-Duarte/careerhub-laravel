@@ -1,0 +1,91 @@
+name: E2E integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - '.github/workflows/e2e.yml'
+      - 'docker-compose.yml'
+      - 'docker/**'
+      - '.env.example'
+      - '.editorconfig'
+      - '.gitattributes'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: careerhub
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: careerhub_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U careerhub -d careerhub_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: careerhub
+      DB_PASSWORD: ci-only-password
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@2.40.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # The Playwright config starts Laravel on :8001 (APP_ENV=testing,
+      # careerhub_test, guarded) and Vite on :5174, migrating fresh first.
+      - name: E2E against real Laravel + PostgreSQL
+        working-directory: frontend
+        run: npm run test:e2e:integration
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-integration
+          path: frontend/playwright-report
+          retention-days: 7

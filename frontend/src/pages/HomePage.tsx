@@ -1,0 +1,10 @@
+import { HealthStatus } from '../components/HealthStatus'
+
+export function HomePage() {
+  return (
+    <main className="mx-auto max-w-2xl p-6">
+      <h1 className="mb-4 text-2xl font-semibold">CareerHub</h1>
+      <HealthStatus />
+    </main>
+  )
+}

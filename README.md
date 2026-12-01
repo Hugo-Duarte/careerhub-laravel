@@ -1,0 +1,58 @@
+# CareerHub
+
+Personal job-search assistant (MVP). Laravel REST API in `backend/`, React + TypeScript SPA in `frontend/`, PostgreSQL 18 + pgvector in Docker. Architecture decisions are recorded in [`docs/adr/`](docs/adr/README.md).
+
+## Prerequisites
+
+- PHP 8.4 with `pdo_pgsql`, Composer 2
+- Node.js 24+ (developed on 26) and npm
+- Docker Desktop (for PostgreSQL)
+
+## Setup
+
+```sh
+# 1. Database (loopback only, port 5432)
+cp .env.example .env              # choose a local-only POSTGRES_PASSWORD
+docker compose up -d              # creates databases careerhub and careerhub_test
+
+# 2. Backend
+cd backend
+composer install
+cp .env.example .env              # DB_PASSWORD must match POSTGRES_PASSWORD
+php artisan key:generate
+php artisan migrate               # development database (careerhub)
+php artisan serve                 # http://127.0.0.1:8000
+
+# 3. Frontend (second terminal)
+cd frontend
+npm ci
+npm run dev                       # http://127.0.0.1:5173, proxies /api and /sanctum to :8000
+```
+
+## Quality checks
+
+| Area | Command (run inside the folder) | Needs PostgreSQL |
+|---|---|---|
+| Backend style (Pint) | `composer lint` (fix: `composer format`) | no |
+| Backend static analysis (Larastan level 8) | `composer analyse` | no |
+| Backend tests (PHPUnit) | `composer test` | yes (`careerhub_test`) |
+| Frontend lint / format | `npm run lint`, `npm run format:check` | no |
+| Frontend type check / build | `npm run typecheck`, `npm run build` | no |
+| Frontend unit/component tests (Vitest + MSW) | `npm test` | no |
+| E2E, mocked API (Playwright) | `npx playwright install chromium` once, then `npm run test:e2e` | no |
+| E2E, real Laravel + PostgreSQL | `npm run test:e2e:integration` | yes (`careerhub_test`) |
+
+The integration E2E suite starts its own servers on dedicated ports (Laravel `127.0.0.1:8001`, Vite `127.0.0.1:5174`), runs `migrate:fresh` on `careerhub_test`, and never reuses running dev servers. It needs `backend/.env` (for `APP_KEY` and DB credentials). The launcher finds the real PHP executable even when `php` is a `.bat` shim (e.g. Laravel Herd on Windows); set `PHP_BINARY` to override.
+
+## Test database safety
+
+Tests can only run against a database whose name ends in `_test`:
+
+- `phpunit.xml` forces `APP_ENV=testing` and `DB_DATABASE=careerhub_test`.
+- In the `testing` environment the backend refuses to boot (before any migration, `RefreshDatabase` or `db:wipe`) unless the connection is PostgreSQL, the database name ends in `_test`, `DB_URL` is empty and config is not cached. See [ADR 0005](docs/adr/0005-dedicated-test-database-and-guard.md).
+
+If a run reports cached configuration, run `php artisan config:clear`.
+
+## CI
+
+GitHub Actions workflows in `.github/workflows/`: `backend.yml` (Pint, Larastan, PHPUnit on PostgreSQL), `frontend.yml` (lint, format, type check, Vitest, build, mocked Playwright) and `e2e.yml` (Playwright against real Laravel + PostgreSQL). No secrets are used and no external services are called.
