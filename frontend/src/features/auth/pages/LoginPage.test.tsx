@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { testUser } from '../../../mocks/handlers'
+import { testUser } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { createQueryClient } from '../../../app/queryClient'
 import { renderRoute } from '../../../test/render'
@@ -124,6 +124,18 @@ describe('LoginPage', () => {
   it('redirects an already signed-in user away from the login page', async () => {
     server.use(http.get('/api/user', () => HttpResponse.json({ data: testUser })))
     const { router } = renderRoute('/login')
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/')
+    })
+  })
+
+  it('ignores a return path that would leave the application', async () => {
+    server.use(http.get('/api/user', () => HttpResponse.json({ data: testUser })))
+    const { router } = renderRoute({
+      pathname: '/login',
+      state: { from: { pathname: '//evil.example/path', search: '', hash: '' } },
+    })
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/')

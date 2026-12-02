@@ -1,29 +1,19 @@
+import { ErrorAlert } from '../../../shared/components/ErrorAlert'
+import { LoadingStatus } from '../../../shared/components/LoadingStatus'
 import { useHealth } from '../hooks/useHealth'
 
 export function HealthStatus() {
   const { data, isPending, isError, refetch, isFetching } = useHealth()
 
   if (isPending) {
-    return (
-      <p role="status" className="text-slate-500">
-        Checking API status…
-      </p>
-    )
+    return <LoadingStatus>Checking API status…</LoadingStatus>
   }
 
   if (isError) {
     return (
-      <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
-        <p>The CareerHub API could not be reached.</p>
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          disabled={isFetching}
-          className="mt-2 rounded bg-red-700 px-3 py-1 text-white disabled:opacity-50"
-        >
-          Retry
-        </button>
-      </div>
+      <ErrorAlert onRetry={() => void refetch()} isRetrying={isFetching}>
+        The CareerHub API could not be reached.
+      </ErrorAlert>
     )
   }
 

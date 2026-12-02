@@ -1,18 +1,23 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { clearSessionData, currentUserQueryKey } from '../../../shared/session/sessionCache'
+import type { AuthRepositoryContract } from '../contracts/AuthRepositoryContract'
 import type { AuthenticatedUserDto } from '../dtos/AuthenticatedUserDto'
 import type { LoginRequestDto } from '../dtos/LoginRequestDto'
 import { useAuthRepository } from './authRepositoryContext'
 
-/** The authenticated user (null when signed out). Survives refreshes via the session cookie. */
-export function useCurrentUser() {
-  const repository = useAuthRepository()
-  return useQuery({
+function currentUserQuery(repository: AuthRepositoryContract) {
+  return queryOptions({
     queryKey: currentUserQueryKey,
     queryFn: () => repository.getCurrentUser(),
     retry: false,
     staleTime: Infinity,
   })
+}
+
+/** The authenticated user (null when signed out). Survives refreshes via the session cookie. */
+export function useCurrentUser() {
+  const repository = useAuthRepository()
+  return useQuery(currentUserQuery(repository))
 }
 
 export function useLogin() {
@@ -24,7 +29,7 @@ export function useLogin() {
     gcTime: 0,
     onSuccess: (user: AuthenticatedUserDto) => {
       clearSessionData(queryClient)
-      queryClient.setQueryData(currentUserQueryKey, user)
+      queryClient.setQueryData(currentUserQuery(repository).queryKey, user)
     },
   })
 }

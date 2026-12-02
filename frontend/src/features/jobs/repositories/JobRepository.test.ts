@@ -1,8 +1,8 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { testJob, testJobDetail, jobSearchResponse } from '../../../mocks/handlers'
+import { jobSearchResponse, testJob, testJobDetail } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
-import { ApiError } from '../../../shared/api/client'
+import { InvalidResponseError } from '../../../shared/api/client'
 import { JobRepository, toQueryString } from './JobRepository'
 
 const repository = new JobRepository()
@@ -54,7 +54,9 @@ describe('JobRepository.searchJobs', () => {
       ),
     )
 
-    await expect(repository.searchJobs({ keywords: 'php' })).rejects.toBeInstanceOf(ApiError)
+    await expect(repository.searchJobs({ keywords: 'php' })).rejects.toBeInstanceOf(
+      InvalidResponseError,
+    )
   })
 
   it('rejects a result whose listing URL is not a string', async () => {
@@ -64,7 +66,9 @@ describe('JobRepository.searchJobs', () => {
       ),
     )
 
-    await expect(repository.searchJobs({ keywords: 'php' })).rejects.toBeInstanceOf(ApiError)
+    await expect(repository.searchJobs({ keywords: 'php' })).rejects.toBeInstanceOf(
+      InvalidResponseError,
+    )
   })
 
   it('passes provider failures through as API errors', async () => {
@@ -112,6 +116,6 @@ describe('JobRepository.getJob', () => {
   ])('rejects a job with %s', async (_case, job) => {
     server.use(http.get('/api/jobs/:jobId', () => HttpResponse.json({ data: job })))
 
-    await expect(repository.getJob('1001')).rejects.toBeInstanceOf(ApiError)
+    await expect(repository.getJob('1001')).rejects.toBeInstanceOf(InvalidResponseError)
   })
 })

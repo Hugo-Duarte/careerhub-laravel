@@ -8,12 +8,15 @@ import type {
 } from '../dtos/ProfessionalProfileDto'
 
 export interface SkillFormState {
+  /** Client-only identity, so React keeps each row's inputs when another row is removed. */
+  rowId: number
   name: string
   category: SkillCategory
   yearsOfExperience: string
 }
 
 export interface EmploymentFormState {
+  rowId: number
   employer: string
   jobTitle: string
   location: string
@@ -38,12 +41,18 @@ export interface ProfileFormState {
   salaryMaxAnnual: string
 }
 
-export function emptySkill(): SkillFormState {
-  return { name: '', category: 'programming_language', yearsOfExperience: '' }
+/** The next row id not used by the given rows; derived from state, so rendering stays pure. */
+export function nextRowId(rows: readonly { rowId: number }[]): number {
+  return Math.max(-1, ...rows.map((row) => row.rowId)) + 1
 }
 
-export function emptyEmployment(): EmploymentFormState {
+export function emptySkill(rowId: number): SkillFormState {
+  return { rowId, name: '', category: 'programming_language', yearsOfExperience: '' }
+}
+
+export function emptyEmployment(rowId: number): EmploymentFormState {
   return {
+    rowId,
     employer: '',
     jobTitle: '',
     location: '',
@@ -59,12 +68,14 @@ export function toFormState(profile: ProfessionalProfileDto | null): ProfileForm
     headline: profile?.headline ?? '',
     currentRole: profile?.current_role ?? '',
     summary: profile?.summary ?? '',
-    skills: (profile?.skills ?? []).map((skill) => ({
+    skills: (profile?.skills ?? []).map((skill, index) => ({
+      rowId: index,
       name: skill.name,
       category: skill.category,
       yearsOfExperience: numberToInput(skill.years_of_experience),
     })),
-    employments: (profile?.employments ?? []).map((employment) => ({
+    employments: (profile?.employments ?? []).map((employment, index) => ({
+      rowId: index,
       employer: employment.employer,
       jobTitle: employment.job_title,
       location: employment.location ?? '',

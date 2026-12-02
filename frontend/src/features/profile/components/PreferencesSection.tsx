@@ -6,7 +6,7 @@ import {
 } from '../../../shared/employment/employmentTerms'
 import { workingArrangements } from '../dtos/ProfessionalProfileDto'
 import type { ProfileFormState } from '../mappers/profileFormMapper'
-import { CheckboxGroup, TextAreaField, TextField } from './FormFields'
+import { CheckboxGroup, TextAreaField, TextField } from '../../../shared/components/FormFields'
 import { sectionClass, type FieldErrors } from './formClasses'
 import { workingArrangementLabels } from './profileLabels'
 

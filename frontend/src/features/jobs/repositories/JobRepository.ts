@@ -1,4 +1,4 @@
-import { ApiError, apiRequest } from '../../../shared/api/client'
+import { ApiError, apiRequest, InvalidResponseError } from '../../../shared/api/client'
 import type { JobRepositoryContract } from '../contracts/JobRepositoryContract'
 import type { JobDetailDto, JobSearchRequestDto, JobSearchResponseDto } from '../dtos/JobDto'
 import { isJobDetailResponse, isJobSearchResponse } from './isJobResponse'
@@ -31,7 +31,7 @@ export class JobRepository implements JobRepositoryContract {
   async searchJobs(request: JobSearchRequestDto): Promise<JobSearchResponseDto> {
     const body = await apiRequest(`/api/jobs?${toQueryString(request)}`)
     if (!isJobSearchResponse(body)) {
-      throw new ApiError(200, 'Unexpected job search response.', body)
+      throw new InvalidResponseError('Unexpected job search response.', body)
     }
     return body
   }
@@ -47,7 +47,7 @@ export class JobRepository implements JobRepositoryContract {
       throw error
     }
     if (!isJobDetailResponse(body)) {
-      throw new ApiError(200, 'Unexpected job response.', body)
+      throw new InvalidResponseError('Unexpected job response.', body)
     }
     return body.data
   }

@@ -1,20 +1,16 @@
 import { useState, type SubmitEvent } from 'react'
 import { ApiError } from '../../../shared/api/client'
+import { isRecord, isString } from '../../../shared/api/typeGuards'
+import { validationErrors } from '../../../shared/api/validationErrors'
+import { Button } from '../../../shared/components/Button'
 import { useLogin } from '../hooks/useAuth'
 
-function firstValidationMessage(body: unknown): string | null {
-  if (typeof body !== 'object' || body === null) {
-    return null
+function validationMessage(error: ApiError): string | null {
+  const firstMessage = Object.values(validationErrors(error)).flat().at(0)
+  if (firstMessage !== undefined) {
+    return firstMessage
   }
-  const { errors, message } = body as Record<string, unknown>
-  if (typeof errors === 'object' && errors !== null) {
-    for (const messages of Object.values(errors as Record<string, unknown>)) {
-      if (Array.isArray(messages) && typeof messages[0] === 'string') {
-        return messages[0]
-      }
-    }
-  }
-  return typeof message === 'string' ? message : null
+  return isRecord(error.body) && isString(error.body.message) ? error.body.message : null
 }
 
 function loginErrorMessage(error: unknown): string {
@@ -23,7 +19,7 @@ function loginErrorMessage(error: unknown): string {
       return 'The CareerHub API could not be reached. Please try again.'
     }
     if (error.status === 422) {
-      return firstValidationMessage(error.body) ?? 'Please check your email address and password.'
+      return validationMessage(error) ?? 'Please check your email address and password.'
     }
     if (error.status === 429) {
       return 'Too many sign-in attempts. Please wait a minute and try again.'
@@ -90,13 +86,9 @@ export function LoginForm() {
         />
       </label>
 
-      <button
-        type="submit"
-        disabled={login.isPending}
-        className="rounded bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={login.isPending} variant="primary">
         {login.isPending ? 'Signing in…' : 'Sign in'}
-      </button>
+      </Button>
     </form>
   )
 }

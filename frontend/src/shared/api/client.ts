@@ -28,6 +28,17 @@ export class ApiError extends Error {
   }
 }
 
+/** The API responded successfully, but not in the documented response format. */
+export class InvalidResponseError extends Error {
+  readonly body: unknown
+
+  constructor(message: string, body: unknown) {
+    super(message)
+    this.name = 'InvalidResponseError'
+    this.body = body
+  }
+}
+
 /** Longer Retry-After waits are left to the user rather than retried automatically. */
 export const MAXIMUM_RETRY_AFTER_SECONDS = 30
 

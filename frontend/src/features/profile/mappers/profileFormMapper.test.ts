@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { testProfile } from '../../../mocks/handlers'
-import { emptyEmployment, emptySkill, toFormState, toProfileRequest } from './profileFormMapper'
+import { testProfile } from '../../../mocks/fixtures'
+import {
+  emptyEmployment,
+  emptySkill,
+  nextRowId,
+  toFormState,
+  toProfileRequest,
+} from './profileFormMapper'
 
 describe('profile form mapping', () => {
   it('round-trips a profile through the form state unchanged', () => {
@@ -34,10 +40,10 @@ describe('profile form mapping', () => {
     form.currentRole = '   '
     form.targetRoles = 'Lead Developer\n\n  Architect  \n'
     form.salaryMinAnnual = '45000'
-    form.skills = [{ ...emptySkill(), name: ' Go ', yearsOfExperience: '' }]
+    form.skills = [{ ...emptySkill(0), name: ' Go ', yearsOfExperience: '' }]
     form.employments = [
       {
-        ...emptyEmployment(),
+        ...emptyEmployment(0),
         employer: 'Example',
         jobTitle: 'Dev',
         startMonth: '2021-04',
@@ -61,5 +67,18 @@ describe('profile form mapping', () => {
       responsibilities: ['One', 'Two'],
       achievements: [],
     })
+  })
+
+  it('builds the same form state, including row ids, every time it is called', () => {
+    expect(toFormState(testProfile)).toEqual(toFormState(testProfile))
+    expect(toFormState(testProfile).skills.map((skill) => skill.rowId)).toEqual([0, 1])
+  })
+})
+
+describe('nextRowId', () => {
+  it('returns an id that no current row uses, also after rows were removed', () => {
+    expect(nextRowId([])).toBe(0)
+    expect(nextRowId([{ rowId: 0 }, { rowId: 1 }])).toBe(2)
+    expect(nextRowId([{ rowId: 2 }])).toBe(3)
   })
 })

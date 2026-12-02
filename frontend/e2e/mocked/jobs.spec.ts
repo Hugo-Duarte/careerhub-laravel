@@ -60,6 +60,8 @@ test('searching, paging and opening a job', async ({ page }) => {
   await page.goto('/')
 
   await page.getByRole('link', { name: 'Jobs' }).click()
+  await expect(page).toHaveTitle('Find jobs · CareerHub')
+  await expect(page.getByRole('link', { name: 'Jobs' })).toHaveAttribute('aria-current', 'page')
   await page.getByLabel('Keywords').fill('engineer')
   await page.getByRole('checkbox', { name: 'Permanent' }).check()
   await page.getByRole('button', { name: 'Search jobs' }).click()
@@ -73,6 +75,7 @@ test('searching, paging and opening a job', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Engineering role 22' }).click()
   await expect(page.getByRole('heading', { name: 'Engineering role 22' })).toBeVisible()
+  await expect(page).toHaveTitle('Engineering role 22 · CareerHub')
   await expect(page.getByRole('link', { name: 'View on Reed' })).toHaveAttribute(
     'href',
     'https://www.reed.co.uk/jobs/engineering-role/22',

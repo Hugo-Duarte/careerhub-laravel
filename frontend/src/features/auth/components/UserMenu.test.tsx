@@ -2,13 +2,14 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { testUser } from '../../../mocks/handlers'
+import { testUser } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import { currentUserQueryKey } from '../../../shared/session/sessionCache'
 
 describe('UserMenu sign-out', () => {
   it('signs out, clears cached session data and returns to the login page', async () => {
+    const user = userEvent.setup()
     let signedIn = true
     let logoutCalls = 0
     server.use(
@@ -27,7 +28,7 @@ describe('UserMenu sign-out', () => {
     const draftMutationKey = ['profile', 'update']
     queryClient.getMutationCache().build(queryClient, { mutationKey: draftMutationKey })
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
 
     expect(await screen.findByRole('heading', { name: 'Sign in to CareerHub' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/login')
@@ -38,6 +39,7 @@ describe('UserMenu sign-out', () => {
   })
 
   it('stays signed in and reports an error when sign-out fails', async () => {
+    const user = userEvent.setup()
     server.use(
       http.get('/api/user', () => HttpResponse.json({ data: testUser })),
       http.post('/api/auth/logout', () =>
@@ -46,7 +48,7 @@ describe('UserMenu sign-out', () => {
     )
     const { router } = renderRoute('/')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
 
     expect(await screen.findByText('Sign-out failed. Please try again.')).toBeInTheDocument()
     await waitFor(() => {

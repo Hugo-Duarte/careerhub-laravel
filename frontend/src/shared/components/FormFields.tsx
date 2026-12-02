@@ -62,6 +62,8 @@ interface TextFieldProps {
   required?: boolean
   min?: number
   max?: number
+  step?: number
+  maxLength?: number
 }
 
 export function TextField({
@@ -71,20 +73,17 @@ export function TextField({
   errors,
   hint,
   type = 'text',
-  required,
-  min,
-  max,
+  ...attributes
 }: TextFieldProps) {
   return (
     <Field label={label} errors={errors} hint={hint}>
       {(props) => (
         <input
           {...props}
+          {...attributes}
           type={type}
+          inputMode={type === 'number' ? 'decimal' : undefined}
           value={value}
-          required={required}
-          min={min}
-          max={max}
           onChange={(event) => {
             onChange(event.target.value)
           }}
@@ -178,6 +177,7 @@ interface CheckboxGroupProps<T extends string> {
   selected: T[]
   onChange: (selected: T[]) => void
   errors?: string[]
+  orientation?: 'horizontal' | 'vertical'
 }
 
 export function CheckboxGroup<T extends string>({
@@ -187,13 +187,14 @@ export function CheckboxGroup<T extends string>({
   selected,
   onChange,
   errors,
+  orientation = 'horizontal',
 }: CheckboxGroupProps<T>) {
   const errorId = useId()
 
   return (
     <fieldset className="grid gap-1" aria-describedby={errors?.length ? errorId : undefined}>
       <legend className="font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-4">
+      <div className={orientation === 'horizontal' ? 'flex flex-wrap gap-4' : 'grid gap-1'}>
         {options.map((option) => (
           <label key={option} className="flex items-center gap-2">
             <input

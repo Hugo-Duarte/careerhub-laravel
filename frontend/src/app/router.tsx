@@ -9,28 +9,34 @@ import { ProfilePage } from '../features/profile/pages/ProfilePage'
 import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { AppLayout } from './AppLayout'
+import { RouteErrorPage } from './RouteErrorPage'
 
 export const routes: RouteObject[] = [
   {
-    element: <RedirectIfAuthenticated />,
-    children: [{ path: '/login', element: <LoginPage /> }],
-  },
-  {
-    element: <RequireAuth />,
+    errorElement: <RouteErrorPage />,
     children: [
       {
-        element: <AppLayout />,
+        element: <RedirectIfAuthenticated />,
+        children: [{ path: '/login', element: <LoginPage /> }],
+      },
+      {
+        element: <RequireAuth />,
         children: [
-          { path: '/', element: <HomePage /> },
-          { path: '/profile', element: <ProfilePage /> },
-          { path: '/profile/edit', element: <EditProfilePage /> },
-          { path: '/jobs', element: <JobSearchPage /> },
-          { path: '/jobs/:jobId', element: <JobDetailPage /> },
+          {
+            element: <AppLayout />,
+            children: [
+              { path: '/', element: <HomePage /> },
+              { path: '/profile', element: <ProfilePage /> },
+              { path: '/profile/edit', element: <EditProfilePage /> },
+              { path: '/jobs', element: <JobSearchPage /> },
+              { path: '/jobs/:jobId', element: <JobDetailPage /> },
+            ],
+          },
         ],
       },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: '*', element: <NotFoundPage /> },
 ]
 
 export const router = createBrowserRouter(routes)

@@ -1,18 +1,14 @@
 import { CancelledError } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { AppProviders } from '../../../app/AppProviders'
 import { createQueryClient } from '../../../app/queryClient'
-import { testProfile, testUser } from '../../../mocks/handlers'
+import { testProfile, testUser } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { currentUserQueryKey } from '../../../shared/session/sessionCache'
+import { appProvidersWrapper } from '../../../test/render'
 import { useLogin, useLogout } from '../../auth/hooks/useAuth'
-import { AuthRepository } from '../../auth/repositories/AuthRepository'
 import type { AuthenticatedUserDto } from '../../auth/dtos/AuthenticatedUserDto'
-import { HealthRepository } from '../../health/repositories/HealthRepository'
-import { JobRepository } from '../../jobs/repositories/JobRepository'
 import { ProfileRepository } from '../repositories/ProfileRepository'
 import { profileQueryKey, useCreateProfile, useUpdateProfile } from './useProfile'
 
@@ -37,17 +33,6 @@ function deferredProfileResponse(method: 'get' | 'post' | 'put') {
 function renderSessionHooks() {
   const queryClient = createQueryClient()
   queryClient.setQueryData(currentUserQueryKey, testUser)
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <AppProviders
-      queryClient={queryClient}
-      authRepository={new AuthRepository()}
-      healthRepository={new HealthRepository()}
-      jobRepository={new JobRepository()}
-      profileRepository={new ProfileRepository()}
-    >
-      {children}
-    </AppProviders>
-  )
   const { result } = renderHook(
     () => ({
       create: useCreateProfile(),
@@ -55,7 +40,7 @@ function renderSessionHooks() {
       login: useLogin(),
       logout: useLogout(),
     }),
-    { wrapper },
+    { wrapper: appProvidersWrapper(queryClient) },
   )
   return { queryClient, result }
 }

@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
+import { ErrorAlert } from '../../../shared/components/ErrorAlert'
+import { LoadingStatus } from '../../../shared/components/LoadingStatus'
+import { PageTitle } from '../../../shared/components/PageTitle'
 import { contractTypeLabels, workingHoursLabels } from '../../../shared/employment/employmentTerms'
 import {
   formatDate,
@@ -7,7 +10,6 @@ import {
   jobErrorMessage,
   safeExternalUrl,
 } from '../components/jobFormatters'
-import { RetryButton } from '../components/RetryButton'
 import type { JobDetailDto } from '../dtos/JobDto'
 import { useJob } from '../hooks/useJobs'
 import { useRetryCountdown } from '../hooks/useRetryCountdown'
@@ -39,22 +41,20 @@ export function JobDetailPage() {
 
   return (
     <main className="mx-auto grid max-w-3xl gap-6 p-6">
+      <PageTitle>{job ? job.title : 'Job details'}</PageTitle>
       <Link to={backPath} className="justify-self-start text-slate-700 hover:underline">
         ← Back to job search
       </Link>
       {isPending ? (
-        <p role="status" className="text-slate-500">
-          Loading job…
-        </p>
+        <LoadingStatus>Loading job…</LoadingStatus>
       ) : isError ? (
-        <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
-          <p>{jobErrorMessage(error)}</p>
-          <RetryButton
-            retryInSeconds={retryInSeconds}
-            isFetching={isFetching}
-            onRetry={() => void refetch()}
-          />
-        </div>
+        <ErrorAlert
+          onRetry={() => void refetch()}
+          isRetrying={isFetching}
+          retryInSeconds={retryInSeconds}
+        >
+          {jobErrorMessage(error)}
+        </ErrorAlert>
       ) : job === null ? (
         <section className="grid gap-2 rounded border border-slate-200 p-6">
           <h1 className="text-xl font-semibold">Job not available</h1>

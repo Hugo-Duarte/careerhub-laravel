@@ -2,7 +2,8 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { testProfile, signedInHandlers } from '../../../mocks/handlers'
+import { testProfile } from '../../../mocks/fixtures'
+import { signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import type { ProfessionalProfileDto } from '../dtos/ProfessionalProfileDto'
@@ -100,6 +101,35 @@ describe('EditProfilePage', () => {
       skills: [{ name: 'PHP' }],
       employments: [],
     })
+  })
+
+  it('keeps the remaining rows in place when an earlier row is removed', async () => {
+    profileStore(testProfile)
+    const user = userEvent.setup()
+    renderRoute('/profile/edit')
+
+    const secondSkill = await screen.findByLabelText('Skill 2 name')
+    const secondSkillName = (secondSkill as HTMLInputElement).value
+    secondSkill.focus()
+    await user.click(screen.getByRole('button', { name: 'Remove skill 1' }))
+
+    expect(secondSkill).toBeInTheDocument()
+    expect(secondSkill).toHaveValue(secondSkillName)
+    expect(screen.getByLabelText('Skill 1 name')).toBe(secondSkill)
+  })
+
+  it('adds a new empty row after rows were removed, without disturbing existing rows', async () => {
+    profileStore(testProfile)
+    const user = userEvent.setup()
+    renderRoute('/profile/edit')
+
+    const secondSkill = await screen.findByLabelText('Skill 2 name')
+    await user.click(screen.getByRole('button', { name: 'Remove skill 1' }))
+    await user.click(screen.getByRole('button', { name: 'Add skill' }))
+
+    expect(screen.getByLabelText('Skill 1 name')).toBe(secondSkill)
+    expect(screen.getByLabelText('Skill 2 name')).not.toBe(secondSkill)
+    expect(screen.getByLabelText('Skill 2 name')).toHaveValue('')
   })
 
   it('shows server validation errors next to the fields and stays on the form', async () => {

@@ -1,4 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { ErrorAlert } from '../../../shared/components/ErrorAlert'
+import { LoadingStatus } from '../../../shared/components/LoadingStatus'
 import { useCurrentUser } from '../hooks/useAuth'
 
 /** Route guard: renders protected child routes only for an authenticated session. */
@@ -7,26 +9,14 @@ export function RequireAuth() {
   const location = useLocation()
 
   if (isPending) {
-    return (
-      <p role="status" className="p-6 text-slate-500">
-        Checking your session…
-      </p>
-    )
+    return <LoadingStatus className="p-6">Checking your session…</LoadingStatus>
   }
 
   if (isError) {
     return (
-      <div role="alert" className="m-6 rounded border border-red-300 bg-red-50 p-4 text-red-800">
-        <p>Your session could not be verified because the CareerHub API could not be reached.</p>
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          disabled={isFetching}
-          className="mt-2 rounded bg-red-700 px-3 py-1 text-white disabled:opacity-50"
-        >
-          Retry
-        </button>
-      </div>
+      <ErrorAlert className="m-6" onRetry={() => void refetch()} isRetrying={isFetching}>
+        Your session could not be verified because the CareerHub API could not be reached.
+      </ErrorAlert>
     )
   }
 

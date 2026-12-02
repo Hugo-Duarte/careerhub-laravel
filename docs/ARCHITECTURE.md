@@ -122,15 +122,21 @@ frontend/src/
 ├── shared/
 │   ├── api/              # Shared Fetch client, HTTP errors and response type guards
 │   ├── session/          # Session-wide cache handling
-│   └── employment/       # Vocabulary shared by profiles and jobs
+│   ├── employment/       # Vocabulary shared by profiles and jobs
+│   └── components/       # Shared UI: form fields, buttons, alerts, loading states, page titles
 ├── pages/                # Remaining scaffold pages
-├── mocks/                # MSW handlers and test fixtures
+├── mocks/                # MSW handlers (handlers.ts) and test fixtures (fixtures.ts)
 └── test/                 # Test setup and helpers
 ```
 
 - Data flows component → hook → use case (if needed) → repository contract → repository implementation → shared client → Laravel API. ESLint import rules enforce that UI code does not import repositories or call the API client.
-- Server state uses dedicated React Query hooks; local UI state stays local.
-- Every data view handles loading, empty, error and success states.
+- Server state uses dedicated React Query hooks; local UI state stays local. Each feature defines its queries once with `queryOptions`, and query keys start with the capability name (`['jobs', …]`).
+- Repositories check every response with the shared type guards. A success response in the wrong shape raises `InvalidResponseError`; `ApiError` is reserved for HTTP and network failures. Neither client errors nor invalid responses are retried.
+- Job queries, which reach Reed through the backend, are not cancelled with `AbortSignal`: the backend completes the provider call regardless, and a cancelled query would be sent again when the page returns, using more of the provider quota. This is a decision for provider-backed queries, not a general frontend rule.
+- Job queries set `staleTime` to five minutes: within that time a cached response is reused without a new provider request, for example when moving between results and a job. `staleTime` controls freshness only; how long an unused response stays in the cache is React Query's `gcTime`, which keeps its default of five minutes. Responses live only in memory and are cleared on sign-out.
+- Every data view handles loading, empty, error and success states, using the shared `LoadingStatus` and `ErrorAlert` components. Features reuse `shared/components` rather than duplicating form fields, buttons or alerts.
+- Every page sets its document title with `PageTitle`, the main navigation marks the current section with `NavLink`, and the root route has an error boundary that shows a recoverable error page.
+- Rows that users add and remove in a form have stable client-side ids as React keys, never array indexes.
 - Authoritative suitability, permission and application-status rules stay in the backend. Reed and future AI providers are never called from the browser.
 
 ## 5. Naming
@@ -148,9 +154,11 @@ frontend/src/
 | Domain entities, value objects, enums | Descriptive business names without technical suffixes, e.g. `ProfessionalProfile`, `YearMonth`                                                                                                                                                                 |
 | Test doubles                          | Descriptive prefix, e.g. `InMemory…`, `Fake…`                                                                                                                                                                                                                  |
 | React hooks                           | `use` prefix                                                                                                                                                                                                                                                   |
+| React event handlers                  | `handle…` inside the component, `on…` for the props that receive them, e.g. `onSearch={handleSearch}`                                                                                                                                                          |
+| TypeScript booleans                   | `is`, `has`, `was` or `should` prefix, e.g. `isSubmitting`; props that mirror an HTML attribute keep its name (`disabled`, `required`)                                                                                                                         |
 | PHPUnit test methods                  | camelCase with the `#[Test]` attribute and no `test_` prefix                                                                                                                                                                                                   |
 
-- Directories are named after the role they contain (`Contracts`, `Dtos`, `UseCases`, `Models`, `Mappers`) and capabilities after the business area, using the same name in both applications (for example `Jobs`, not `Vacancies`).
+- Directories are named after the role they contain (`Contracts`, `Dtos`, `UseCases`, `Models`, `Mappers`) and capabilities after the business area, using the same business term in both applications (for example `Jobs`, not `Vacancies`). Each stack keeps its own casing and number: backend namespaces are PascalCase plurals (`Profiles`), while frontend feature folders are lower-case and named from the user's view (`profile`, because each user has one).
 - `ProfessionalProfileAssembler` keeps its name: it constructs a domain aggregate rather than orchestrating a workflow.
 - Naming conventions are checked in review, not by automated tests, apart from Pint's camelCase rule for test methods.
 
@@ -210,6 +218,7 @@ The test levels, tools and database safety rules are defined in ADR 0006.
 - Include relevant negative, authorisation and failure cases with every feature.
 - Backend unit tests cover the domain, use cases (with in-memory or fake contracts) and mappers; feature tests cover HTTP endpoints, console behaviour and PostgreSQL persistence.
 - Frontend tests cover repositories, mappers, hooks and components with MSW; Playwright covers mocked UI checks and genuine full-stack journeys.
+- Frontend unit and component tests sit next to the code they test as `*.test.ts(x)`; Playwright specs live in `e2e/mocked` and `e2e/integration`. Component tests render through `renderRoute` in `src/test/render.tsx` with the real providers, use `userEvent.setup()` for interactions, and query by role, label or text rather than CSS selectors.
 - No placeholder tests.
 - Profile tests build data with payload builders and an in-memory repository rather than Eloquent model factories, because the domain aggregate, not the Eloquent model, is the unit under test.
 - Every test blocks stray HTTP requests. Live provider tests need explicit approval and never run in CI.
@@ -219,7 +228,7 @@ The test levels, tools and database safety rules are defined in ADR 0006.
 
 | Term           | Meaning                                               | Examples                                                                                       |
 | -------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Test fixtures  | Predefined data used by automated tests               | `ProfilePayloads`, `testUser`, `testProfile` and `testJob` in `frontend/src/mocks/handlers.ts` |
+| Test fixtures  | Predefined data used by automated tests               | `ProfilePayloads`, `testUser`, `testProfile` and `testJob` in `frontend/src/mocks/fixtures.ts` |
 | Mock responses | Simulated responses from external dependencies        | `ReedMockResponses` with `Http::fake()`, MSW handlers, Playwright routes, the Reed stub server |
 | Demo data      | Fictional data used to demonstrate the application    | The demo user and demo profile                                                                 |
 | Seed data      | Data populated through database seeders               | `DemoUserSeeder`, `DemoProfileSeeder`                                                          |

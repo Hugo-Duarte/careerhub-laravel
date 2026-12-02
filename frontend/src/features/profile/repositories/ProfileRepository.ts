@@ -1,11 +1,11 @@
-import { ApiError, apiRequest } from '../../../shared/api/client'
+import { ApiError, apiRequest, InvalidResponseError } from '../../../shared/api/client'
 import type { ProfileRepositoryContract } from '../contracts/ProfileRepositoryContract'
 import type { ProfessionalProfileDto } from '../dtos/ProfessionalProfileDto'
 import { isProfessionalProfileResponse } from './isProfessionalProfileResponse'
 
-function toProfile(body: unknown, status: number): ProfessionalProfileDto {
+function toProfile(body: unknown): ProfessionalProfileDto {
   if (!isProfessionalProfileResponse(body)) {
-    throw new ApiError(status, 'Unexpected profile response.', body)
+    throw new InvalidResponseError('Unexpected profile response.', body)
   }
   return body.data
 }
@@ -21,16 +21,16 @@ export class ProfileRepository implements ProfileRepositoryContract {
       }
       throw error
     }
-    return toProfile(body, 200)
+    return toProfile(body)
   }
 
   async createProfile(profile: ProfessionalProfileDto): Promise<ProfessionalProfileDto> {
     const body = await apiRequest('/api/profile', { method: 'POST', body: JSON.stringify(profile) })
-    return toProfile(body, 201)
+    return toProfile(body)
   }
 
   async updateProfile(profile: ProfessionalProfileDto): Promise<ProfessionalProfileDto> {
     const body = await apiRequest('/api/profile', { method: 'PUT', body: JSON.stringify(profile) })
-    return toProfile(body, 200)
+    return toProfile(body)
   }
 }

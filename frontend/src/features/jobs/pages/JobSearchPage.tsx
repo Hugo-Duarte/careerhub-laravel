@@ -1,5 +1,7 @@
-import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
+import { ErrorAlert } from '../../../shared/components/ErrorAlert'
+import { LoadingStatus } from '../../../shared/components/LoadingStatus'
+import { PageTitle } from '../../../shared/components/PageTitle'
 import { validationErrors } from '../../../shared/api/validationErrors'
 import { JobCard } from '../components/JobCard'
 import { jobErrorMessage } from '../components/jobFormatters'
@@ -16,12 +18,12 @@ import {
 
 export function JobSearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const request = useMemo(() => searchParamsToRequest(searchParams), [searchParams])
+  const request = searchParamsToRequest(searchParams)
   const search = useJobSearch(request)
   const retryInSeconds = useRetryCountdown(search.error, search.errorUpdatedAt)
   const searchQuery = searchParams.toString()
 
-  const showSearch = (next: JobSearchRequestDto) => {
+  const handleSearch = (next: JobSearchRequestDto) => {
     const nextParams = requestToSearchParams(next)
     if (request !== null && nextParams.toString() === requestToSearchParams(request).toString()) {
       void search.refetch()
@@ -32,6 +34,7 @@ export function JobSearchPage() {
 
   return (
     <main className="mx-auto grid max-w-4xl gap-6 p-6">
+      <PageTitle>Find jobs</PageTitle>
       <h1 className="text-2xl font-semibold">Find jobs</h1>
       <JobSearchForm
         key={searchQuery}
@@ -39,19 +42,15 @@ export function JobSearchPage() {
         errors={validationErrors(search.error)}
         isSearching={search.isFetching}
         retryInSeconds={retryInSeconds}
-        onSearch={showSearch}
+        onSearch={handleSearch}
       />
       <section aria-label="Search results" className="grid gap-4">
         {request === null ? (
           <p className="text-slate-600">Search by keywords or location to find jobs.</p>
         ) : search.isPending ? (
-          <p role="status" className="text-slate-500">
-            Searching for jobs…
-          </p>
+          <LoadingStatus>Searching for jobs…</LoadingStatus>
         ) : search.isError ? (
-          <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
-            <p>{jobErrorMessage(search.error)}</p>
-          </div>
+          <ErrorAlert>{jobErrorMessage(search.error)}</ErrorAlert>
         ) : search.data.data.length === 0 ? (
           <p className="text-slate-600">No jobs match your search. Try broader criteria.</p>
         ) : (
@@ -73,7 +72,7 @@ export function JobSearchPage() {
               totalPages={search.data.meta.total_pages}
               disabled={search.isFetching}
               onPageChange={(page) => {
-                showSearch({ ...request, page })
+                handleSearch({ ...request, page })
               }}
             />
           </>

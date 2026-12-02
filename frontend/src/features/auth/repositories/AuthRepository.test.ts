@@ -1,8 +1,8 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { testUser, invalidCredentialsResponse } from '../../../mocks/handlers'
+import { invalidCredentialsResponse, testUser } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
-import { ApiError } from '../../../shared/api/client'
+import { ApiError, InvalidResponseError } from '../../../shared/api/client'
 import { AuthRepository } from './AuthRepository'
 
 const repository = new AuthRepository()
@@ -62,7 +62,7 @@ describe('AuthRepository.login', () => {
 
     await expect(
       repository.login({ email: 'test@example.test', password: 'x' }),
-    ).rejects.toBeInstanceOf(ApiError)
+    ).rejects.toBeInstanceOf(InvalidResponseError)
   })
 })
 

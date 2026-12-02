@@ -1,7 +1,8 @@
+import { Button } from '../../../shared/components/Button'
 import { skillCategories } from '../dtos/ProfessionalProfileDto'
-import { emptySkill, type SkillFormState } from '../mappers/profileFormMapper'
-import { SelectField, TextField } from './FormFields'
-import { sectionClass, secondaryButtonClass, type FieldErrors } from './formClasses'
+import { emptySkill, nextRowId, type SkillFormState } from '../mappers/profileFormMapper'
+import { SelectField, TextField } from '../../../shared/components/FormFields'
+import { sectionClass, type FieldErrors } from './formClasses'
 import { skillCategoryLabels } from './profileLabels'
 
 interface SkillsSectionProps {
@@ -26,7 +27,10 @@ export function SkillsSection({ skills, errorsFor, onChange }: SkillsSectionProp
       {skills.map((skill, index) => {
         const number = index + 1
         return (
-          <div key={index} className="grid gap-3 sm:grid-cols-[2fr_2fr_1fr_auto] sm:items-end">
+          <div
+            key={skill.rowId}
+            className="grid gap-3 sm:grid-cols-[2fr_2fr_1fr_auto] sm:items-end"
+          >
             <TextField
               label={`Skill ${String(number)} name`}
               value={skill.name}
@@ -57,27 +61,24 @@ export function SkillsSection({ skills, errorsFor, onChange }: SkillsSectionProp
                 updateSkill(index, { yearsOfExperience })
               }}
             />
-            <button
-              type="button"
-              className={secondaryButtonClass}
+            <Button
               onClick={() => {
                 onChange(skills.filter((_, i) => i !== index))
               }}
             >
               Remove skill {number}
-            </button>
+            </Button>
           </div>
         )
       })}
-      <button
-        type="button"
-        className={`${secondaryButtonClass} justify-self-start`}
+      <Button
+        className="justify-self-start"
         onClick={() => {
-          onChange([...skills, emptySkill()])
+          onChange([...skills, emptySkill(nextRowId(skills))])
         }}
       >
         Add skill
-      </button>
+      </Button>
     </section>
   )
 }

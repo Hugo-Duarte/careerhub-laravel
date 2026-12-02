@@ -1,10 +1,11 @@
+import { Button } from '../../../shared/components/Button'
 import { useState, type SubmitEvent } from 'react'
 import type { ValidationErrors } from '../../../shared/api/validationErrors'
 import type { ProfessionalProfileDto } from '../dtos/ProfessionalProfileDto'
 import { toProfileRequest, type ProfileFormState } from '../mappers/profileFormMapper'
 import { EmploymentSection } from './EmploymentSection'
-import { TextAreaField, TextField } from './FormFields'
-import { sectionClass, secondaryButtonClass } from './formClasses'
+import { TextAreaField, TextField } from '../../../shared/components/FormFields'
+import { sectionClass } from './formClasses'
 import { PreferencesSection } from './PreferencesSection'
 import { SkillsSection } from './SkillsSection'
 
@@ -96,21 +97,12 @@ export function ProfileForm({
       <PreferencesSection preferences={form} errorsFor={errorsFor} onChange={update} />
 
       <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50"
-        >
+        <Button type="submit" disabled={isSubmitting} variant="primary">
           {isSubmitting ? 'Saving…' : submitLabel}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isSubmitting}
-          className={secondaryButtonClass}
-        >
+        </Button>
+        <Button onClick={onCancel} disabled={isSubmitting}>
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   )

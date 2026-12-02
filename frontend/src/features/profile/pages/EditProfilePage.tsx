@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../../../shared/api/client'
 import { validationErrors } from '../../../shared/api/validationErrors'
+import { ErrorAlert } from '../../../shared/components/ErrorAlert'
+import { LoadingStatus } from '../../../shared/components/LoadingStatus'
+import { PageTitle } from '../../../shared/components/PageTitle'
 import { ProfileForm } from '../components/ProfileForm'
 import type { ProfessionalProfileDto } from '../dtos/ProfessionalProfileDto'
 import { useCreateProfile, useProfile, useUpdateProfile } from '../hooks/useProfile'
@@ -34,14 +37,13 @@ export function EditProfilePage() {
   const profile = useProfile()
   const createProfile = useCreateProfile()
   const updateProfile = useUpdateProfile()
-  const [reloaded, setReloaded] = useState(false)
+  const [wasReloaded, setWasReloaded] = useState(false)
 
   if (profile.isPending) {
     return (
       <main className="mx-auto max-w-3xl p-6">
-        <p role="status" className="text-slate-500">
-          Loading your profile…
-        </p>
+        <PageTitle>Edit profile</PageTitle>
+        <LoadingStatus>Loading your profile…</LoadingStatus>
       </main>
     )
   }
@@ -49,34 +51,27 @@ export function EditProfilePage() {
   if (profile.isError) {
     return (
       <main className="mx-auto max-w-3xl p-6">
-        <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
-          <p>Your profile could not be loaded.</p>
-          <button
-            type="button"
-            onClick={() => void profile.refetch()}
-            disabled={profile.isFetching}
-            className="mt-2 rounded bg-red-700 px-3 py-1 text-white disabled:opacity-50"
-          >
-            Retry
-          </button>
-        </div>
+        <PageTitle>Edit profile</PageTitle>
+        <ErrorAlert onRetry={() => void profile.refetch()} isRetrying={profile.isFetching}>
+          Your profile could not be loaded.
+        </ErrorAlert>
       </main>
     )
   }
 
   const existing = profile.data
   const save = existing === null ? createProfile : updateProfile
-  const message = saveErrorMessage(save.error) ?? (reloaded ? reloadedMessage : null)
+  const message = saveErrorMessage(save.error) ?? (wasReloaded ? reloadedMessage : null)
 
   function handleSubmit(request: ProfessionalProfileDto) {
-    setReloaded(false)
+    setWasReloaded(false)
     save.mutate(request, {
       onSuccess: () => {
         void navigate('/profile')
       },
       onError: (error) => {
         if (isStaleProfileError(error)) {
-          setReloaded(true)
+          setWasReloaded(true)
           void profile.refetch()
         }
       },
@@ -85,6 +80,7 @@ export function EditProfilePage() {
 
   return (
     <main className="mx-auto grid max-w-3xl gap-6 p-6">
+      <PageTitle>{existing === null ? 'Create profile' : 'Edit profile'}</PageTitle>
       <h1 className="text-2xl font-semibold">
         {existing === null ? 'Create your profile' : 'Edit your profile'}
       </h1>
