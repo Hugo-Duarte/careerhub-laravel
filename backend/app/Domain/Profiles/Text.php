@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Profiles;
 
-use BackedEnum;
+use Illuminate\Support\Str;
 
 final class Text
 {
     public static function required(string $value, string $field): string
     {
-        $value = trim($value);
+        $value = Str::trim($value);
 
-        if ($value === '') {
+        if (blank($value)) {
             throw new InvalidProfessionalProfileException("{$field} must not be empty.");
         }
 
@@ -21,9 +21,9 @@ final class Text
 
     public static function optional(?string $value): ?string
     {
-        $value = $value === null ? null : trim($value);
+        $value = Str::trim($value ?? '');
 
-        return $value === '' ? null : $value;
+        return filled($value) ? $value : null;
     }
 
     /**
@@ -33,22 +33,5 @@ final class Text
     public static function requiredList(array $values, string $field): array
     {
         return array_map(static fn (string $value): string => self::required($value, $field), $values);
-    }
-
-    /**
-     * @template T of BackedEnum
-     *
-     * @param  list<T>  $values
-     * @return list<T>
-     */
-    public static function distinctEnums(array $values, string $field): array
-    {
-        $keys = array_map(static fn (BackedEnum $value): string|int => $value->value, $values);
-
-        if (count($keys) !== count(array_unique($keys))) {
-            throw new InvalidProfessionalProfileException("{$field} must not contain duplicates.");
-        }
-
-        return $values;
     }
 }

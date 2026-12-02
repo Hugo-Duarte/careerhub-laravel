@@ -6,6 +6,7 @@ namespace Tests\Feature\Console;
 
 use App\Infrastructure\Configuration\UnsafeProductionConfigurationException;
 use App\Providers\AppServiceProvider;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
@@ -81,6 +82,6 @@ final class ProductionConfigurationGuardBootTest extends TestCase
 
     private function collapsedOutput(Process $process): string
     {
-        return (string) preg_replace('/\s+/', ' ', $process->getOutput().$process->getErrorOutput());
+        return Str::squish($process->getOutput().$process->getErrorOutput());
     }
 }

@@ -25,13 +25,11 @@ final class DemoUserSeeder extends Seeder
 
     public function run(Application $app, Config $config): void
     {
-        $environment = (string) $app->environment();
-
-        if (! in_array($environment, self::ALLOWED_ENVIRONMENTS, true)) {
+        if (! $app->environment(self::ALLOWED_ENVIRONMENTS)) {
             throw new RuntimeException(sprintf(
                 'DemoUserSeeder only runs in the %s environments; current environment is "%s".',
                 implode(' and ', self::ALLOWED_ENVIRONMENTS),
-                $environment,
+                $app->environment(),
             ));
         }
 

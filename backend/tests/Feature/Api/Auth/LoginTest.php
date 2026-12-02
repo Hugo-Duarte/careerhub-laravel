@@ -120,14 +120,13 @@ final class LoginTest extends TestCase
     #[Test]
     public function theResponseNeverContainsPasswordOrTokenFields(): void
     {
-        $body = $this->fromSpa()->postJson('/api/auth/login', [
+        $this->fromSpa()->postJson('/api/auth/login', [
             'email' => 'test@example.test',
             'password' => self::PASSWORD,
-        ])->assertOk()->getContent();
-
-        self::assertIsString($body);
-        self::assertStringNotContainsString('password', $body);
-        self::assertStringNotContainsString('remember_token', $body);
+        ])
+            ->assertOk()
+            ->assertDontSee('password', false)
+            ->assertDontSee('remember_token', false);
     }
 
     #[Test]

@@ -12,7 +12,7 @@ use App\Application\Jobs\Exceptions\InvalidJobProviderResponseException;
 use App\Domain\Jobs\SalaryPeriod;
 use App\Domain\Shared\ContractType;
 use App\Domain\Shared\WorkingHours;
-use DateTimeImmutable;
+use Carbon\CarbonImmutable;
 
 /**
  * The keys and formats used here (e.g. dd/mm/yyyy dates, HTML descriptions)
@@ -201,7 +201,7 @@ final readonly class JobMapper
     /**
      * @param  array<mixed>  $item
      */
-    private function date(array $item, string $key): ?DateTimeImmutable
+    private function date(array $item, string $key): ?CarbonImmutable
     {
         $value = $item[$key] ?? null;
 
@@ -209,9 +209,9 @@ final readonly class JobMapper
             return null;
         }
 
-        $date = DateTimeImmutable::createFromFormat('!d/m/Y', $value);
+        $date = CarbonImmutable::createFromFormat('!d/m/Y', $value);
 
-        return $date !== false && $date->format('d/m/Y') === $value ? $date : null;
+        return $date?->format('d/m/Y') === $value ? $date : null;
     }
 
     /**

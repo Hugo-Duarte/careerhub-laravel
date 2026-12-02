@@ -38,15 +38,17 @@ Both applications have independent dependencies, builds and tests. Preserve lock
 
 ## 3. Backend — Clean Architecture
 
-| Layer            | Responsibilities                                                                                                      |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Domain           | Plain PHP entities, value objects, enums and authoritative business rules. No Laravel, Eloquent or HTTP dependencies. |
-| Application      | Use cases, input/output DTOs and contracts. Coordinates operations using domain rules and abstractions.               |
-| Infrastructure   | Repository implementations, Eloquent models, persistence mappings and external provider adapters.                     |
-| Presentation     | Routes, invokable controllers, Form Requests and API Resources where appropriate.                                     |
-| Composition root | Laravel service providers bind contracts to implementations.                                                          |
+| Layer            | Responsibilities                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain           | Entities, value objects, enums, invariants and authoritative business rules. No persistence, HTTP or infrastructure concerns.            |
+| Application      | Use cases, input/output DTOs and contracts. Coordinates operations using domain rules and abstractions; no persistence or HTTP concerns. |
+| Infrastructure   | Repository implementations, Eloquent models, persistence mappings and external provider adapters.                                        |
+| Presentation     | Routes, invokable controllers, Form Requests and API Resources where appropriate.                                                        |
+| Composition root | Laravel service providers bind contracts to implementations.                                                                             |
 
 Source-code dependencies point inwards: Presentation → Application → Domain; Infrastructure implements inward-defined contracts. Runtime calls may reach infrastructure through those contracts. The domain never imports infrastructure.
+
+CareerHub is a Laravel application: Laravel functionality (helpers, collections, `Str`, `Arr`, Carbon and other support classes) is used in every layer, and established Laravel functionality is preferred over custom implementations (ADR 0019). Layers are separated by responsibility, not by framework use: Eloquent models, database queries and outbound HTTP stay in Infrastructure, and HTTP requests and responses stay in Presentation. The backend architecture test enforces dependency direction and these responsibilities. Use collections freely, but keep `array_map` or `array_values` where a `list<…>` type must be preserved for static analysis: a collection's `all()` is typed as a keyed array.
 
 ### Naming
 

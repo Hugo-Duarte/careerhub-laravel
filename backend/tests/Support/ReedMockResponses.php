@@ -16,7 +16,7 @@ final class ReedMockResponses
      */
     public static function searchItem(array $overrides = []): array
     {
-        return self::merge([
+        return array_replace([
             'jobId' => 1001,
             'employerId' => 501,
             'employerName' => 'Example Systems Ltd',
@@ -53,7 +53,7 @@ final class ReedMockResponses
      */
     public static function detail(array $overrides = []): array
     {
-        return self::merge([
+        return array_replace([
             'employerId' => 501,
             'employerName' => 'Example Systems Ltd',
             'jobId' => 1001,
@@ -76,19 +76,5 @@ final class ReedMockResponses
             'jobDescription' => '<p>Join a <strong>small</strong> team.</p><ul><li>PHP &amp; Laravel</li><li>PostgreSQL</li></ul>',
             'applicationCount' => 12,
         ], $overrides);
-    }
-
-    /**
-     * @param  array<string, mixed>  $base
-     * @param  array<string, mixed>  $overrides
-     * @return array<string, mixed>
-     */
-    private static function merge(array $base, array $overrides): array
-    {
-        foreach ($overrides as $key => $value) {
-            $base[$key] = $value;
-        }
-
-        return $base;
     }
 }

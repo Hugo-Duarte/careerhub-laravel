@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Profiles;
 
+use Illuminate\Support\Str;
+
 final readonly class ProfessionalProfile
 {
     public string $headline;
@@ -29,9 +31,7 @@ final readonly class ProfessionalProfile
         $this->currentRole = Text::optional($currentRole);
         $this->summary = Text::optional($summary);
 
-        $skillNames = array_map(static fn (Skill $skill): string => mb_strtolower($skill->name), $skills);
-
-        if (count($skillNames) !== count(array_unique($skillNames))) {
+        if (collect($skills)->duplicatesStrict(static fn (Skill $skill): string => Str::lower($skill->name))->isNotEmpty()) {
             throw new InvalidProfessionalProfileException('Skill names must be unique.');
         }
     }

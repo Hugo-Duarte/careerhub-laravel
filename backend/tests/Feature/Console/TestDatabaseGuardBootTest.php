@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Console;
 
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -52,7 +53,7 @@ final class TestDatabaseGuardBootTest extends TestCase
 
         // Symfony Console word-wraps exception messages to the terminal width,
         // which differs between machines and CI, so compare with whitespace collapsed.
-        $output = (string) preg_replace('/\s+/', ' ', $process->getOutput().$process->getErrorOutput());
+        $output = Str::squish($process->getOutput().$process->getErrorOutput());
 
         self::assertNotSame(0, $process->getExitCode());
         self::assertStringContainsString(

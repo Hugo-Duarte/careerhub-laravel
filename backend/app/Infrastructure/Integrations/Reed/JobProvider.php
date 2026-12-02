@@ -19,6 +19,7 @@ use App\Infrastructure\Integrations\Reed\Mappers\JobMapper;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Arr;
 use JsonException;
 use Psr\Log\LoggerInterface;
 
@@ -102,13 +103,13 @@ final readonly class JobProvider implements JobProviderContract
      */
     private function searchQuery(JobSearchCriteriaDto $criteria, int $offset, int $limit): array
     {
-        $query = array_filter([
+        $query = Arr::whereNotNull([
             'keywords' => $criteria->keywords,
             'locationName' => $criteria->location,
             'distanceFromLocation' => $criteria->distanceMiles,
             'minimumSalary' => $criteria->salaryMinimum,
             'maximumSalary' => $criteria->salaryMaximum,
-        ], static fn (string|int|float|null $value): bool => $value !== null);
+        ]);
 
         foreach (self::CONTRACT_TYPE_FLAGS as $flag => $type) {
             if (in_array($type, $criteria->contractTypes, true)) {
@@ -184,16 +185,15 @@ final readonly class JobProvider implements JobProviderContract
 
     private function failure(string $operation, Response $response): JobProviderException
     {
-        $status = $response->status();
-        $context = ['operation' => $operation, 'status' => $status];
+        $context = ['operation' => $operation, 'status' => $response->status()];
 
-        if ($status === 401 || $status === 403) {
+        if ($response->unauthorized() || $response->forbidden()) {
             $this->logger->error('The job provider rejected the API credentials.', $context);
 
             return new JobProviderAuthenticationException('The job provider rejected the API credentials.');
         }
 
-        if ($status === 429) {
+        if ($response->tooManyRequests()) {
             $this->logger->warning('The job provider rate limit was reached.', $context);
 
             return new JobProviderRateLimitedException($this->retryAfterSeconds($response));

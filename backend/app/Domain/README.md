@@ -1,3 +1,3 @@
 # Domain
 
-Framework-independent entities, value objects, enums and business rules. No Eloquent, HTTP or infrastructure imports.
+Entities, value objects, enums, invariants and business rules. Laravel support functionality is allowed (ADR 0019); persistence, HTTP and infrastructure concerns are not.
