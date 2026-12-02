@@ -1,30 +1,10 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
 import type { ProfileRepositoryContract } from '../contracts/ProfileRepositoryContract'
-import type {
-  ProfessionalProfileDto,
-  ProfessionalProfileResponseDto,
-} from '../dtos/ProfessionalProfileDto'
-
-function isProfileResponse(value: unknown): value is ProfessionalProfileResponseDto {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-  const data = (value as Record<string, unknown>).data
-  if (typeof data !== 'object' || data === null) {
-    return false
-  }
-  const profile = data as Record<string, unknown>
-  return (
-    typeof profile.headline === 'string' &&
-    Array.isArray(profile.skills) &&
-    Array.isArray(profile.employments) &&
-    typeof profile.preferences === 'object' &&
-    profile.preferences !== null
-  )
-}
+import type { ProfessionalProfileDto } from '../dtos/ProfessionalProfileDto'
+import { isProfessionalProfileResponse } from './isProfessionalProfileResponse'
 
 function toProfile(body: unknown, status: number): ProfessionalProfileDto {
-  if (!isProfileResponse(body)) {
+  if (!isProfessionalProfileResponse(body)) {
     throw new ApiError(status, 'Unexpected profile response.', body)
   }
   return body.data
