@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Profiles;
+namespace App\Domain\Shared;
 
 enum WorkingHours: string
 {

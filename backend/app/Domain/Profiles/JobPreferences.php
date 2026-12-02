@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Profiles;
 
+use App\Domain\Shared\ContractType;
+use App\Domain\Shared\WorkingHours;
+
 final readonly class JobPreferences
 {
     /** @var list<string> */

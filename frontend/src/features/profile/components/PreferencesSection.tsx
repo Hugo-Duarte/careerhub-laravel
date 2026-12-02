@@ -1,12 +1,14 @@
 import {
+  contractTypeLabels,
   contractTypes,
-  workingArrangements,
+  workingHoursLabels,
   workingHoursOptions,
-} from '../dtos/ProfessionalProfileDto'
+} from '../../../shared/employment/employmentTerms'
+import { workingArrangements } from '../dtos/ProfessionalProfileDto'
 import type { ProfileFormState } from '../mappers/profileFormMapper'
 import { CheckboxGroup, TextAreaField, TextField } from './FormFields'
 import { sectionClass, type FieldErrors } from './formClasses'
-import { contractTypeLabels, workingArrangementLabels, workingHoursLabels } from './profileLabels'
+import { workingArrangementLabels } from './profileLabels'
 
 type PreferencesFormState = Pick<
   ProfileFormState,

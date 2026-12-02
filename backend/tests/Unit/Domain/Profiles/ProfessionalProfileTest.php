@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domain\Profiles;
 
-use App\Domain\Profiles\ContractType;
 use App\Domain\Profiles\Employment;
 use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Domain\Profiles\JobPreferences;
@@ -13,6 +12,7 @@ use App\Domain\Profiles\SalaryExpectation;
 use App\Domain\Profiles\Skill;
 use App\Domain\Profiles\SkillCategory;
 use App\Domain\Profiles\YearMonth;
+use App\Domain\Shared\ContractType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
