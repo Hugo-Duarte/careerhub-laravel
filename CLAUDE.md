@@ -40,8 +40,10 @@
 
 ## Coding standards
 
-- Prefer self-documenting code. Only add comments when intent, reasoning or constraints are not apparent from the code itself.
-- Retain PHPDoc and JSDoc where required for static analysis, type information or API contracts.
+- Default to no comments. Code must be self-documenting.
+- Only add comments to explain non-obvious constraints, complex reasoning or necessary workarounds.
+- Do not describe class responsibilities, method behaviour or implementation steps already evident from the code.
+- Retain PHPDoc and JSDoc required for static analysis, type information or API contracts.
 
 ## Testing and verification
 
@@ -78,3 +80,4 @@
 - Documentation updated where necessary.
 - Changes, verification results, limitations and blockers reported.
 - Human review and approval remain mandatory.
+- Review changed code for redundant comments before reporting completion.
