@@ -5,9 +5,10 @@ import { ApiError } from '../shared/api/client'
 import { createQueryClient, shouldRetry } from './queryClient'
 
 describe('createQueryClient', () => {
-  it('marks the user as signed out when any query fails with 401', async () => {
+  it('signs the user out and drops cached session data when any query fails with 401', async () => {
     const queryClient = createQueryClient()
     queryClient.setQueryData(currentUserQueryKey, demoUser)
+    queryClient.setQueryData(['profile'], { headline: 'Private' })
 
     await queryClient
       .query({
@@ -18,11 +19,30 @@ describe('createQueryClient', () => {
       .catch(() => undefined)
 
     expect(queryClient.getQueryData(currentUserQueryKey)).toBeNull()
+    expect(queryClient.getQueryData(['profile'])).toBeUndefined()
   })
 
-  it('keeps the user signed in for other errors', async () => {
+  it('signs the user out and drops cached session data when a mutation fails with 401', async () => {
     const queryClient = createQueryClient()
     queryClient.setQueryData(currentUserQueryKey, demoUser)
+    queryClient.setQueryData(['profile'], { headline: 'Private' })
+
+    await queryClient
+      .getMutationCache()
+      .build(queryClient, {
+        mutationFn: () => Promise.reject(new ApiError(401, 'Unauthenticated.')),
+      })
+      .execute(undefined)
+      .catch(() => undefined)
+
+    expect(queryClient.getQueryData(currentUserQueryKey)).toBeNull()
+    expect(queryClient.getQueryData(['profile'])).toBeUndefined()
+  })
+
+  it('keeps the user signed in and their cached data for other errors', async () => {
+    const queryClient = createQueryClient()
+    queryClient.setQueryData(currentUserQueryKey, demoUser)
+    queryClient.setQueryData(['profile'], { headline: 'Private' })
 
     await queryClient
       .query({
@@ -33,6 +53,7 @@ describe('createQueryClient', () => {
       .catch(() => undefined)
 
     expect(queryClient.getQueryData(currentUserQueryKey)).toEqual(demoUser)
+    expect(queryClient.getQueryData(['profile'])).toEqual({ headline: 'Private' })
   })
 })
 

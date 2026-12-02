@@ -4,6 +4,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { demoUser } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
+import { createQueryClient } from '../../../app/queryClient'
 import { renderRoute } from '../../../test/render'
 
 async function fillAndSubmit(email = 'demo@example.test', password = 'correct-horse-battery') {
@@ -47,6 +48,30 @@ describe('LoginPage', () => {
     expect(screen.getByRole('heading', { name: 'CareerHub' })).toBeInTheDocument()
   })
 
+  it('does not retain the password in the mutation cache after signing in', async () => {
+    signInSucceeds()
+    const { queryClient } = renderRoute('/login')
+
+    await fillAndSubmit()
+
+    expect(await screen.findByText('Demo User')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(queryClient.getMutationCache().getAll()).toHaveLength(0)
+    })
+  })
+
+  it('drops cached data from a previous session when signing in', async () => {
+    signInSucceeds()
+    const queryClient = createQueryClient()
+    queryClient.setQueryData(['profile'], { headline: 'Previous user' })
+    renderRoute('/login', { queryClient })
+
+    await fillAndSubmit()
+
+    expect(await screen.findByText('Demo User')).toBeInTheDocument()
+    expect(queryClient.getQueryData(['profile'])).toBeUndefined()
+  })
+
   it('shows the generic error for invalid credentials and stays on the login page', async () => {
     renderRoute('/login')
 
@@ -55,6 +80,8 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'These credentials do not match our records.',
     )
+    expect(screen.getByLabelText('Password')).toHaveValue('')
+    expect(screen.getByLabelText('Email address')).toHaveValue('demo@example.test')
     expect(screen.getByRole('heading', { name: 'Sign in to CareerHub' })).toBeInTheDocument()
   })
 

@@ -42,7 +42,14 @@ export function LoginForm() {
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    login.mutate({ email, password })
+    login.mutate(
+      { email, password },
+      {
+        onError: () => {
+          setPassword('')
+        },
+      },
+    )
   }
 
   return (

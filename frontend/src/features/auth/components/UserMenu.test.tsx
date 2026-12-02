@@ -24,6 +24,8 @@ describe('UserMenu sign-out', () => {
       }),
     )
     const { router, queryClient } = renderRoute('/')
+    const draftMutationKey = ['profile', 'update']
+    queryClient.getMutationCache().build(queryClient, { mutationKey: draftMutationKey })
 
     await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
 
@@ -32,6 +34,7 @@ describe('UserMenu sign-out', () => {
     expect(logoutCalls).toBe(1)
     expect(queryClient.getQueryData(currentUserQueryKey)).toBeNull()
     expect(queryClient.getQueryData(['health'])).toBeUndefined()
+    expect(queryClient.getMutationCache().find({ mutationKey: draftMutationKey })).toBeUndefined()
   })
 
   it('stays signed in and reports an error when sign-out fails', async () => {

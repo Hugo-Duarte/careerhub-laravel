@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PreventResponseCaching;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,6 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Sanctum SPA (cookie) authentication for first-party frontend requests.
         $middleware->statefulApi();
+
+        // Global rather than in the api group: route middleware such as auth and
+        // throttle are priority-sorted ahead of group middleware, so their 401 and
+        // 429 responses would bypass it.
+        $middleware->append(PreventResponseCaching::class);
 
         // API-only backend: never redirect guests to a login page (there is
         // none); unauthenticated API requests receive a 401 JSON response.

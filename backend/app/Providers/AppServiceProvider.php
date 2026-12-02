@@ -7,6 +7,8 @@ namespace App\Providers;
 use App\Application\Auth\Contracts\Authenticator;
 use App\Application\Health\DatabaseHealthProbe;
 use App\Infrastructure\Auth\SessionAuthenticator;
+use App\Infrastructure\Configuration\ProductionConfigurationGuard;
+use App\Infrastructure\Configuration\UnsafeProductionConfigurationException;
 use App\Infrastructure\Persistence\ConnectionDatabaseHealthProbe;
 use App\Infrastructure\Persistence\TestDatabaseGuard;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -39,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         // Runs during provider registration, i.e. before any artisan command,
         // migration or RefreshDatabase can open a database connection.
         $this->guardTestDatabase();
+        $this->guardProductionConfiguration();
 
         $this->app->bind(DatabaseHealthProbe::class, ConnectionDatabaseHealthProbe::class);
 
@@ -90,6 +93,29 @@ class AppServiceProvider extends ServiceProvider
             url: $this->stringOrNull($config->get("database.connections.{$connection}.url")),
             configurationIsCached: $this->app->configurationIsCached(),
         );
+    }
+
+    private function guardProductionConfiguration(): void
+    {
+        /** @var Config $config */
+        $config = $this->app->make('config');
+
+        try {
+            ProductionConfigurationGuard::assertSafe(
+                environment: (string) $this->app->environment(),
+                debug: $config->get('app.debug'),
+                secureCookie: $config->get('session.secure'),
+                httpOnlyCookie: $config->get('session.http_only'),
+                url: $config->get('app.url'),
+            );
+        } catch (UnsafeProductionConfigurationException $exception) {
+            // Never render the failure with a debug page that could expose configuration.
+            $config->set('app.debug', false);
+
+            // Stack traces record call arguments (the configured values), so rethrow
+            // a fresh exception whose trace starts here, without them.
+            throw new UnsafeProductionConfigurationException($exception->getMessage());
+        }
     }
 
     private function stringOrNull(mixed $value): ?string

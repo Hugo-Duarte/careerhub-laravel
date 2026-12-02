@@ -1,5 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import { currentUserQueryKey } from '../features/auth/hooks/useAuth'
+import { clearSessionData } from '../features/auth/hooks/useAuth'
 import { ApiError } from '../shared/api/client'
 
 /** Client errors (4xx) are not transient; retry network and server errors once. */
@@ -11,11 +11,11 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 }
 
 export function createQueryClient(): QueryClient {
-  // Any 401 means the session has ended: mark the user as signed out so the
-  // route guards send them to the login page.
+  // Any 401 means the session has ended: drop its cached data and mark the
+  // user as signed out so the route guards send them to the login page.
   const handleUnauthenticated = (error: unknown) => {
     if (error instanceof ApiError && error.status === 401) {
-      queryClient.setQueryData(currentUserQueryKey, null)
+      clearSessionData(queryClient)
     }
   }
 
