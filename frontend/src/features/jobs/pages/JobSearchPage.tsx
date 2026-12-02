@@ -23,7 +23,7 @@ export function JobSearchPage() {
   const retryInSeconds = useRetryCountdown(search.error, search.errorUpdatedAt)
   const searchQuery = searchParams.toString()
 
-  const showSearch = (next: JobSearchRequestDto) => {
+  const handleSearch = (next: JobSearchRequestDto) => {
     const nextParams = requestToSearchParams(next)
     if (request !== null && nextParams.toString() === requestToSearchParams(request).toString()) {
       void search.refetch()
@@ -42,7 +42,7 @@ export function JobSearchPage() {
         errors={validationErrors(search.error)}
         isSearching={search.isFetching}
         retryInSeconds={retryInSeconds}
-        onSearch={showSearch}
+        onSearch={handleSearch}
       />
       <section aria-label="Search results" className="grid gap-4">
         {request === null ? (
@@ -72,7 +72,7 @@ export function JobSearchPage() {
               totalPages={search.data.meta.total_pages}
               disabled={search.isFetching}
               onPageChange={(page) => {
-                showSearch({ ...request, page })
+                handleSearch({ ...request, page })
               }}
             />
           </>

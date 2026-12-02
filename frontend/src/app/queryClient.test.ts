@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { testUser } from '../mocks/handlers'
+import { testUser } from '../mocks/fixtures'
 import { currentUserQueryKey } from '../shared/session/sessionCache'
 import { ApiError, InvalidResponseError } from '../shared/api/client'
 import { createQueryClient, retryDelay, shouldRetry } from './queryClient'
@@ -12,7 +12,7 @@ describe('createQueryClient', () => {
 
     await queryClient
       .query({
-        queryKey: ['vacancies'],
+        queryKey: ['jobs'],
         queryFn: () => Promise.reject(new ApiError(401, 'Unauthenticated.')),
         retry: false,
       })
@@ -46,7 +46,7 @@ describe('createQueryClient', () => {
 
     await queryClient
       .query({
-        queryKey: ['vacancies'],
+        queryKey: ['jobs'],
         queryFn: () => Promise.reject(new ApiError(500, 'Server Error')),
         retry: false,
       })

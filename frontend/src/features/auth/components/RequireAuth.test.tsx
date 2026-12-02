@@ -2,7 +2,8 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { testUser, signedInHandlers } from '../../../mocks/handlers'
+import { testUser } from '../../../mocks/fixtures'
+import { signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import { LoginPage } from '../pages/LoginPage'
@@ -32,6 +33,7 @@ describe('RequireAuth', () => {
   })
 
   it('shows an error with retry when the session cannot be verified', async () => {
+    const user = userEvent.setup()
     server.use(http.get('/api/user', () => HttpResponse.error(), { once: true }))
     renderRoute('/')
 
@@ -39,7 +41,7 @@ describe('RequireAuth', () => {
     expect(alert).toHaveTextContent('could not be verified')
 
     server.use(...signedInHandlers())
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
 
     expect(await screen.findByText('Test User')).toBeInTheDocument()
   })

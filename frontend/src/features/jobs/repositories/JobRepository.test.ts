@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { testJob, testJobDetail, jobSearchResponse } from '../../../mocks/handlers'
+import { jobSearchResponse, testJob, testJobDetail } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { InvalidResponseError } from '../../../shared/api/client'
 import { JobRepository, toQueryString } from './JobRepository'

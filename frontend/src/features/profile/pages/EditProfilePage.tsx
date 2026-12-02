@@ -37,7 +37,7 @@ export function EditProfilePage() {
   const profile = useProfile()
   const createProfile = useCreateProfile()
   const updateProfile = useUpdateProfile()
-  const [reloaded, setReloaded] = useState(false)
+  const [wasReloaded, setWasReloaded] = useState(false)
 
   if (profile.isPending) {
     return (
@@ -61,17 +61,17 @@ export function EditProfilePage() {
 
   const existing = profile.data
   const save = existing === null ? createProfile : updateProfile
-  const message = saveErrorMessage(save.error) ?? (reloaded ? reloadedMessage : null)
+  const message = saveErrorMessage(save.error) ?? (wasReloaded ? reloadedMessage : null)
 
   function handleSubmit(request: ProfessionalProfileDto) {
-    setReloaded(false)
+    setWasReloaded(false)
     save.mutate(request, {
       onSuccess: () => {
         void navigate('/profile')
       },
       onError: (error) => {
         if (isStaleProfileError(error)) {
-          setReloaded(true)
+          setWasReloaded(true)
           void profile.refetch()
         }
       },

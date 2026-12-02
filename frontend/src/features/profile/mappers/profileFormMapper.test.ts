@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { testProfile } from '../../../mocks/handlers'
+import { testProfile } from '../../../mocks/fixtures'
 import { emptyEmployment, emptySkill, toFormState, toProfileRequest } from './profileFormMapper'
 
 describe('profile form mapping', () => {

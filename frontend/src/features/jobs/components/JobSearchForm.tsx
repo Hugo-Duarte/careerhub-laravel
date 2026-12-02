@@ -27,25 +27,25 @@ export function JobSearchForm({
   onSearch,
 }: JobSearchFormProps) {
   const [form, setForm] = useState(initial)
-  const [missingCriteria, setMissingCriteria] = useState(false)
+  const [isCriteriaMissing, setIsCriteriaMissing] = useState(false)
   const update = (changes: Partial<JobSearchFormState>) => {
     setForm((current) => ({ ...current, ...changes }))
   }
 
-  const submit = (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     const request = formToRequest(form)
     if (request.keywords === undefined && request.location === undefined) {
-      setMissingCriteria(true)
+      setIsCriteriaMissing(true)
       return
     }
-    setMissingCriteria(false)
+    setIsCriteriaMissing(false)
     onSearch(request)
   }
 
   return (
     <form
-      onSubmit={submit}
+      onSubmit={handleSubmit}
       aria-label="Job search"
       className="grid gap-4 rounded border border-slate-200 p-4"
       noValidate
@@ -129,7 +129,7 @@ export function JobSearchForm({
           }}
         />
       </div>
-      {missingCriteria && (
+      {isCriteriaMissing && (
         <p role="alert" className="text-sm text-red-700">
           Enter keywords or a location to search.
         </p>

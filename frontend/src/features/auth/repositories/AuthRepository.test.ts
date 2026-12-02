@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { testUser, invalidCredentialsResponse } from '../../../mocks/handlers'
+import { invalidCredentialsResponse, testUser } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { ApiError, InvalidResponseError } from '../../../shared/api/client'
 import { AuthRepository } from './AuthRepository'

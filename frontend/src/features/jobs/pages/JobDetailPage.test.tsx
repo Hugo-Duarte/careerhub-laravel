@@ -2,12 +2,8 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
-import {
-  testJob,
-  testJobDetail,
-  jobSearchResponse,
-  signedInHandlers,
-} from '../../../mocks/handlers'
+import { jobSearchResponse, testJob, testJobDetail } from '../../../mocks/fixtures'
+import { signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import type { JobDetailDto } from '../dtos/JobDto'
@@ -119,6 +115,7 @@ describe('JobDetailPage', () => {
   })
 
   it('shows an error with retry when the job cannot be loaded', async () => {
+    const user = userEvent.setup()
     let calls = 0
     server.use(
       http.get('/api/jobs/:jobId', () => {
@@ -131,7 +128,7 @@ describe('JobDetailPage', () => {
     renderRoute('/jobs/1001')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('temporarily unavailable')
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
 
     expect(await screen.findByRole('heading', { name: testJobDetail.title })).toBeInTheDocument()
   })
@@ -152,6 +149,7 @@ describe('JobDetailPage', () => {
   })
 
   it('returns to the same search results', async () => {
+    const user = userEvent.setup()
     server.use(
       http.get('/api/jobs', () =>
         HttpResponse.json(jobSearchResponse([testJob], { page: 2, total: 30, total_pages: 2 })),
@@ -159,9 +157,9 @@ describe('JobDetailPage', () => {
     )
     const { router } = renderRoute('/jobs?keywords=php&page=2')
 
-    await userEvent.click(await screen.findByRole('link', { name: testJob.title }))
+    await user.click(await screen.findByRole('link', { name: testJob.title }))
     expect(await screen.findByText('Job listing provided by Reed.')).toBeInTheDocument()
-    await userEvent.click(await screen.findByRole('link', { name: '← Back to job search' }))
+    await user.click(await screen.findByRole('link', { name: '← Back to job search' }))
 
     expect(router.state.location.pathname).toBe('/jobs')
     expect(router.state.location.search).toBe('?keywords=php&page=2')

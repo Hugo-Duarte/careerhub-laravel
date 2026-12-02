@@ -2,10 +2,10 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createQueryClient } from '../../../app/queryClient'
-import { testProfile, testUser, signedInHandlers } from '../../../mocks/handlers'
+import { testProfile, testUser } from '../../../mocks/fixtures'
+import { signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
-import { renderRoute } from '../../../test/render'
+import { queryClientWithoutRetries, renderRoute } from '../../../test/render'
 import { profileQueryKey } from '../hooks/useProfile'
 
 describe('ProfilePage', () => {
@@ -56,6 +56,7 @@ describe('ProfilePage', () => {
   })
 
   it('removes the cached profile when the user signs out', async () => {
+    const user = userEvent.setup()
     let signedIn = true
     server.use(
       http.get('/api/user', () =>
@@ -73,23 +74,22 @@ describe('ProfilePage', () => {
     await screen.findByText('Backend engineer')
     expect(queryClient.getQueryData(profileQueryKey)).toEqual(testProfile)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
 
     expect(await screen.findByRole('heading', { name: 'Sign in to CareerHub' })).toBeInTheDocument()
     expect(queryClient.getQueryData(profileQueryKey)).toBeUndefined()
   })
 
   it('shows an error with retry when the profile cannot be loaded', async () => {
+    const user = userEvent.setup()
     server.use(
       http.get('/api/profile', () => HttpResponse.json({}, { status: 500 }), { once: true }),
       http.get('/api/profile', () => HttpResponse.json({ data: testProfile })),
     )
-    const queryClient = createQueryClient()
-    queryClient.setDefaultOptions({ queries: { retry: false } })
-    renderRoute('/profile', { queryClient })
+    renderRoute('/profile', { queryClient: queryClientWithoutRetries() })
 
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be loaded')
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
 
     expect(await screen.findByText('Backend engineer')).toBeInTheDocument()
   })

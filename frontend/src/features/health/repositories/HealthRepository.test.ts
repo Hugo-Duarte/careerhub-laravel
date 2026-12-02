@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { healthyResponse } from '../../../mocks/handlers'
+import { healthyResponse } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { InvalidResponseError } from '../../../shared/api/client'
 import { HealthRepository } from './HealthRepository'

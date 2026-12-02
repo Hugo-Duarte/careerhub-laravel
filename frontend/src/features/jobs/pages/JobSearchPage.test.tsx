@@ -2,7 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { testJob, testUser, jobSearchResponse, signedInHandlers } from '../../../mocks/handlers'
+import { jobSearchResponse, testJob, testUser } from '../../../mocks/fixtures'
+import { signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import type { JobSummaryDto } from '../dtos/JobDto'
@@ -46,26 +47,28 @@ describe('JobSearchPage', () => {
   })
 
   it('requires keywords or a location', async () => {
+    const user = userEvent.setup()
     const searches = recordSearches()
     renderRoute('/jobs')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Search jobs' }))
+    await user.click(await screen.findByRole('button', { name: 'Search jobs' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent('Enter keywords or a location to search.')
     expect(searches).toHaveLength(0)
   })
 
   it('searches with the chosen filters and keeps them in the URL', async () => {
+    const user = userEvent.setup()
     const searches = recordSearches()
     const { router } = renderRoute('/jobs')
 
-    await userEvent.type(await screen.findByLabelText('Keywords'), 'php')
-    await userEvent.type(screen.getByLabelText('Location'), 'Testford')
-    await userEvent.type(screen.getByLabelText('Distance (miles)'), '15')
-    await userEvent.type(screen.getByLabelText('Minimum salary'), '30000.50')
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Contract' }))
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Part-time' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Search jobs' }))
+    await user.type(await screen.findByLabelText('Keywords'), 'php')
+    await user.type(screen.getByLabelText('Location'), 'Testford')
+    await user.type(screen.getByLabelText('Distance (miles)'), '15')
+    await user.type(screen.getByLabelText('Minimum salary'), '30000.50')
+    await user.click(screen.getByRole('checkbox', { name: 'Contract' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Part-time' }))
+    await user.click(screen.getByRole('button', { name: 'Search jobs' }))
 
     expect(await screen.findByText('60 jobs found')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Engineering role 1' })).toHaveAttribute(
@@ -85,6 +88,7 @@ describe('JobSearchPage', () => {
   })
 
   it('restores a search from the URL and pages through the results', async () => {
+    const user = userEvent.setup()
     const searches = recordSearches()
     const { router } = renderRoute('/jobs?keywords=php')
 
@@ -92,14 +96,14 @@ describe('JobSearchPage', () => {
     expect(screen.getByLabelText('Keywords')).toHaveValue('php')
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
 
     expect(await screen.findByRole('link', { name: 'Engineering role 2' })).toBeInTheDocument()
     expect(screen.getByText('Page 2 of 3')).toBeInTheDocument()
     expect(searches.at(-1)?.get('page')).toBe('2')
     expect(router.state.location.search).toBe('?keywords=php&page=2')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(await screen.findByRole('link', { name: 'Engineering role 3' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
   })
@@ -127,6 +131,7 @@ describe('JobSearchPage', () => {
   })
 
   it('explains that search is unavailable and searches again on request', async () => {
+    const user = userEvent.setup()
     let calls = 0
     server.use(
       http.get('/api/jobs', () => {
@@ -147,13 +152,14 @@ describe('JobSearchPage', () => {
     expect(calls).toBe(1)
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Search jobs' }))
+    await user.click(screen.getByRole('button', { name: 'Search jobs' }))
 
     expect(await screen.findByRole('link', { name: testJob.title })).toBeInTheDocument()
     expect(calls).toBe(2)
   })
 
   it('runs an unchanged search again when Search jobs is pressed', async () => {
+    const user = userEvent.setup()
     let calls = 0
     server.use(
       http.get('/api/jobs', () => {
@@ -164,7 +170,7 @@ describe('JobSearchPage', () => {
     renderRoute('/jobs?keywords=php')
     expect(await screen.findByRole('link', { name: testJob.title })).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Search jobs' }))
+    await user.click(screen.getByRole('button', { name: 'Search jobs' }))
 
     await waitFor(() => {
       expect(calls).toBe(2)
@@ -172,6 +178,7 @@ describe('JobSearchPage', () => {
   })
 
   it('disables Search jobs until the Retry-After period has passed', async () => {
+    const user = userEvent.setup()
     let calls = 0
     server.use(
       http.get('/api/jobs', () => {
@@ -194,7 +201,7 @@ describe('JobSearchPage', () => {
       { timeout: 2500 },
     )
     expect(searchButton).toBeEnabled()
-    await userEvent.click(searchButton)
+    await user.click(searchButton)
 
     expect(await screen.findByRole('link', { name: testJob.title })).toBeInTheDocument()
     expect(calls).toBe(2)
@@ -267,6 +274,7 @@ describe('JobSearchPage', () => {
   })
 
   it('removes cached job results when the user signs out', async () => {
+    const user = userEvent.setup()
     let signedIn = true
     server.use(
       http.get('/api/user', () =>
@@ -283,7 +291,7 @@ describe('JobSearchPage', () => {
     await screen.findByRole('link', { name: testJob.title })
     expect(queryClient.getQueriesData({ queryKey: jobsQueryKey })).not.toHaveLength(0)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
 
     expect(await screen.findByRole('heading', { name: 'Sign in to CareerHub' })).toBeInTheDocument()
     expect(queryClient.getQueriesData({ queryKey: jobsQueryKey })).toHaveLength(0)

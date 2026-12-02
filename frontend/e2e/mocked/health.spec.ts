@@ -18,8 +18,8 @@ test('shows healthy API and database status', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'CareerHub' })).toBeVisible()
   const panel = page.getByRole('status', { name: 'API health' })
-  await expect(panel.locator('dt:has-text("API") + dd')).toHaveText('ok')
-  await expect(panel.locator('dt:has-text("Database") + dd')).toHaveText('ok')
+  await expect(panel.getByRole('term')).toHaveText(['API', 'Database'])
+  await expect(panel.getByRole('definition')).toHaveText(['ok', 'ok'])
 })
 
 test('shows a degraded status when the database is unavailable', async ({ page }) => {
@@ -30,8 +30,8 @@ test('shows a degraded status when the database is unavailable', async ({ page }
   await page.goto('/')
 
   const panel = page.getByRole('status', { name: 'API health' })
-  await expect(panel.locator('dt:has-text("API") + dd')).toHaveText('degraded')
-  await expect(panel.locator('dt:has-text("Database") + dd')).toHaveText('unavailable')
+  await expect(panel.getByRole('term')).toHaveText(['API', 'Database'])
+  await expect(panel.getByRole('definition')).toHaveText(['degraded', 'unavailable'])
 })
 
 test('shows an error and recovers after retry when the API is unreachable', async ({ page }) => {
