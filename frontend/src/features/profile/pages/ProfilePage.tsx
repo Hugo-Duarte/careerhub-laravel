@@ -7,12 +7,8 @@ import {
   type SkillDto,
 } from '../dtos/ProfessionalProfileDto'
 import { useProfile } from '../hooks/useProfile'
-import {
-  contractTypeLabels,
-  skillCategoryLabels,
-  workingArrangementLabels,
-  workingHoursLabels,
-} from '../components/profileLabels'
+import { contractTypeLabels, workingHoursLabels } from '../../../shared/employment/employmentTerms'
+import { skillCategoryLabels, workingArrangementLabels } from '../components/profileLabels'
 
 const linkButtonClass = 'rounded bg-slate-900 px-4 py-2 font-medium text-white'
 

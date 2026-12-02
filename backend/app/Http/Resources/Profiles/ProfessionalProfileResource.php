@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Profiles;
 
-use App\Domain\Profiles\ContractType;
 use App\Domain\Profiles\Employment;
 use App\Domain\Profiles\ProfessionalProfile;
 use App\Domain\Profiles\Skill;
 use App\Domain\Profiles\WorkingArrangement;
-use App\Domain\Profiles\WorkingHours;
+use App\Domain\Shared\ContractType;
+use App\Domain\Shared\WorkingHours;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

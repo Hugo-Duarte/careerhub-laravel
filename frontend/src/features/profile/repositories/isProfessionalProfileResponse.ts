@@ -1,8 +1,15 @@
 import {
-  contractTypes,
+  isInteger,
+  isRecord,
+  isString,
+  listOf,
+  nullable,
+  oneOf,
+} from '../../../shared/api/typeGuards'
+import { contractTypes, workingHoursOptions } from '../../../shared/employment/employmentTerms'
+import {
   skillCategories,
   workingArrangements,
-  workingHoursOptions,
   type EmploymentDto,
   type JobPreferencesDto,
   type ProfessionalProfileDto,
@@ -10,36 +17,10 @@ import {
   type SkillDto,
 } from '../dtos/ProfessionalProfileDto'
 
-type Guard<T> = (value: unknown) => value is T
-
 const monthPattern = /^\d{4}-\d{2}$/
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isString(value: unknown): value is string {
-  return typeof value === 'string'
-}
-
-function isInteger(value: unknown): value is number {
-  return Number.isInteger(value)
-}
 
 function isMonth(value: unknown): value is string {
   return isString(value) && monthPattern.test(value)
-}
-
-function nullable<T>(guard: Guard<T>): Guard<T | null> {
-  return (value: unknown): value is T | null => value === null || guard(value)
-}
-
-function listOf<T>(guard: Guard<T>): Guard<T[]> {
-  return (value: unknown): value is T[] => Array.isArray(value) && value.every(guard)
-}
-
-function oneOf<T extends string>(allowed: readonly T[]): Guard<T> {
-  return (value: unknown): value is T => allowed.some((option) => option === value)
 }
 
 function isSkill(value: unknown): value is SkillDto {

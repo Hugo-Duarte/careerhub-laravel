@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Application\Profiles\Dtos;
 
-use App\Domain\Profiles\ContractType;
 use App\Domain\Profiles\WorkingArrangement;
-use App\Domain\Profiles\WorkingHours;
+use App\Domain\Shared\ContractType;
+use App\Domain\Shared\WorkingHours;
 
 final readonly class JobPreferencesDto
 {

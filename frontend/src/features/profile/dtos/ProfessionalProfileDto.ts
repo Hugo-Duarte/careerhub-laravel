@@ -1,3 +1,5 @@
+import type { ContractType, WorkingHours } from '../../../shared/employment/employmentTerms'
+
 export const skillCategories = [
   'programming_language',
   'framework',
@@ -9,12 +11,6 @@ export const skillCategories = [
   'other',
 ] as const
 export type SkillCategory = (typeof skillCategories)[number]
-
-export const contractTypes = ['permanent', 'contract', 'temporary'] as const
-export type ContractType = (typeof contractTypes)[number]
-
-export const workingHoursOptions = ['full_time', 'part_time'] as const
-export type WorkingHours = (typeof workingHoursOptions)[number]
 
 export const workingArrangements = ['remote', 'hybrid', 'on_site'] as const
 export type WorkingArrangement = (typeof workingArrangements)[number]

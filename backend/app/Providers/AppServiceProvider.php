@@ -6,11 +6,15 @@ namespace App\Providers;
 
 use App\Application\Auth\Contracts\AuthenticatorContract;
 use App\Application\Health\Contracts\DatabaseHealthProbeContract;
+use App\Application\Jobs\Contracts\JobProviderContract;
 use App\Application\Profiles\Contracts\ProfessionalProfileRepositoryContract;
+use App\Http\RateLimiting\JobSearchRateLimit;
 use App\Http\RateLimiting\LoginRateLimit;
 use App\Infrastructure\Auth\Authenticator;
 use App\Infrastructure\Configuration\ProductionConfigurationGuard;
 use App\Infrastructure\Configuration\UnsafeProductionConfigurationException;
+use App\Infrastructure\Integrations\Reed\JobProvider as ReedJobProvider;
+use App\Infrastructure\Integrations\Reed\Mappers\JobMapper as ReedJobMapper;
 use App\Infrastructure\Persistence\Health\DatabaseHealthProbe;
 use App\Infrastructure\Persistence\Profiles\ProfessionalProfileRepository;
 use App\Infrastructure\Persistence\TestDatabaseGuard;
@@ -19,10 +23,12 @@ use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
+use Psr\Log\LoggerInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -48,18 +54,33 @@ class AppServiceProvider extends ServiceProvider
 
             return new Authenticator($guard, $session);
         });
+
+        $this->app->bind(JobProviderContract::class, function (Application $app): JobProviderContract {
+            /** @var Config $config */
+            $config = $app->make('config');
+
+            return new ReedJobProvider(
+                http: $app->make(HttpFactory::class),
+                mapper: new ReedJobMapper,
+                logger: $app->make(LoggerInterface::class),
+                apiKey: $this->stringOrNull($config->get('services.reed.key')),
+                configuredBaseUrl: $this->stringOrNull($config->get('services.reed.base_url')),
+                allowsLocalBaseUrl: $app->environment('testing'),
+            );
+        });
     }
 
     public function boot(): void
     {
         DB::prohibitDestructiveCommands($this->app->isProduction());
 
-        $this->configureLoginRateLimiting();
+        $this->configureRateLimiting();
     }
 
-    private function configureLoginRateLimiting(): void
+    private function configureRateLimiting(): void
     {
         RateLimiter::for(LoginRateLimit::NAME, LoginRateLimit::limits(...));
+        RateLimiter::for(JobSearchRateLimit::NAME, JobSearchRateLimit::limits(...));
     }
 
     private function guardTestDatabase(): void

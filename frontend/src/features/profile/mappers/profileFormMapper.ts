@@ -1,11 +1,10 @@
+import type { ContractType, WorkingHours } from '../../../shared/employment/employmentTerms'
 import type {
-  ContractType,
   EmploymentDto,
   ProfessionalProfileDto,
   SkillCategory,
   SkillDto,
   WorkingArrangement,
-  WorkingHours,
 } from '../dtos/ProfessionalProfileDto'
 
 export interface SkillFormState {

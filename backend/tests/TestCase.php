@@ -7,10 +7,19 @@ namespace Tests;
 use App\Infrastructure\Persistence\TestDatabaseGuard;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // No test may reach a real external provider; fake every request explicitly.
+        Http::preventStrayRequests();
+    }
+
     /**
      * Runs before setUpTraits(), so RefreshDatabase/DatabaseMigrations never
      * execute unless the guard has passed. AppServiceProvider applies the same
