@@ -2,8 +2,8 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { server } from '../mocks/server'
-import { renderWithQueryClient } from '../test/render'
+import { server } from '../../../mocks/server'
+import { renderWithProviders } from '../../../test/render'
 import { HealthStatus } from './HealthStatus'
 
 function definition(term: string): HTMLElement {
@@ -17,7 +17,7 @@ function definition(term: string): HTMLElement {
 
 describe('HealthStatus', () => {
   it('shows a loading state, then the healthy API and database status', async () => {
-    renderWithQueryClient(<HealthStatus />)
+    renderWithProviders(<HealthStatus />)
 
     expect(screen.getByRole('status')).toHaveTextContent('Checking API status…')
 
@@ -34,7 +34,7 @@ describe('HealthStatus', () => {
       ),
     )
 
-    renderWithQueryClient(<HealthStatus />)
+    renderWithProviders(<HealthStatus />)
 
     await screen.findByRole('status', { name: 'API health' })
     expect(definition('API')).toHaveTextContent('degraded')
@@ -44,7 +44,7 @@ describe('HealthStatus', () => {
   it('shows an error when the API cannot be reached, and recovers on retry', async () => {
     server.use(http.get('/api/health', () => HttpResponse.error(), { once: true }))
 
-    renderWithQueryClient(<HealthStatus />)
+    renderWithProviders(<HealthStatus />)
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('The CareerHub API could not be reached.')
@@ -62,7 +62,7 @@ describe('HealthStatus', () => {
       ),
     )
 
-    renderWithQueryClient(<HealthStatus />)
+    renderWithProviders(<HealthStatus />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be reached')
   })
@@ -70,7 +70,7 @@ describe('HealthStatus', () => {
   it('treats a malformed success payload as an error', async () => {
     server.use(http.get('/api/health', () => HttpResponse.json({ status: 'maybe' })))
 
-    renderWithQueryClient(<HealthStatus />)
+    renderWithProviders(<HealthStatus />)
 
     expect(await screen.findByRole('alert')).toBeInTheDocument()
   })

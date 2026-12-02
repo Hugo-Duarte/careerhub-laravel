@@ -1,4 +1,4 @@
-import { useHealth } from '../api/health'
+import { useHealth } from '../hooks/useHealth'
 
 export function HealthStatus() {
   const { data, isPending, isError, refetch, isFetching } = useHealth()

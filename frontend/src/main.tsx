@@ -5,6 +5,7 @@ import { AppProviders } from './app/AppProviders'
 import { createQueryClient } from './app/queryClient'
 import { router } from './app/router'
 import { AuthRepository } from './features/auth/repositories/AuthRepository'
+import { HealthRepository } from './features/health/repositories/HealthRepository'
 import { ProfileRepository } from './features/profile/repositories/ProfileRepository'
 import './index.css'
 
@@ -18,6 +19,7 @@ createRoot(rootElement).render(
     <AppProviders
       queryClient={createQueryClient()}
       authRepository={new AuthRepository()}
+      healthRepository={new HealthRepository()}
       profileRepository={new ProfileRepository()}
     >
       <RouterProvider router={router} />
