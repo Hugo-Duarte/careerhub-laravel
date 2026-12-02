@@ -9,6 +9,8 @@ import type { AuthRepositoryContract } from '../features/auth/contracts/AuthRepo
 import { AuthRepository } from '../features/auth/repositories/AuthRepository'
 import type { HealthRepositoryContract } from '../features/health/contracts/HealthRepositoryContract'
 import { HealthRepository } from '../features/health/repositories/HealthRepository'
+import type { JobRepositoryContract } from '../features/jobs/contracts/JobRepositoryContract'
+import { JobRepository } from '../features/jobs/repositories/JobRepository'
 import type { ProfileRepositoryContract } from '../features/profile/contracts/ProfileRepositoryContract'
 import { ProfileRepository } from '../features/profile/repositories/ProfileRepository'
 
@@ -22,6 +24,7 @@ export function renderWithProviders(ui: ReactElement) {
       queryClient={testQueryClient()}
       authRepository={new AuthRepository()}
       healthRepository={new HealthRepository()}
+      jobRepository={new JobRepository()}
       profileRepository={new ProfileRepository()}
     >
       {ui}
@@ -33,6 +36,7 @@ interface RenderRouteOptions {
   routes?: RouteObject[]
   authRepository?: AuthRepositoryContract
   healthRepository?: HealthRepositoryContract
+  jobRepository?: JobRepositoryContract
   profileRepository?: ProfileRepositoryContract
   queryClient?: QueryClient
 }
@@ -49,6 +53,7 @@ export function renderRoute(path: string, options: RenderRouteOptions = {}) {
       queryClient={queryClient}
       authRepository={options.authRepository ?? new AuthRepository()}
       healthRepository={options.healthRepository ?? new HealthRepository()}
+      jobRepository={options.jobRepository ?? new JobRepository()}
       profileRepository={options.profileRepository ?? new ProfileRepository()}
     >
       <RouterProvider router={router} />

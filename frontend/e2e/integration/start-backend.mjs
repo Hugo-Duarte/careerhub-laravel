@@ -8,9 +8,12 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { startReedStub } from './reed-stub.mjs'
 
 const backendDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../../backend')
 const port = process.env.CAREERHUB_E2E_BACKEND_PORT ?? '8001'
+const reedStubPort = Number(process.env.CAREERHUB_E2E_REED_STUB_PORT ?? '8002')
+const reedStubKey = 'synthetic-e2e-reed-key'
 
 // Resolve the real PHP executable once. On Windows `php` is often a .bat
 // shim (e.g. Laravel Herd), which Node cannot spawn without a shell.
@@ -58,6 +61,9 @@ const env = {
   CORS_ALLOWED_ORIGINS: `http://${frontendHost}`,
   QUEUE_CONNECTION: 'sync',
   LOG_CHANNEL: 'stderr',
+  // Never a real key or the live provider: the adapter talks to the local stub.
+  REED_API_KEY: reedStubKey,
+  REED_API_BASE_URL: `http://127.0.0.1:${String(reedStubPort)}/api/1.0`,
 }
 
 function runArtisan(args, description) {
@@ -78,6 +84,8 @@ function runArtisan(args, description) {
 runArtisan(['migrate:fresh', '--force'], 'Backend migration')
 runArtisan(['db:seed', '--class=DemoUserSeeder'], 'Demo user seeding')
 
+const reedStub = startReedStub({ port: reedStubPort, apiKey: reedStubKey })
+
 // Laravel's router script resolves index.php from the working directory,
 // so the server runs from public/ (as `artisan serve` does).
 const server = spawn(
@@ -90,7 +98,13 @@ const server = spawn(
   { cwd: resolve(backendDir, 'public'), env, stdio: 'inherit' },
 )
 
-const stop = () => server.kill()
+const stop = () => {
+  reedStub.close()
+  server.kill()
+}
 process.on('SIGINT', stop)
 process.on('SIGTERM', stop)
-server.on('exit', (code) => process.exit(code ?? 0))
+server.on('exit', (code) => {
+  reedStub.close()
+  process.exit(code ?? 0)
+})

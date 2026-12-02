@@ -12,6 +12,7 @@ import { useLogin, useLogout } from '../../auth/hooks/useAuth'
 import { AuthRepository } from '../../auth/repositories/AuthRepository'
 import type { AuthenticatedUserDto } from '../../auth/dtos/AuthenticatedUserDto'
 import { HealthRepository } from '../../health/repositories/HealthRepository'
+import { JobRepository } from '../../jobs/repositories/JobRepository'
 import { ProfileRepository } from '../repositories/ProfileRepository'
 import { profileQueryKey, useCreateProfile, useUpdateProfile } from './useProfile'
 
@@ -41,6 +42,7 @@ function renderSessionHooks() {
       queryClient={queryClient}
       authRepository={new AuthRepository()}
       healthRepository={new HealthRepository()}
+      jobRepository={new JobRepository()}
       profileRepository={new ProfileRepository()}
     >
       {children}

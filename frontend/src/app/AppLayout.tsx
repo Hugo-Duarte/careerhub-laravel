@@ -10,6 +10,9 @@ export function AppLayout() {
           <Link to="/" className="font-semibold">
             CareerHub
           </Link>
+          <Link to="/jobs" className="text-slate-700 hover:underline">
+            Jobs
+          </Link>
           <Link to="/profile" className="text-slate-700 hover:underline">
             Profile
           </Link>
