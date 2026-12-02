@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { demoProfile } from '../../../mocks/handlers'
-import { emptyEmployment, emptySkill, toFormState, toProfileRequest } from './profileForm'
+import { emptyEmployment, emptySkill, toFormState, toProfileRequest } from './profileFormMapper'
 
 describe('profile form mapping', () => {
   it('round-trips a profile through the form state unchanged', () => {
