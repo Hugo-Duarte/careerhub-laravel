@@ -1,9 +1,12 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import { ApiError, MAXIMUM_RETRY_AFTER_SECONDS } from '../shared/api/client'
+import { ApiError, InvalidResponseError, MAXIMUM_RETRY_AFTER_SECONDS } from '../shared/api/client'
 import { clearSessionData } from '../shared/session/sessionCache'
 
-/** Client errors (4xx) are not transient; retry network and server errors once. */
+/** Client errors (4xx) and invalid responses are not transient; retry network and server errors once. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
+  if (error instanceof InvalidResponseError) {
+    return false
+  }
   if (error instanceof ApiError && error.status >= 400 && error.status < 500) {
     return false
   }

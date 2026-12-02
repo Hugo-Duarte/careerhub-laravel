@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { testUser } from '../mocks/handlers'
 import { currentUserQueryKey } from '../shared/session/sessionCache'
-import { ApiError } from '../shared/api/client'
+import { ApiError, InvalidResponseError } from '../shared/api/client'
 import { createQueryClient, retryDelay, shouldRetry } from './queryClient'
 
 describe('createQueryClient', () => {
@@ -67,6 +67,10 @@ describe('shouldRetry', () => {
     expect(shouldRetry(0, new ApiError(0, 'Network.'))).toBe(true)
     expect(shouldRetry(0, new ApiError(503, 'Unavailable.'))).toBe(true)
     expect(shouldRetry(1, new ApiError(503, 'Unavailable.'))).toBe(false)
+  })
+
+  it('does not retry a response that does not match the API contract', () => {
+    expect(shouldRetry(0, new InvalidResponseError('Unexpected job response.', {}))).toBe(false)
   })
 
   it('does not retry automatically when the server asks to wait longer than 30 seconds', () => {

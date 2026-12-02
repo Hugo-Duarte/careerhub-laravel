@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { healthyResponse } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
-import { ApiError } from '../../../shared/api/client'
+import { InvalidResponseError } from '../../../shared/api/client'
 import { HealthRepository } from './HealthRepository'
 
 const repository = new HealthRepository()
@@ -30,6 +30,6 @@ describe('HealthRepository.getHealth', () => {
   it('rejects a success response that does not match the health contract', async () => {
     server.use(http.get('/api/health', () => HttpResponse.json({ status: 'maybe' })))
 
-    await expect(repository.getHealth()).rejects.toBeInstanceOf(ApiError)
+    await expect(repository.getHealth()).rejects.toBeInstanceOf(InvalidResponseError)
   })
 })

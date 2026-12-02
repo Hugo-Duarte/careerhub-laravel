@@ -1,15 +1,13 @@
-import { ApiError, apiRequest } from '../../../shared/api/client'
+import { ApiError, apiRequest, InvalidResponseError } from '../../../shared/api/client'
+import { isRecord, oneOf } from '../../../shared/api/typeGuards'
 import type { HealthRepositoryContract } from '../contracts/HealthRepositoryContract'
 import type { HealthDto } from '../dtos/HealthDto'
 
 function isHealth(value: unknown): value is HealthDto {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-  const candidate = value as Record<string, unknown>
   return (
-    (candidate.status === 'ok' || candidate.status === 'degraded') &&
-    (candidate.database === 'ok' || candidate.database === 'unavailable')
+    isRecord(value) &&
+    oneOf(['ok', 'degraded'])(value.status) &&
+    oneOf(['ok', 'unavailable'])(value.database)
   )
 }
 
@@ -26,7 +24,7 @@ export class HealthRepository implements HealthRepositoryContract {
       throw error
     }
     if (!isHealth(body)) {
-      throw new ApiError(200, 'Unexpected health response.', body)
+      throw new InvalidResponseError('Unexpected health response.', body)
     }
     return body
   }

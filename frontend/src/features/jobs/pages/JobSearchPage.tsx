@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { PageTitle } from '../../../shared/components/PageTitle'
 import { validationErrors } from '../../../shared/api/validationErrors'
@@ -17,7 +16,7 @@ import {
 
 export function JobSearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const request = useMemo(() => searchParamsToRequest(searchParams), [searchParams])
+  const request = searchParamsToRequest(searchParams)
   const search = useJobSearch(request)
   const retryInSeconds = useRetryCountdown(search.error, search.errorUpdatedAt)
   const searchQuery = searchParams.toString()

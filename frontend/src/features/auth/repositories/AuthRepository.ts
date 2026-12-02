@@ -1,4 +1,5 @@
-import { ApiError, apiRequest } from '../../../shared/api/client'
+import { ApiError, apiRequest, InvalidResponseError } from '../../../shared/api/client'
+import { isInteger, isRecord, isString } from '../../../shared/api/typeGuards'
 import type { AuthRepositoryContract } from '../contracts/AuthRepositoryContract'
 import type {
   AuthenticatedUserDto,
@@ -7,22 +8,18 @@ import type {
 import type { LoginRequestDto } from '../dtos/LoginRequestDto'
 
 function isUserResponse(value: unknown): value is AuthenticatedUserResponseDto {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-  const data = (value as Record<string, unknown>).data
-  if (typeof data !== 'object' || data === null) {
-    return false
-  }
-  const user = data as Record<string, unknown>
   return (
-    typeof user.id === 'number' && typeof user.name === 'string' && typeof user.email === 'string'
+    isRecord(value) &&
+    isRecord(value.data) &&
+    isInteger(value.data.id) &&
+    isString(value.data.name) &&
+    isString(value.data.email)
   )
 }
 
-function toUser(body: unknown, status: number): AuthenticatedUserDto {
+function toUser(body: unknown): AuthenticatedUserDto {
   if (!isUserResponse(body)) {
-    throw new ApiError(status, 'Unexpected user response.', body)
+    throw new InvalidResponseError('Unexpected user response.', body)
   }
   return body.data
 }
@@ -36,7 +33,7 @@ export class AuthRepository implements AuthRepositoryContract {
       method: 'POST',
       body: JSON.stringify(request),
     })
-    return toUser(body, 200)
+    return toUser(body)
   }
 
   async logout(): Promise<void> {
@@ -60,6 +57,6 @@ export class AuthRepository implements AuthRepositoryContract {
       }
       throw error
     }
-    return toUser(body, 200)
+    return toUser(body)
   }
 }

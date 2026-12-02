@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { testProfile } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
-import { ApiError } from '../../../shared/api/client'
+import { InvalidResponseError } from '../../../shared/api/client'
 import { ProfileRepository } from './ProfileRepository'
 
 const repository = new ProfileRepository()
@@ -21,7 +21,7 @@ describe('ProfileRepository.getProfile', () => {
   it('rejects a success response that does not match the profile contract', async () => {
     server.use(http.get('/api/profile', () => HttpResponse.json({ data: { headline: 1 } })))
 
-    await expect(repository.getProfile()).rejects.toBeInstanceOf(ApiError)
+    await expect(repository.getProfile()).rejects.toBeInstanceOf(InvalidResponseError)
   })
 
   const employment = {
@@ -82,7 +82,7 @@ describe('ProfileRepository.getProfile', () => {
     server.use(http.get('/api/profile', () => HttpResponse.json({ data: profile })))
 
     await expect(repository.getProfile()).rejects.toMatchObject({
-      status: 200,
+      name: 'InvalidResponseError',
       message: 'Unexpected profile response.',
     })
   })

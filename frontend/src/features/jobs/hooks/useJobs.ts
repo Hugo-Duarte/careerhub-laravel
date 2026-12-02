@@ -1,5 +1,6 @@
-import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, skipToken, useQuery } from '@tanstack/react-query'
 import { ApiError, MAXIMUM_RETRY_AFTER_SECONDS } from '../../../shared/api/client'
+import type { JobRepositoryContract } from '../contracts/JobRepositoryContract'
 import type { JobSearchRequestDto } from '../dtos/JobDto'
 import { useJobRepository } from './jobRepositoryContext'
 
@@ -23,10 +24,8 @@ export function shouldRetryJobRequest(failureCount: number, error: unknown): boo
   )
 }
 
-/** Results live only in this session's in-memory query cache, which is cleared on logout. */
-export function useJobSearch(request: JobSearchRequestDto | null) {
-  const repository = useJobRepository()
-  return useQuery({
+function jobSearchQuery(repository: JobRepositoryContract, request: JobSearchRequestDto | null) {
+  return queryOptions({
     queryKey: [...jobsQueryKey, 'search', request],
     queryFn: request === null ? skipToken : () => repository.searchJobs(request),
     placeholderData: keepPreviousData,
@@ -35,12 +34,22 @@ export function useJobSearch(request: JobSearchRequestDto | null) {
   })
 }
 
-export function useJob(jobId: string) {
-  const repository = useJobRepository()
-  return useQuery({
+function jobDetailQuery(repository: JobRepositoryContract, jobId: string) {
+  return queryOptions({
     queryKey: [...jobsQueryKey, 'detail', jobId],
     queryFn: () => repository.getJob(jobId),
     retry: shouldRetryJobRequest,
     staleTime: JOB_CACHE_STALE_TIME_MS,
   })
+}
+
+/** Results live only in this session's in-memory query cache, which is cleared on logout. */
+export function useJobSearch(request: JobSearchRequestDto | null) {
+  const repository = useJobRepository()
+  return useQuery(jobSearchQuery(repository, request))
+}
+
+export function useJob(jobId: string) {
+  const repository = useJobRepository()
+  return useQuery(jobDetailQuery(repository, jobId))
 }
