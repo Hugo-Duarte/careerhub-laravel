@@ -7,6 +7,7 @@ namespace Tests\Feature\Api\Profiles;
 use App\Http\Requests\Profiles\ProfessionalProfileRequest;
 use App\Infrastructure\Persistence\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -217,30 +218,26 @@ final class ProfessionalProfileApiTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, mixed>, string}>
+     * @return iterable<string, array{string, mixed}>
      */
     public static function nonIntegerNumbers(): iterable
     {
-        $skill = static fn (mixed $years): array => ProfilePayloads::valid(['skills' => [
-            ['name' => 'PHP', 'category' => 'programming_language', 'years_of_experience' => $years],
-        ]]);
-
-        yield 'years as numeric string' => [$skill('5'), 'skills.0.years_of_experience'];
-        yield 'years as float' => [$skill(5.0), 'skills.0.years_of_experience'];
-        yield 'years as boolean' => [$skill(true), 'skills.0.years_of_experience'];
-        yield 'minimum salary as numeric string' => [ProfilePayloads::valid(['preferences' => ['salary_min_annual' => '50000']]), 'preferences.salary_min_annual'];
-        yield 'minimum salary as float' => [ProfilePayloads::valid(['preferences' => ['salary_min_annual' => 50000.0]]), 'preferences.salary_min_annual'];
-        yield 'maximum salary as numeric string' => [ProfilePayloads::valid(['preferences' => ['salary_max_annual' => '65000']]), 'preferences.salary_max_annual'];
-        yield 'maximum salary as float' => [ProfilePayloads::valid(['preferences' => ['salary_max_annual' => 65000.0]]), 'preferences.salary_max_annual'];
+        yield 'years as numeric string' => ['skills.0.years_of_experience', '5'];
+        yield 'years as float' => ['skills.0.years_of_experience', 5.0];
+        yield 'years as boolean' => ['skills.0.years_of_experience', true];
+        yield 'minimum salary as numeric string' => ['preferences.salary_min_annual', '50000'];
+        yield 'minimum salary as float' => ['preferences.salary_min_annual', 50000.0];
+        yield 'maximum salary as numeric string' => ['preferences.salary_max_annual', '65000'];
+        yield 'maximum salary as float' => ['preferences.salary_max_annual', 65000.0];
     }
 
-    /**
-     * @param  array<string, mixed>  $payload
-     */
     #[Test]
     #[DataProvider('nonIntegerNumbers')]
-    public function nonIntegerNumbersAreRejectedInsteadOfStoredAsNull(array $payload, string $field): void
+    public function nonIntegerNumbersAreRejectedInsteadOfStoredAsNull(string $field, mixed $value): void
     {
+        $payload = ProfilePayloads::valid();
+        Arr::set($payload, $field, $value);
+
         $this->actingAs(User::factory()->create(), 'web')
             ->fromSpa()
             ->sendJsonPreservingFloats('POST', $payload)
