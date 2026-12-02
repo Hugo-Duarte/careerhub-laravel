@@ -16,7 +16,7 @@ flowchart LR
     API -. future .-> AI[AI provider TBD]
 ```
 
-The current phase covers professional profiles, Reed search, manual and saved vacancies, deterministic suitability and application tracking. LLM assessments, embeddings, RAG and bounded tool calling are deferred, not removed from the MVP objectives. No separate AI service, microservices, scheduled jobs or automated applications.
+The current phase covers professional profiles, Reed job search, manual and saved jobs, deterministic suitability and application tracking. LLM assessments, embeddings, RAG and bounded tool calling are deferred, not removed from the MVP objectives. No separate AI service, microservices, scheduled jobs or automated applications.
 
 ## 2. Repository structure
 
@@ -69,34 +69,35 @@ Class names state their role (ADR 0017). Checked in review, not by automated tes
 
 ### Organisation
 
-Group related classes by business capability within each layer when useful. Example for a vacancy feature (illustrative names):
+Group related classes by business capability within each layer when useful. Example for the jobs capability (illustrative; add folders only when needed):
 
 ```text
 backend/app/
-├── Domain/Vacancies/
+├── Domain/Jobs/
 │   ├── Entities/
 │   └── ValueObjects/
-├── Application/Vacancies/
+├── Application/Jobs/
 │   ├── Contracts/
 │   ├── Dtos/
 │   └── UseCases/
 ├── Infrastructure/
-│   ├── Persistence/Vacancies/
+│   ├── Persistence/Jobs/
 │   │   ├── Models/
 │   │   ├── Repositories/
 │   │   └── Mappers/
 │   └── Integrations/Reed/
 ├── Http/
-│   ├── Controllers/Vacancies/
-│   ├── Requests/Vacancies/
-│   └── Resources/Vacancies/
+│   ├── Controllers/Jobs/
+│   ├── Requests/Jobs/
+│   └── Resources/Jobs/
 └── Providers/
 ```
 
 - Use one invokable controller per application endpoint. Validate and authorise the request, construct the input DTO, invoke the use case and transform its result into an HTTP response. No business or persistence logic in controllers.
 - Use explicit repository contracts and implementations for domain persistence. Contracts express application/domain needs, not generic CRUD abstractions. Keep Eloquent models inside infrastructure; use mappings where needed.
 - Use typed PHP, explicit return types and focused DTOs. Use cases may depend on domain objects and application contracts, not concrete infrastructure.
-- Keep external integrations behind application contracts. Map Reed payloads to internal representations before exposing them to use cases.
+- Keep external integrations behind application contracts. Map Reed payloads to internal representations before exposing them to use cases; Reed terminology stays in `Infrastructure/Integrations/Reed` (ADR 0018).
+- Domain vocabulary used by more than one capability lives in `Domain/Shared` (currently `ContractType` and `WorkingHours`).
 - Introduce cross-repository transaction abstractions only when an actual atomic workflow requires them.
 - The infrastructure health check follows the same layout as other capabilities (`Application/Health/{Contracts,Dtos,UseCases}`, `Infrastructure/Persistence/Health`). Do not add a speculative domain model or further use cases to it.
 
@@ -108,7 +109,7 @@ React, TypeScript (strict mode), Tailwind CSS, React Router, TanStack React Quer
 frontend/src/
 ├── app/                  # Router, providers and dependency composition
 ├── features/
-│   └── vacancies/
+│   └── jobs/
 │       ├── pages/
 │       ├── components/
 │       ├── hooks/
@@ -135,7 +136,7 @@ frontend/src/
 
 Dependency flow: component → hook → use case (if needed) → repository contract → implementation → shared HTTP client → Laravel API. Compose implementations at an appropriate boundary; no dependency-injection framework is required.
 
-Adopt this structure incrementally as relevant features are implemented (ADR 0010). The shared HTTP client lives in `src/shared/api/` and session-wide cache handling in `src/shared/session/`. The remaining scaffold pages in `src/pages/` are not refactored solely to match the new structure.
+Adopt this structure incrementally as relevant features are implemented (ADR 0010). The shared HTTP client and response type guards live in `src/shared/api/`, session-wide cache handling in `src/shared/session/` and vocabulary shared by profiles and jobs in `src/shared/employment/`. The remaining scaffold pages in `src/pages/` are not refactored solely to match the new structure.
 
 ### API data contracts
 
@@ -154,6 +155,7 @@ Use dedicated React Query hooks for server state and cache management; keep loca
 - In production the backend refuses to boot unless debug is off, the session cookie is `Secure` and `HttpOnly` and `APP_URL` uses https (ADR 0012). This does not enforce HTTPS; redirection, HSTS and trusted proxies are deployment tasks. Deployment must provide the production configuration before `composer install`: its `package:discover` script boots the application, which the guard refuses without it (or install with `--no-scripts` and run `php artisan package:discover` afterwards).
 - Authorise protected operations and scope persistence queries to the authenticated owner. Do not trust client-provided ownership identifiers. Do not leak sensitive errors.
 - Professional profile (ADR 0013): `GET /api/profile` (404 when none exists), `POST /api/profile` (201, 409 when one exists) and `PUT /api/profile` (full replacement, 404 when none exists), all scoped to the authenticated user with no profile id in the URL.
+- Jobs (ADR 0018): `GET /api/jobs` (keyword or location search with filters, 25 results per page, at most 100 pages) and `GET /api/jobs/{jobId}` (404 when unavailable), limited to 30 requests per minute per user. Provider failures return a generic 503, or 502 for an invalid provider response.
 - Health probe: `GET /api/health` returns 200 when healthy and 503 when the database is unavailable, without internal error details.
 - Resource responses use Laravel's default `data` envelope and errors use Laravel's standard JSON error responses (ADR 0011). API versioning, pagination, money/date representations and registration policy must be settled when needed; do not invent requirements.
 
@@ -164,7 +166,7 @@ PostgreSQL 18 with pgvector available runs in Docker for local development. Lara
 - Separate `careerhub` and `careerhub_test` databases; enforce test isolation before migrations or destructive operations. Integration tests must use dedicated servers and ports without reusing development servers.
 - Use migrations, constraints and transactions where warranted. The detailed schema will be designed with the features; do not add speculative tables.
 - Profile updates recreate skill and employment rows, so their identities are not stable. Stable identities require a new ADR amending ADR 0013 before evidence references, embeddings or RAG are introduced.
-- Reed is the approved job-search provider. The API key stays server-side. Verify usage terms, storage permissions, rate limits and failure behaviour before live integration. Automated tests use fake adapters or HTTP mocks; live checks require explicit approval.
+- Reed is the approved job-search provider, integrated as described in ADR 0018. The API key stays server-side (`REED_API_KEY`) and the base URL is fixed outside the testing environment. Reed data is not stored or cached server-side. Reed's usage terms, storage permissions and rate limits are not yet confirmed and must be verified before live use. Automated tests use fake adapters, HTTP mocks or a local synthetic stub; live checks require explicit approval.
 - Suitability rules are deterministic, returning pass, fail or unknown for explicit criteria; no invented weighted score.
 - pgvector is available but enabling the extension and implementing embeddings are deferred. The AI provider and model choices remain open. Future AI integrations must use explicit contracts and validated outputs, source-linked evidence, bounded read-only tools and human review. Detailed AI architecture will be approved before implementation.
 
@@ -181,7 +183,7 @@ Include relevant negative, authorisation and failure cases alongside each featur
 
 ## 8. Security and governance
 
-Keep credentials and real CV/personal data out of source control and logs. Use synthetic demo data; treat vacancy text and provider responses as untrusted input. No scraping, email sending, automated applications, multi-tenancy or scheduled jobs in the MVP.
+Keep credentials and real CV/personal data out of source control and logs. Use synthetic demo data; treat job text and provider responses as untrusted input. No scraping, email sending, automated applications, multi-tenancy or scheduled jobs in the MVP.
 
 The engineering owner decides. Which changes need an ADR, the handling of external content and the compliance checks are defined in ADR 0016; changes that need explicit approval are listed in `CLAUDE.md`. Do not refactor unrelated code merely to match an illustrative folder tree. This document does not authorise implementation, commits or changes to approved dependencies.
 

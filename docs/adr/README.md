@@ -21,5 +21,6 @@ One file per decision, numbered sequentially (`NNNN-short-title.md`). Statuses a
 | [0015](0015-contract-and-implementation-naming.md)           | Contract and implementation naming                            | Accepted                                   |
 | [0016](0016-architecture-governance-and-agent-compliance.md) | Architecture governance and agent compliance                  | Accepted                                   |
 | [0017](0017-class-naming-conventions.md)                     | Class naming conventions                                      | Accepted                                   |
+| [0018](0018-job-search-through-an-external-provider.md)      | Job search through an external provider                       | Accepted                                   |
 
 The status line of each record states exactly which parts are amended or superseded.

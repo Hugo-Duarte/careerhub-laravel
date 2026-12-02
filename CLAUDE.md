@@ -3,7 +3,7 @@
 ## Project context
 
 - Build a demonstrable personal job-search assistant within five working days using Claude Code.
-- Current scope: profiles, Reed job search, manual and saved vacancies, deterministic suitability (pass/fail/unknown) and application tracking.
+- Current scope: profiles, Reed job search, manual and saved jobs, deterministic suitability (pass/fail/unknown) and application tracking.
 - AI assessments, embeddings, RAG and tool calling are deferred. AI provider undecided.
 - The engineering owner retains architectural, verification and approval responsibilities.
 
