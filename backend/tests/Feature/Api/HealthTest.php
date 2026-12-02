@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api;
 
-use App\Application\Health\DatabaseHealthProbeContract;
+use App\Application\Health\Contracts\DatabaseHealthProbeContract;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 

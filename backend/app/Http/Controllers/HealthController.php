@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Application\Health\CheckSystemHealth;
+use App\Application\Health\UseCases\CheckSystemHealthUseCase;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 final class HealthController
 {
-    public function __invoke(CheckSystemHealth $checkSystemHealth): JsonResponse
+    public function __invoke(CheckSystemHealthUseCase $checkSystemHealth): JsonResponse
     {
         $health = $checkSystemHealth->execute();
 

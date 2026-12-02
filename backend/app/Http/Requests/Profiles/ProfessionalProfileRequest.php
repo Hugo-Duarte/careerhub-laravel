@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profiles;
 
-use App\Application\Profiles\DTOs\EmploymentData;
-use App\Application\Profiles\DTOs\JobPreferencesData;
-use App\Application\Profiles\DTOs\ProfessionalProfileData;
-use App\Application\Profiles\DTOs\SkillData;
+use App\Application\Profiles\Dtos\EmploymentDto;
+use App\Application\Profiles\Dtos\JobPreferencesDto;
+use App\Application\Profiles\Dtos\ProfessionalProfileDto;
+use App\Application\Profiles\Dtos\SkillDto;
 use App\Domain\Profiles\ContractType;
 use App\Domain\Profiles\Skill;
 use App\Domain\Profiles\SkillCategory;
@@ -100,15 +100,15 @@ final class ProfessionalProfileRequest extends FormRequest
         ];
     }
 
-    public function toData(): ProfessionalProfileData
+    public function toData(): ProfessionalProfileDto
     {
-        return new ProfessionalProfileData(
+        return new ProfessionalProfileDto(
             headline: $this->string('headline')->toString(),
             currentRole: $this->nullableString($this->input('current_role')),
             summary: $this->nullableString($this->input('summary')),
             skills: array_map($this->toSkill(...), $this->items('skills')),
             employments: array_map($this->toEmployment(...), $this->items('employments')),
-            preferences: new JobPreferencesData(
+            preferences: new JobPreferencesDto(
                 targetRoles: $this->strings($this->input('preferences.target_roles')),
                 preferredLocations: $this->strings($this->input('preferences.preferred_locations')),
                 contractTypes: array_map(ContractType::from(...), $this->strings($this->input('preferences.contract_types'))),
@@ -123,9 +123,9 @@ final class ProfessionalProfileRequest extends FormRequest
     /**
      * @param  array<mixed>  $skill
      */
-    private function toSkill(array $skill): SkillData
+    private function toSkill(array $skill): SkillDto
     {
-        return new SkillData(
+        return new SkillDto(
             name: (string) ($skill['name'] ?? ''),
             category: SkillCategory::from((string) ($skill['category'] ?? '')),
             yearsOfExperience: $this->nullableInt($skill['years_of_experience'] ?? null),
@@ -135,9 +135,9 @@ final class ProfessionalProfileRequest extends FormRequest
     /**
      * @param  array<mixed>  $employment
      */
-    private function toEmployment(array $employment): EmploymentData
+    private function toEmployment(array $employment): EmploymentDto
     {
-        return new EmploymentData(
+        return new EmploymentDto(
             employer: (string) ($employment['employer'] ?? ''),
             jobTitle: (string) ($employment['job_title'] ?? ''),
             location: $this->nullableString($employment['location'] ?? null),

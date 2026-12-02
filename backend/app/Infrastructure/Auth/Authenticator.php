@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Infrastructure\Auth;
 
 use App\Application\Auth\Contracts\AuthenticatorContract;
-use App\Application\Auth\DTOs\AuthenticatedUser;
-use App\Application\Auth\DTOs\LoginCredentials;
+use App\Application\Auth\Dtos\AuthenticatedUserDto;
+use App\Application\Auth\Dtos\LoginCredentialsDto;
 use App\Infrastructure\Persistence\Users\Mappers\UserMapper;
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Session\Session;
@@ -26,7 +26,7 @@ final readonly class Authenticator implements AuthenticatorContract
         private Session $session,
     ) {}
 
-    public function attempt(LoginCredentials $credentials): ?AuthenticatedUser
+    public function attempt(LoginCredentialsDto $credentials): ?AuthenticatedUserDto
     {
         $authenticated = $this->guard->attempt([
             'email' => $credentials->email,
@@ -49,16 +49,16 @@ final readonly class Authenticator implements AuthenticatorContract
         $this->session->regenerateToken();
     }
 
-    public function currentUser(): ?AuthenticatedUser
+    public function currentUser(): ?AuthenticatedUserDto
     {
         $user = $this->guard->user();
 
         return $user === null ? null : $this->map($user);
     }
 
-    private function map(?Authenticatable $user): AuthenticatedUser
+    private function map(?Authenticatable $user): AuthenticatedUserDto
     {
-        if (! $user instanceof User) {
+        if (! $user instanceof UserModel) {
             throw new LogicException('The session guard returned an unexpected user type.');
         }
 

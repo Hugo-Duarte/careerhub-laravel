@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Persistence;
+namespace App\Infrastructure\Persistence\Health;
 
-use App\Application\Health\DatabaseHealthProbeContract;
+use App\Application\Health\Contracts\DatabaseHealthProbeContract;
 use Illuminate\Database\ConnectionInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Profiles\DTOs;
+namespace App\Application\Profiles\Dtos;
 
-final readonly class ProfessionalProfileData
+final readonly class ProfessionalProfileDto
 {
     /**
-     * @param  list<SkillData>  $skills
-     * @param  list<EmploymentData>  $employments
+     * @param  list<SkillDto>  $skills
+     * @param  list<EmploymentDto>  $employments
      */
     public function __construct(
         public string $headline,
@@ -16,6 +16,6 @@ final readonly class ProfessionalProfileData
         public ?string $summary,
         public array $skills,
         public array $employments,
-        public JobPreferencesData $preferences,
+        public JobPreferencesDto $preferences,
     ) {}
 }

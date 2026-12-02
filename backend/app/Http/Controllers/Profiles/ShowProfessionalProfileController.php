@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Profiles;
 
 use App\Application\Auth\UseCases\AuthenticationUseCase;
-use App\Application\Profiles\UseCases\GetProfessionalProfile;
+use App\Application\Profiles\UseCases\GetProfessionalProfileUseCase;
 use App\Http\Resources\Profiles\ProfessionalProfileResource;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
@@ -15,7 +15,7 @@ final class ShowProfessionalProfileController
 {
     public function __invoke(
         AuthenticationUseCase $authentication,
-        GetProfessionalProfile $getProfile,
+        GetProfessionalProfileUseCase $getProfile,
     ): ProfessionalProfileResource|JsonResponse {
         $user = $authentication->currentUser() ?? throw new AuthenticationException;
 

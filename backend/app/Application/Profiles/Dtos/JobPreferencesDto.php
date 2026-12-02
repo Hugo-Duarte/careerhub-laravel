@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Profiles\DTOs;
+namespace App\Application\Profiles\Dtos;
 
 use App\Domain\Profiles\ContractType;
 use App\Domain\Profiles\WorkingArrangement;
 use App\Domain\Profiles\WorkingHours;
 
-final readonly class JobPreferencesData
+final readonly class JobPreferencesDto
 {
     /**
      * @param  list<string>  $targetRoles

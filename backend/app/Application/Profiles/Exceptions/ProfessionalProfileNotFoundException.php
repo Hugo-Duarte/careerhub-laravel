@@ -6,4 +6,4 @@ namespace App\Application\Profiles\Exceptions;
 
 use RuntimeException;
 
-final class ProfessionalProfileAlreadyExists extends RuntimeException {}
+final class ProfessionalProfileNotFoundException extends RuntimeException {}

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Health;
+namespace App\Application\Health\Contracts;
 
 interface DatabaseHealthProbeContract
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Database;
 
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,7 +34,7 @@ final class DemoUserSeederTest extends TestCase
     {
         $this->runSeeder();
 
-        $user = User::query()->sole();
+        $user = UserModel::query()->sole();
         self::assertSame('Demo User', $user->getAttribute('name'));
         self::assertSame('demo@example.test', $user->getAttribute('email'));
         self::assertNotSame('a-long-synthetic-password', $user->getAttribute('password'));
@@ -49,7 +49,7 @@ final class DemoUserSeederTest extends TestCase
 
         $this->runSeeder();
 
-        $user = User::query()->sole();
+        $user = UserModel::query()->sole();
         self::assertSame('Renamed User', $user->getAttribute('name'));
         self::assertTrue(Hash::check('another-long-password', (string) $user->getAttribute('password')));
     }
@@ -81,7 +81,7 @@ final class DemoUserSeederTest extends TestCase
             self::assertStringContainsString($message, $exception->getMessage());
         }
 
-        self::assertSame(0, User::query()->count());
+        self::assertSame(0, UserModel::query()->count());
     }
 
     /**
@@ -106,7 +106,7 @@ final class DemoUserSeederTest extends TestCase
             self::assertStringContainsString('only runs in the local and testing environments', $exception->getMessage());
         }
 
-        self::assertSame(0, User::query()->count());
+        self::assertSame(0, UserModel::query()->count());
     }
 
     #[Test]
@@ -114,7 +114,7 @@ final class DemoUserSeederTest extends TestCase
     {
         (new DatabaseSeeder)->setContainer($this->app)->__invoke();
 
-        self::assertSame(0, User::query()->count());
+        self::assertSame(0, UserModel::query()->count());
     }
 
     private function runSeeder(): void

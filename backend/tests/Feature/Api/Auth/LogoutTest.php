@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\Auth;
 
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\InteractsWithSpa;
@@ -18,7 +18,7 @@ final class LogoutTest extends TestCase
     #[Test]
     public function itLogsOutAndProtectedEndpointsThenRequireAuthenticationAgain(): void
     {
-        $user = User::factory()->create();
+        $user = UserModel::factory()->create();
 
         $this->actingAs($user, 'web')->fromSpa()->postJson('/api/auth/logout')->assertNoContent();
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Auth;
 
-use App\Application\Auth\DTOs\LoginCredentials;
+use App\Application\Auth\Dtos\LoginCredentialsDto;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -27,9 +27,9 @@ final class LoginRequest extends FormRequest
         ];
     }
 
-    public function toCredentials(): LoginCredentials
+    public function toCredentials(): LoginCredentialsDto
     {
-        return new LoginCredentials(
+        return new LoginCredentialsDto(
             email: $this->string('email')->toString(),
             password: $this->string('password')->toString(),
         );

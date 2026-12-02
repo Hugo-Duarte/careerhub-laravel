@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Application\Profiles\UseCases;
 
 use App\Application\Profiles\Contracts\ProfessionalProfileRepositoryContract;
-use App\Application\Profiles\DTOs\ProfessionalProfileData;
-use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExists;
+use App\Application\Profiles\Dtos\ProfessionalProfileDto;
+use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
 use App\Application\Profiles\ProfessionalProfileAssembler;
-use App\Domain\Profiles\InvalidProfessionalProfile;
+use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Domain\Profiles\ProfessionalProfile;
 
-final readonly class CreateProfessionalProfile
+final readonly class UpdateProfessionalProfileUseCase
 {
     public function __construct(
         private ProfessionalProfileRepositoryContract $profiles,
@@ -19,14 +19,14 @@ final readonly class CreateProfessionalProfile
     ) {}
 
     /**
-     * @throws InvalidProfessionalProfile
-     * @throws ProfessionalProfileAlreadyExists
+     * @throws InvalidProfessionalProfileException
+     * @throws ProfessionalProfileNotFoundException
      */
-    public function execute(int $userId, ProfessionalProfileData $data): ProfessionalProfile
+    public function execute(int $userId, ProfessionalProfileDto $data): ProfessionalProfile
     {
         $profile = $this->assembler->toProfile($userId, $data);
 
-        $this->profiles->create($profile);
+        $this->profiles->update($profile);
 
         return $profile;
     }

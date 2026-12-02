@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence\Profiles;
 
 use App\Application\Profiles\Contracts\ProfessionalProfileRepositoryContract;
-use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExists;
-use App\Application\Profiles\Exceptions\ProfessionalProfileNotFound;
+use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExistsException;
+use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
 use App\Domain\Profiles\ProfessionalProfile;
 use App\Infrastructure\Persistence\Profiles\Mappers\ProfessionalProfileMapper;
 use App\Infrastructure\Persistence\Profiles\Models\ProfessionalProfileModel;
@@ -44,7 +44,7 @@ final readonly class ProfessionalProfileRepository implements ProfessionalProfil
                 throw $exception;
             }
 
-            throw new ProfessionalProfileAlreadyExists;
+            throw new ProfessionalProfileAlreadyExistsException;
         }
     }
 
@@ -54,7 +54,7 @@ final readonly class ProfessionalProfileRepository implements ProfessionalProfil
             $model = ProfessionalProfileModel::query()
                 ->where('user_id', $profile->userId)
                 ->lockForUpdate()
-                ->first() ?? throw new ProfessionalProfileNotFound;
+                ->first() ?? throw new ProfessionalProfileNotFoundException;
 
             $model->update(ProfessionalProfileMapper::toProfileAttributes($profile));
             $model->skills()->delete();

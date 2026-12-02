@@ -6,4 +6,4 @@ namespace App\Domain\Profiles;
 
 use DomainException;
 
-final class InvalidProfessionalProfile extends DomainException {}
+final class InvalidProfessionalProfileException extends DomainException {}

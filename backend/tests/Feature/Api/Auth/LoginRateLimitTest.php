@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\Auth;
 
 use App\Http\RateLimiting\LoginRateLimit;
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -24,7 +24,7 @@ final class LoginRateLimitTest extends TestCase
     {
         parent::setUp();
 
-        User::factory()->create(['email' => 'demo@example.test', 'password' => self::PASSWORD]);
+        UserModel::factory()->create(['email' => 'demo@example.test', 'password' => self::PASSWORD]);
     }
 
     #[Test]

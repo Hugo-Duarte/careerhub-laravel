@@ -9,7 +9,7 @@ use RuntimeException;
 /**
  * Deliberately carries no detail about which part of the credentials failed.
  */
-final class InvalidCredentials extends RuntimeException
+final class InvalidCredentialsException extends RuntimeException
 {
     public function __construct()
     {

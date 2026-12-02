@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Auth\DTOs;
+namespace App\Application\Auth\Dtos;
 
-final readonly class AuthenticatedUser
+final readonly class AuthenticatedUserDto
 {
     public function __construct(
         public int $id,

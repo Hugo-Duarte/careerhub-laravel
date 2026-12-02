@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Auth\DTOs;
+namespace App\Application\Auth\Dtos;
 
 use SensitiveParameter;
 
-final readonly class LoginCredentials
+final readonly class LoginCredentialsDto
 {
     public function __construct(
         public string $email,

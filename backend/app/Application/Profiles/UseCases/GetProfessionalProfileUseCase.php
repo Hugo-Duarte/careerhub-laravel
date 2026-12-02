@@ -7,7 +7,7 @@ namespace App\Application\Profiles\UseCases;
 use App\Application\Profiles\Contracts\ProfessionalProfileRepositoryContract;
 use App\Domain\Profiles\ProfessionalProfile;
 
-final readonly class GetProfessionalProfile
+final readonly class GetProfessionalProfileUseCase
 {
     public function __construct(
         private ProfessionalProfileRepositoryContract $profiles,

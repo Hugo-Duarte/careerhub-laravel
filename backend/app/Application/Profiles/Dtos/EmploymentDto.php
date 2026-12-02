@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Profiles\DTOs;
+namespace App\Application\Profiles\Dtos;
 
-final readonly class EmploymentData
+final readonly class EmploymentDto
 {
     /**
      * @param  list<string>  $responsibilities

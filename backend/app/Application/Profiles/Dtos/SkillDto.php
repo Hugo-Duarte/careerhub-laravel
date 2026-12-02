@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Profiles\DTOs;
+namespace App\Application\Profiles\Dtos;
 
 use App\Domain\Profiles\SkillCategory;
 
-final readonly class SkillData
+final readonly class SkillDto
 {
     public function __construct(
         public string $name,

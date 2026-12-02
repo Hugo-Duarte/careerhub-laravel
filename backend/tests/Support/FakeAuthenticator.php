@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Application\Auth\Contracts\AuthenticatorContract;
-use App\Application\Auth\DTOs\AuthenticatedUser;
-use App\Application\Auth\DTOs\LoginCredentials;
+use App\Application\Auth\Dtos\AuthenticatedUserDto;
+use App\Application\Auth\Dtos\LoginCredentialsDto;
 
 final class FakeAuthenticator implements AuthenticatorContract
 {
-    /** @var list<LoginCredentials> */
+    /** @var list<LoginCredentialsDto> */
     public array $attempts = [];
 
     public int $logoutCalls = 0;
 
     public function __construct(
-        private ?AuthenticatedUser $user = null,
+        private ?AuthenticatedUserDto $user = null,
         private readonly ?string $validPassword = null,
     ) {}
 
-    public function attempt(LoginCredentials $credentials): ?AuthenticatedUser
+    public function attempt(LoginCredentialsDto $credentials): ?AuthenticatedUserDto
     {
         $this->attempts[] = $credentials;
 
@@ -37,7 +37,7 @@ final class FakeAuthenticator implements AuthenticatorContract
         $this->user = null;
     }
 
-    public function currentUser(): ?AuthenticatedUser
+    public function currentUser(): ?AuthenticatedUserDto
     {
         return $this->user;
     }
