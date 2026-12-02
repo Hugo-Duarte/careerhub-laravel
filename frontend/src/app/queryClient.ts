@@ -1,6 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import { clearSessionData } from '../features/auth/hooks/useAuth'
 import { ApiError } from '../shared/api/client'
+import { clearSessionData } from '../shared/session/sessionCache'
 
 /** Client errors (4xx) are not transient; retry network and server errors once. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
