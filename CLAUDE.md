@@ -39,6 +39,11 @@
 - Handle loading, empty, error and success states.
 - Keep authoritative business rules in the backend.
 
+## Coding standards
+
+- Prefer self-documenting code. Only add comments when intent, reasoning or constraints are not apparent from the code itself.
+- Retain PHPDoc and JSDoc where required for static analysis, type information or API contracts.
+
 ## Testing and verification
 
 - Every feature requires relevant automated tests, including negative and authorisation cases.

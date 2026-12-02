@@ -9,10 +9,6 @@ use App\Application\Auth\DTOs\AuthenticatedUser;
 use App\Application\Auth\DTOs\LoginCredentials;
 use App\Application\Auth\Exceptions\InvalidCredentials;
 
-/**
- * The authentication use case: logging in, logging out and identifying the
- * current user of a session.
- */
 final readonly class AuthenticationUseCase
 {
     public function __construct(

@@ -34,9 +34,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public const int LOGIN_ATTEMPTS_PER_IP = 20;
 
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         // Runs during provider registration, i.e. before any artisan command,
@@ -59,9 +56,6 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         DB::prohibitDestructiveCommands($this->app->isProduction());

@@ -1,6 +1,5 @@
 import { useCurrentUser, useLogout } from '../hooks/useAuth'
 
-/** Signed-in user's name and the sign-out action. */
 export function UserMenu() {
   const { data: user } = useCurrentUser()
   const logout = useLogout()
