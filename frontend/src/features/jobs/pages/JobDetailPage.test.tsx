@@ -7,6 +7,7 @@ import { signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import type { JobDetailDto } from '../dtos/JobDto'
+import { jobsQueryKey } from '../hooks/useJobs'
 
 function serveJob(job: JobDetailDto) {
   server.use(http.get('/api/jobs/:jobId', () => HttpResponse.json({ data: job })))
@@ -163,6 +164,17 @@ describe('JobDetailPage', () => {
 
     expect(router.state.location.pathname).toBe('/jobs')
     expect(router.state.location.search).toBe('?keywords=php&page=2')
+  })
+
+  it('keeps a job fresh for five minutes and leaves cache removal to the default gcTime', async () => {
+    const { queryClient } = renderRoute('/jobs/1001')
+    await screen.findByText('Job listing provided by Reed.')
+
+    const query = queryClient
+      .getQueryCache()
+      .find({ queryKey: [...jobsQueryKey, 'detail', '1001'] })
+    expect(query?.observers[0]?.options.staleTime).toBe(5 * 60 * 1000)
+    expect(query?.gcTime).toBe(5 * 60 * 1000)
   })
 
   it('reuses cached results and details when going back and forth', async () => {

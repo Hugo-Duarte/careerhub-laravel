@@ -1,6 +1,6 @@
 import { Button } from '../../../shared/components/Button'
 import { skillCategories } from '../dtos/ProfessionalProfileDto'
-import { emptySkill, type SkillFormState } from '../mappers/profileFormMapper'
+import { emptySkill, nextRowId, type SkillFormState } from '../mappers/profileFormMapper'
 import { SelectField, TextField } from '../../../shared/components/FormFields'
 import { sectionClass, type FieldErrors } from './formClasses'
 import { skillCategoryLabels } from './profileLabels'
@@ -74,7 +74,7 @@ export function SkillsSection({ skills, errorsFor, onChange }: SkillsSectionProp
       <Button
         className="justify-self-start"
         onClick={() => {
-          onChange([...skills, emptySkill()])
+          onChange([...skills, emptySkill(nextRowId(skills))])
         }}
       >
         Add skill

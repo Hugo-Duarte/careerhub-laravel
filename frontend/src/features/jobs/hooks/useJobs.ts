@@ -6,7 +6,10 @@ import { useJobRepository } from './jobRepositoryContext'
 
 export const jobsQueryKey = ['jobs'] as const
 
-/** Revisiting results or a job within this period reuses the cached response instead of calling the provider again. */
+/**
+ * How long a job response counts as fresh (staleTime): a cached response is reused without a new
+ * provider request. How long an unused response stays cached is React Query's gcTime (default five minutes).
+ */
 export const JOB_CACHE_STALE_TIME_MS = 5 * 60 * 1000
 
 /**

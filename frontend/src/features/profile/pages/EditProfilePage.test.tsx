@@ -118,6 +118,20 @@ describe('EditProfilePage', () => {
     expect(screen.getByLabelText('Skill 1 name')).toBe(secondSkill)
   })
 
+  it('adds a new empty row after rows were removed, without disturbing existing rows', async () => {
+    profileStore(testProfile)
+    const user = userEvent.setup()
+    renderRoute('/profile/edit')
+
+    const secondSkill = await screen.findByLabelText('Skill 2 name')
+    await user.click(screen.getByRole('button', { name: 'Remove skill 1' }))
+    await user.click(screen.getByRole('button', { name: 'Add skill' }))
+
+    expect(screen.getByLabelText('Skill 1 name')).toBe(secondSkill)
+    expect(screen.getByLabelText('Skill 2 name')).not.toBe(secondSkill)
+    expect(screen.getByLabelText('Skill 2 name')).toHaveValue('')
+  })
+
   it('shows server validation errors next to the fields and stays on the form', async () => {
     profileStore(null)
     server.use(

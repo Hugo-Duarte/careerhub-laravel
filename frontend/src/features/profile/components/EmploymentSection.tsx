@@ -1,5 +1,5 @@
 import { Button } from '../../../shared/components/Button'
-import { emptyEmployment, type EmploymentFormState } from '../mappers/profileFormMapper'
+import { emptyEmployment, nextRowId, type EmploymentFormState } from '../mappers/profileFormMapper'
 import { TextAreaField, TextField } from '../../../shared/components/FormFields'
 import { sectionClass, type FieldErrors } from './formClasses'
 
@@ -112,7 +112,7 @@ export function EmploymentSection({ employments, errorsFor, onChange }: Employme
       <Button
         className="justify-self-start"
         onClick={() => {
-          onChange([...employments, emptyEmployment()])
+          onChange([...employments, emptyEmployment(nextRowId(employments))])
         }}
       >
         Add employment
