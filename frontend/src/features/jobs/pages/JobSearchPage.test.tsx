@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -126,7 +126,7 @@ describe('JobSearchPage', () => {
     expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument()
   })
 
-  it('explains that search is unavailable and retries on request', async () => {
+  it('explains that search is unavailable and searches again on request', async () => {
     let calls = 0
     server.use(
       http.get('/api/jobs', () => {
@@ -145,10 +145,59 @@ describe('JobSearchPage', () => {
       'Job search is temporarily unavailable. Please try again shortly.',
     )
     expect(calls).toBe(1)
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Search jobs' }))
 
     expect(await screen.findByRole('link', { name: demoJob.title })).toBeInTheDocument()
+    expect(calls).toBe(2)
+  })
+
+  it('runs an unchanged search again when Search jobs is pressed', async () => {
+    let calls = 0
+    server.use(
+      http.get('/api/jobs', () => {
+        calls += 1
+        return HttpResponse.json(jobSearchResponse())
+      }),
+    )
+    renderRoute('/jobs?keywords=php')
+    expect(await screen.findByRole('link', { name: demoJob.title })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Search jobs' }))
+
+    await waitFor(() => {
+      expect(calls).toBe(2)
+    })
+  })
+
+  it('disables Search jobs until the Retry-After period has passed', async () => {
+    let calls = 0
+    server.use(
+      http.get('/api/jobs', () => {
+        calls += 1
+        return calls === 1
+          ? HttpResponse.json(
+              { message: 'Too Many Attempts.' },
+              { status: 429, headers: { 'Retry-After': '1' } },
+            )
+          : HttpResponse.json(jobSearchResponse())
+      }),
+    )
+    renderRoute('/jobs?keywords=php')
+
+    expect(await screen.findByRole('button', { name: 'Search again in 1 s' })).toBeDisabled()
+
+    const searchButton = await screen.findByRole(
+      'button',
+      { name: 'Search jobs' },
+      { timeout: 2500 },
+    )
+    expect(searchButton).toBeEnabled()
+    await userEvent.click(searchButton)
+
+    expect(await screen.findByRole('link', { name: demoJob.title })).toBeInTheDocument()
+    expect(calls).toBe(2)
   })
 
   it('retries once after the Retry-After period when the provider asks', async () => {

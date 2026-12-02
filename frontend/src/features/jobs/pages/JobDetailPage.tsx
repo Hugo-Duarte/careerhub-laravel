@@ -7,8 +7,10 @@ import {
   jobErrorMessage,
   safeExternalUrl,
 } from '../components/jobFormatters'
+import { RetryButton } from '../components/RetryButton'
 import type { JobDetailDto } from '../dtos/JobDto'
 import { useJob } from '../hooks/useJobs'
+import { useRetryCountdown } from '../hooks/useRetryCountdown'
 
 function backToResultsPath(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'searchQuery' in state) {
@@ -23,7 +25,16 @@ function backToResultsPath(state: unknown): string {
 export function JobDetailPage() {
   const { jobId = '' } = useParams()
   const location = useLocation()
-  const { data: job, isPending, isError, error, refetch, isFetching } = useJob(jobId)
+  const {
+    data: job,
+    isPending,
+    isError,
+    error,
+    errorUpdatedAt,
+    refetch,
+    isFetching,
+  } = useJob(jobId)
+  const retryInSeconds = useRetryCountdown(error, errorUpdatedAt)
   const backPath = backToResultsPath(location.state)
 
   return (
@@ -38,14 +49,11 @@ export function JobDetailPage() {
       ) : isError ? (
         <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
           <p>{jobErrorMessage(error)}</p>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            disabled={isFetching}
-            className="mt-2 rounded bg-red-700 px-3 py-1 text-white disabled:opacity-50"
-          >
-            Retry
-          </button>
+          <RetryButton
+            retryInSeconds={retryInSeconds}
+            isFetching={isFetching}
+            onRetry={() => void refetch()}
+          />
         </div>
       ) : job === null ? (
         <section className="grid gap-2 rounded border border-slate-200 p-6">

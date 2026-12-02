@@ -136,6 +136,21 @@ describe('JobDetailPage', () => {
     expect(await screen.findByRole('heading', { name: demoJobDetail.title })).toBeInTheDocument()
   })
 
+  it('disables Retry while the provider asks to wait longer than the automatic retry allows', async () => {
+    server.use(
+      http.get('/api/jobs/:jobId', () =>
+        HttpResponse.json(
+          { message: 'Unavailable.' },
+          { status: 503, headers: { 'Retry-After': '60' } },
+        ),
+      ),
+    )
+    renderRoute('/jobs/1001')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('temporarily unavailable')
+    expect(screen.getByRole('button', { name: 'Retry in 60 s' })).toBeDisabled()
+  })
+
   it('returns to the same search results', async () => {
     server.use(
       http.get('/api/jobs', () =>

@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
-import { ApiError } from '../../../shared/api/client'
 import { validationErrors } from '../../../shared/api/validationErrors'
 import { JobCard } from '../components/JobCard'
 import { jobErrorMessage } from '../components/jobFormatters'
@@ -8,6 +7,7 @@ import { JobSearchForm } from '../components/JobSearchForm'
 import { Pagination } from '../components/Pagination'
 import type { JobSearchRequestDto } from '../dtos/JobDto'
 import { useJobSearch } from '../hooks/useJobs'
+import { useRetryCountdown } from '../hooks/useRetryCountdown'
 import {
   requestToForm,
   requestToSearchParams,
@@ -18,10 +18,16 @@ export function JobSearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const request = useMemo(() => searchParamsToRequest(searchParams), [searchParams])
   const search = useJobSearch(request)
+  const retryInSeconds = useRetryCountdown(search.error, search.errorUpdatedAt)
   const searchQuery = searchParams.toString()
 
   const showSearch = (next: JobSearchRequestDto) => {
-    setSearchParams(requestToSearchParams(next))
+    const nextParams = requestToSearchParams(next)
+    if (request !== null && nextParams.toString() === requestToSearchParams(request).toString()) {
+      void search.refetch()
+      return
+    }
+    setSearchParams(nextParams)
   }
 
   return (
@@ -32,6 +38,7 @@ export function JobSearchPage() {
         initial={requestToForm(request)}
         errors={validationErrors(search.error)}
         isSearching={search.isFetching}
+        retryInSeconds={retryInSeconds}
         onSearch={showSearch}
       />
       <section aria-label="Search results" className="grid gap-4">
@@ -44,16 +51,6 @@ export function JobSearchPage() {
         ) : search.isError ? (
           <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
             <p>{jobErrorMessage(search.error)}</p>
-            {!(search.error instanceof ApiError && search.error.status === 422) && (
-              <button
-                type="button"
-                onClick={() => void search.refetch()}
-                disabled={search.isFetching}
-                className="mt-2 rounded bg-red-700 px-3 py-1 text-white disabled:opacity-50"
-              >
-                Retry
-              </button>
-            )}
           </div>
         ) : search.data.data.length === 0 ? (
           <p className="text-slate-600">No jobs match your search. Try broader criteria.</p>

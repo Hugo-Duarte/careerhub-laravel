@@ -15,10 +15,17 @@ interface JobSearchFormProps {
   initial: JobSearchFormState
   errors: ValidationErrors
   isSearching: boolean
+  retryInSeconds: number
   onSearch: (request: JobSearchRequestDto) => void
 }
 
-export function JobSearchForm({ initial, errors, isSearching, onSearch }: JobSearchFormProps) {
+export function JobSearchForm({
+  initial,
+  errors,
+  isSearching,
+  retryInSeconds,
+  onSearch,
+}: JobSearchFormProps) {
   const [form, setForm] = useState(initial)
   const [missingCriteria, setMissingCriteria] = useState(false)
   const update = (changes: Partial<JobSearchFormState>) => {
@@ -127,10 +134,10 @@ export function JobSearchForm({ initial, errors, isSearching, onSearch }: JobSea
       )}
       <button
         type="submit"
-        disabled={isSearching}
+        disabled={isSearching || retryInSeconds > 0}
         className="justify-self-start rounded bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50"
       >
-        Search jobs
+        {retryInSeconds > 0 ? `Search again in ${String(retryInSeconds)} s` : 'Search jobs'}
       </button>
     </form>
   )
