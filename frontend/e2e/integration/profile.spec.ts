@@ -49,6 +49,7 @@ test('a signed-in user creates, reloads and edits their professional profile', a
   )
   await page.getByRole('button', { name: 'Save changes' }).click()
   expect((await updated).status()).toBe(200)
+  await expect(page).toHaveURL(/\/profile$/)
 
   await page.reload()
 
