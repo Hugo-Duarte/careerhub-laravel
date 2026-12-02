@@ -10,9 +10,9 @@ CareerHub is an independent, work-in-progress portfolio project: a personal job-
 
 ## Architecture and engineering approach
 
-The backend follows Clean Architecture with invokable controllers, application use cases, DTOs, repository contracts and infrastructure adapters. The frontend uses React, TypeScript, Tailwind CSS, React Router and TanStack React Query, with feature-based organisation, typed API DTOs and repository interfaces. PostgreSQL 18 runs locally in Docker, with pgvector available for future retrieval work.
+The backend follows Clean Architecture with invokable controllers, application use cases, DTOs, repository contracts and infrastructure adapters. The frontend uses React, TypeScript, Tailwind CSS, React Router and TanStack React Query, typed API DTOs and repository interfaces. PostgreSQL 18 runs locally in Docker, with pgvector available for future work.
 
-Claude Code assists with planning, implementation and testing. Architectural decisions, acceptance criteria, code review and approval remain the engineering owner's responsibility.
+Claude Code assists with planning, implementation and testing. Architectural decisions, acceptance criteria, code reviews and approvals remain the engineering owner's responsibility.
 
 See [application architecture](docs/ARCHITECTURE.md) and [architecture decision records](docs/adr/README.md) for details.
 
