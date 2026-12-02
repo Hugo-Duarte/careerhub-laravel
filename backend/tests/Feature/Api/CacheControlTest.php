@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api;
 
+use App\Http\RateLimiting\LoginRateLimit;
 use App\Infrastructure\Persistence\Users\Models\User;
-use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -67,7 +67,7 @@ final class CacheControlTest extends TestCase
     #[Test]
     public function rateLimitedLoginResponsesAreNotStored(): void
     {
-        for ($i = 0; $i < AppServiceProvider::LOGIN_ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
+        for ($i = 0; $i < LoginRateLimit::ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
             $this->login('wrong-password');
         }
 

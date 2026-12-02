@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\Auth;
 
+use App\Http\RateLimiting\LoginRateLimit;
 use App\Infrastructure\Persistence\Users\Models\User;
-use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,7 +30,7 @@ final class LoginRateLimitTest extends TestCase
     #[Test]
     public function itBlocksFurtherAttemptsForTheSameEmailAndIp(): void
     {
-        for ($i = 0; $i < AppServiceProvider::LOGIN_ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
+        for ($i = 0; $i < LoginRateLimit::ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
             $this->attempt('demo@example.test', 'wrong-password')->assertUnprocessable();
         }
 
@@ -42,12 +42,37 @@ final class LoginRateLimitTest extends TestCase
     #[Test]
     public function theLimitAlsoBlocksCorrectCredentialsOnceExceeded(): void
     {
-        for ($i = 0; $i < AppServiceProvider::LOGIN_ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
+        for ($i = 0; $i < LoginRateLimit::ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
             $this->attempt('demo@example.test', 'wrong-password');
         }
 
         $this->attempt('demo@example.test', self::PASSWORD)->assertTooManyRequests();
         $this->assertGuest('web');
+    }
+
+    #[Test]
+    public function aSuccessfulLoginResetsTheEmailAndIpLimit(): void
+    {
+        for ($i = 1; $i < LoginRateLimit::ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
+            $this->attempt('demo@example.test', 'wrong-password')->assertUnprocessable();
+        }
+        $this->attempt(' Demo@Example.Test ', self::PASSWORD)->assertOk();
+
+        for ($i = 0; $i < LoginRateLimit::ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
+            $this->attempt('demo@example.test', 'wrong-password')->assertUnprocessable();
+        }
+        $this->attempt('demo@example.test', 'wrong-password')->assertTooManyRequests();
+    }
+
+    #[Test]
+    public function aSuccessfulLoginDoesNotResetTheIpLimit(): void
+    {
+        for ($i = 1; $i < LoginRateLimit::ATTEMPTS_PER_IP; $i++) {
+            $this->attempt("user{$i}@example.test", 'wrong-password')->assertUnprocessable();
+        }
+        $this->attempt('demo@example.test', self::PASSWORD)->assertOk();
+
+        $this->attempt('another@example.test', 'wrong-password')->assertTooManyRequests();
     }
 
     #[Test]
@@ -65,7 +90,7 @@ final class LoginRateLimitTest extends TestCase
     #[Test]
     public function itBlocksAnIpAddressAcrossDifferentEmails(): void
     {
-        for ($i = 0; $i < AppServiceProvider::LOGIN_ATTEMPTS_PER_IP; $i++) {
+        for ($i = 0; $i < LoginRateLimit::ATTEMPTS_PER_IP; $i++) {
             $this->attempt("user{$i}@example.test", 'wrong-password')->assertUnprocessable();
         }
 
@@ -75,7 +100,7 @@ final class LoginRateLimitTest extends TestCase
     #[Test]
     public function differentEmailsBelowTheIpLimitAreNotAffectedByAnotherEmailsLimit(): void
     {
-        for ($i = 0; $i <= AppServiceProvider::LOGIN_ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
+        for ($i = 0; $i <= LoginRateLimit::ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
             $this->attempt('someone-else@example.test', 'wrong-password');
         }
 

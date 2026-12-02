@@ -7,37 +7,25 @@ namespace App\Providers;
 use App\Application\Auth\Contracts\AuthenticatorContract;
 use App\Application\Health\DatabaseHealthProbeContract;
 use App\Application\Profiles\Contracts\ProfessionalProfileRepositoryContract;
+use App\Http\RateLimiting\LoginRateLimit;
 use App\Infrastructure\Auth\Authenticator;
 use App\Infrastructure\Configuration\ProductionConfigurationGuard;
 use App\Infrastructure\Configuration\UnsafeProductionConfigurationException;
 use App\Infrastructure\Persistence\DatabaseHealthProbe;
 use App\Infrastructure\Persistence\Profiles\ProfessionalProfileRepository;
 use App\Infrastructure\Persistence\TestDatabaseGuard;
-use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Session\Session;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
 use LogicException;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Login attempts per minute for one normalised email address and IP.
-     */
-    public const int LOGIN_ATTEMPTS_PER_EMAIL_AND_IP = 5;
-
-    /**
-     * Login attempts per minute for one IP address, across all emails.
-     */
-    public const int LOGIN_ATTEMPTS_PER_IP = 20;
-
     public function register(): void
     {
         // Runs during provider registration, i.e. before any artisan command,
@@ -71,16 +59,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureLoginRateLimiting(): void
     {
-        RateLimiter::for('login', function (Request $request): array {
-            $email = $request->input('email');
-            $email = is_string($email) ? Str::lower(trim($email)) : '';
-            $ip = (string) $request->ip();
-
-            return [
-                Limit::perMinute(self::LOGIN_ATTEMPTS_PER_EMAIL_AND_IP)->by('email:'.$email.'|ip:'.$ip),
-                Limit::perMinute(self::LOGIN_ATTEMPTS_PER_IP)->by('ip:'.$ip),
-            ];
-        });
+        RateLimiter::for(LoginRateLimit::NAME, LoginRateLimit::limits(...));
     }
 
     private function guardTestDatabase(): void

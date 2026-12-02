@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\Auth;
 
+use App\Http\RateLimiting\LoginRateLimit;
 use App\Infrastructure\Persistence\Users\Models\User;
-use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\InteractsWithSpa;
@@ -146,7 +146,7 @@ final class LoginTest extends TestCase
     public function nonSpaLoginRequestsNeverReachTheCredentialCheckAndAreRateLimited(): void
     {
         // Correct and wrong passwords get the identical 403: credentials are never evaluated.
-        for ($i = 0; $i < AppServiceProvider::LOGIN_ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
+        for ($i = 0; $i < LoginRateLimit::ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
             $this->postJson('/api/auth/login', [
                 'email' => 'demo@example.test',
                 'password' => $i % 2 === 0 ? self::PASSWORD : 'wrong-password',

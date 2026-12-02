@@ -17,5 +17,6 @@ One file per decision, numbered sequentially (`NNNN-short-title.md`). Accepted r
 | [0011](0011-mvp-authentication.md)                    | MVP authentication                                            | Accepted |
 | [0012](0012-production-configuration-guard.md)        | Production configuration guard and private response handling  | Accepted |
 | [0013](0013-professional-profile.md)                  | Professional profile                                          | Accepted |
+| [0014](0014-login-rate-limit-reset-on-success.md)     | Reset the per-email login limit after a successful sign-in    | Accepted |
 
 ADR 0010 supersedes only the frontend directory conventions of ADR 0007 and the API client location in ADR 0006; their other decisions remain in force.
