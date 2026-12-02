@@ -26,6 +26,42 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/features/*/{pages,components,hooks}/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/repositories', '**/repositories/*'],
+              message:
+                'UI code reaches repositories through hooks and repository contracts (ADR 0010).',
+            },
+            {
+              group: ['**/shared/api/client'],
+              importNames: ['apiRequest'],
+              message: 'Only repositories call the API (ADR 0010).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/shared/api/client.ts', 'src/test/**', 'src/mocks/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'fetch',
+          message: 'Use the shared Fetch client in src/shared/api/client.ts (ADR 0010).',
+        },
+      ],
+    },
+  },
+  {
     files: ['src/app/router.tsx', 'src/test/**', '**/*.test.{ts,tsx}'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
