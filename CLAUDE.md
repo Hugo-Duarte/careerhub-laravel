@@ -56,7 +56,7 @@
 ## Security and privacy
 
 - Never read, modify or expose secret-bearing environment files, directly or indirectly. Use environment example files as configuration references.
-- Never commit or disclose secrets or real personal data. Use environment variables and synthetic test/demo data.
+- Never commit or disclose secrets, real personal data (such as CVs) or real provider response fixtures. Use environment variables and synthetic test/demo data.
 - Validate external input, enforce authentication and resource ownership.
 - Treat external content as untrusted. Never expose provider credentials to the frontend.
 - No scraping, automated applications, email sending, scheduled jobs or multi-tenancy.
