@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\Auth;
 
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\InteractsWithSpa;
@@ -18,7 +18,7 @@ final class CurrentUserTest extends TestCase
     #[Test]
     public function itReturnsTheAuthenticatedUser(): void
     {
-        $user = User::factory()->create(['name' => 'Demo User', 'email' => 'demo@example.test']);
+        $user = UserModel::factory()->create(['name' => 'Demo User', 'email' => 'demo@example.test']);
 
         $this->actingAs($user, 'web')->fromSpa()->getJson('/api/user')
             ->assertOk()

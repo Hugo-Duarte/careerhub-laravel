@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\Profiles;
 
 use App\Http\Requests\Profiles\ProfessionalProfileRequest;
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -35,7 +35,7 @@ final class ProfessionalProfileApiTest extends TestCase
     #[Test]
     public function aUserWithoutAProfileReceives404(): void
     {
-        $this->actingAs(User::factory()->create(), 'web')
+        $this->actingAs(UserModel::factory()->create(), 'web')
             ->fromSpa()
             ->getJson('/api/profile')
             ->assertNotFound()
@@ -45,7 +45,7 @@ final class ProfessionalProfileApiTest extends TestCase
     #[Test]
     public function aUserCreatesAndRetrievesTheirProfile(): void
     {
-        $user = User::factory()->create();
+        $user = UserModel::factory()->create();
         $payload = ProfilePayloads::valid();
 
         $this->actingAs($user, 'web')->fromSpa()->postJson('/api/profile', $payload)
@@ -60,7 +60,7 @@ final class ProfessionalProfileApiTest extends TestCase
     #[Test]
     public function aMinimalProfileNeedsOnlyAHeadline(): void
     {
-        $this->actingAs(User::factory()->create(), 'web')
+        $this->actingAs(UserModel::factory()->create(), 'web')
             ->fromSpa()
             ->postJson('/api/profile', ProfilePayloads::minimal())
             ->assertCreated()
@@ -70,7 +70,7 @@ final class ProfessionalProfileApiTest extends TestCase
     #[Test]
     public function creatingASecondProfileReturns409AndKeepsTheFirst(): void
     {
-        $user = User::factory()->create();
+        $user = UserModel::factory()->create();
         $this->actingAs($user, 'web')->fromSpa()->postJson('/api/profile', ProfilePayloads::valid())->assertCreated();
 
         $this->fromSpa()->postJson('/api/profile', ProfilePayloads::valid(['headline' => 'Replacement']))
@@ -83,7 +83,7 @@ final class ProfessionalProfileApiTest extends TestCase
     #[Test]
     public function updatingReplacesTheWholeProfileIncludingLists(): void
     {
-        $user = User::factory()->create();
+        $user = UserModel::factory()->create();
         $this->actingAs($user, 'web')->fromSpa()->postJson('/api/profile', ProfilePayloads::valid())->assertCreated();
 
         $updated = ProfilePayloads::valid([
@@ -105,7 +105,7 @@ final class ProfessionalProfileApiTest extends TestCase
     #[Test]
     public function updatingWithoutAProfileReturns404AndCreatesNothing(): void
     {
-        $this->actingAs(User::factory()->create(), 'web')
+        $this->actingAs(UserModel::factory()->create(), 'web')
             ->fromSpa()
             ->putJson('/api/profile', ProfilePayloads::valid())
             ->assertNotFound();
@@ -116,8 +116,8 @@ final class ProfessionalProfileApiTest extends TestCase
     #[Test]
     public function usersOnlyEverReachTheirOwnProfile(): void
     {
-        $owner = User::factory()->create();
-        $other = User::factory()->create();
+        $owner = UserModel::factory()->create();
+        $other = UserModel::factory()->create();
         $this->actingAs($owner, 'web')->fromSpa()->postJson('/api/profile', ProfilePayloads::valid())->assertCreated();
 
         $this->actingAs($other, 'web');
@@ -133,8 +133,8 @@ final class ProfessionalProfileApiTest extends TestCase
     #[Test]
     public function requestPayloadsCannotChooseTheOwner(): void
     {
-        $owner = User::factory()->create();
-        $victim = User::factory()->create();
+        $owner = UserModel::factory()->create();
+        $victim = UserModel::factory()->create();
 
         $this->actingAs($owner, 'web')->fromSpa()
             ->postJson('/api/profile', [...ProfilePayloads::valid(), 'user_id' => $victim->getKey()])
@@ -195,7 +195,7 @@ final class ProfessionalProfileApiTest extends TestCase
     #[DataProvider('invalidPayloads')]
     public function invalidPayloadsAreRejectedOnCreate(array $payload, string $field): void
     {
-        $this->actingAs(User::factory()->create(), 'web')
+        $this->actingAs(UserModel::factory()->create(), 'web')
             ->fromSpa()
             ->postJson('/api/profile', $payload)
             ->assertUnprocessable()
@@ -207,7 +207,7 @@ final class ProfessionalProfileApiTest extends TestCase
     #[Test]
     public function invalidPayloadsAreRejectedOnUpdateWithoutChangingTheProfile(): void
     {
-        $user = User::factory()->create();
+        $user = UserModel::factory()->create();
         $this->actingAs($user, 'web')->fromSpa()->postJson('/api/profile', ProfilePayloads::valid())->assertCreated();
 
         $this->fromSpa()->putJson('/api/profile', ProfilePayloads::valid(['headline' => '']))
@@ -238,7 +238,7 @@ final class ProfessionalProfileApiTest extends TestCase
         $payload = ProfilePayloads::valid();
         Arr::set($payload, $field, $value);
 
-        $this->actingAs(User::factory()->create(), 'web')
+        $this->actingAs(UserModel::factory()->create(), 'web')
             ->fromSpa()
             ->sendJsonPreservingFloats('POST', $payload)
             ->assertUnprocessable()
@@ -250,7 +250,7 @@ final class ProfessionalProfileApiTest extends TestCase
     #[Test]
     public function aNonIntegerUpdateDoesNotEraseStoredNumbers(): void
     {
-        $user = User::factory()->create();
+        $user = UserModel::factory()->create();
         $this->actingAs($user, 'web')->fromSpa()->postJson('/api/profile', ProfilePayloads::valid())->assertCreated();
 
         $this->fromSpa()
@@ -270,7 +270,7 @@ final class ProfessionalProfileApiTest extends TestCase
             'preferences' => ['salary_min_annual' => 0],
         ]);
 
-        $this->actingAs(User::factory()->create(), 'web')->fromSpa()->postJson('/api/profile', $payload)
+        $this->actingAs(UserModel::factory()->create(), 'web')->fromSpa()->postJson('/api/profile', $payload)
             ->assertCreated()
             ->assertExactJson(['data' => $payload]);
 

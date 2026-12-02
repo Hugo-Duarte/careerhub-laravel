@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\Auth;
 
 use App\Http\RateLimiting\LoginRateLimit;
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\InteractsWithSpa;
@@ -18,13 +18,13 @@ final class LoginTest extends TestCase
 
     private const string PASSWORD = 'correct-horse-battery';
 
-    private User $user;
+    private UserModel $user;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->user = User::factory()->create([
+        $this->user = UserModel::factory()->create([
             'name' => 'Demo User',
             'email' => 'demo@example.test',
             'password' => self::PASSWORD,

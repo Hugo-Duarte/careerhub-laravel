@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { demoUser } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
-import { currentUserQueryKey } from '../hooks/useAuth'
+import { currentUserQueryKey } from '../../../shared/session/sessionCache'
 
 describe('UserMenu sign-out', () => {
   it('signs out, clears cached session data and returns to the login page', async () => {

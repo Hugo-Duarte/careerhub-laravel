@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
-use App\Application\Auth\Exceptions\InvalidCredentials;
+use App\Application\Auth\Exceptions\InvalidCredentialsException;
 use App\Application\Auth\UseCases\AuthenticationUseCase;
 use App\Http\RateLimiting\LoginRateLimit;
 use App\Http\Requests\Auth\LoginRequest;
@@ -20,7 +20,7 @@ final class LoginController
     ): AuthenticatedUserResource {
         try {
             $user = $authentication->logIn($request->toCredentials());
-        } catch (InvalidCredentials) {
+        } catch (InvalidCredentialsException) {
             // Generic message: never reveal whether the account exists.
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),

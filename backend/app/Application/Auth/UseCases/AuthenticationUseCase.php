@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Application\Auth\UseCases;
 
 use App\Application\Auth\Contracts\AuthenticatorContract;
-use App\Application\Auth\DTOs\AuthenticatedUser;
-use App\Application\Auth\DTOs\LoginCredentials;
-use App\Application\Auth\Exceptions\InvalidCredentials;
+use App\Application\Auth\Dtos\AuthenticatedUserDto;
+use App\Application\Auth\Dtos\LoginCredentialsDto;
+use App\Application\Auth\Exceptions\InvalidCredentialsException;
 
 final readonly class AuthenticationUseCase
 {
@@ -16,11 +16,11 @@ final readonly class AuthenticationUseCase
     ) {}
 
     /**
-     * @throws InvalidCredentials
+     * @throws InvalidCredentialsException
      */
-    public function logIn(LoginCredentials $credentials): AuthenticatedUser
+    public function logIn(LoginCredentialsDto $credentials): AuthenticatedUserDto
     {
-        return $this->authenticator->attempt($credentials) ?? throw new InvalidCredentials;
+        return $this->authenticator->attempt($credentials) ?? throw new InvalidCredentialsException;
     }
 
     public function logOut(): void
@@ -28,7 +28,7 @@ final readonly class AuthenticationUseCase
         $this->authenticator->logout();
     }
 
-    public function currentUser(): ?AuthenticatedUser
+    public function currentUser(): ?AuthenticatedUserDto
     {
         return $this->authenticator->currentUser();
     }

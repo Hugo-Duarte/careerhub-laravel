@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Seeder;
@@ -51,7 +51,7 @@ final class DemoUserSeeder extends Seeder
         }
 
         // The model's "hashed" cast hashes the password on assignment.
-        User::query()->updateOrCreate(
+        UserModel::query()->updateOrCreate(
             ['email' => $email],
             ['name' => $name, 'password' => $password],
         );

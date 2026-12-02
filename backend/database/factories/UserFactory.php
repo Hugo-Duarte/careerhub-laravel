@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -11,16 +11,16 @@ use Illuminate\Support\Str;
  * Test data only. The default password is a well-known test value and must
  * never be used for real or demo accounts (see DemoUserSeeder).
  *
- * @extends Factory<User>
+ * @extends Factory<UserModel>
  */
 class UserFactory extends Factory
 {
     /**
      * The model the factory creates (it lives outside App\Models).
      *
-     * @var class-string<User>
+     * @var class-string<UserModel>
      */
-    protected $model = User::class;
+    protected $model = UserModel::class;
 
     protected static ?string $password;
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Infrastructure\Profiles;
 
-use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExists;
-use App\Application\Profiles\Exceptions\ProfessionalProfileNotFound;
+use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExistsException;
+use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
 use App\Infrastructure\Persistence\Profiles\ProfessionalProfileRepository;
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Database\Seeders\DemoProfileSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -45,7 +45,7 @@ final class ProfessionalProfileRepositoryTest extends TestCase
         $profile = DemoProfileSeeder::profileFor($this->userId());
         $this->repository->create($profile);
 
-        $this->expectException(ProfessionalProfileAlreadyExists::class);
+        $this->expectException(ProfessionalProfileAlreadyExistsException::class);
 
         $this->repository->create($profile);
     }
@@ -53,7 +53,7 @@ final class ProfessionalProfileRepositoryTest extends TestCase
     #[Test]
     public function updatingAMissingProfileThrowsNotFound(): void
     {
-        $this->expectException(ProfessionalProfileNotFound::class);
+        $this->expectException(ProfessionalProfileNotFoundException::class);
 
         $this->repository->update(DemoProfileSeeder::profileFor($this->userId()));
     }
@@ -64,7 +64,7 @@ final class ProfessionalProfileRepositoryTest extends TestCase
         $userId = $this->userId();
         $this->repository->create(DemoProfileSeeder::profileFor($userId));
 
-        User::query()->findOrFail($userId)->delete();
+        UserModel::query()->findOrFail($userId)->delete();
 
         $this->assertDatabaseCount('professional_profiles', 0);
         $this->assertDatabaseCount('profile_skills', 0);
@@ -119,6 +119,6 @@ final class ProfessionalProfileRepositoryTest extends TestCase
 
     private function userId(): int
     {
-        return (int) User::factory()->create()->getKey();
+        return (int) UserModel::factory()->create()->getKey();
     }
 }

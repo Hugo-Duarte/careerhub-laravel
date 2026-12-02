@@ -1,9 +1,9 @@
 import { http, HttpResponse } from 'msw'
-import type { Health } from '../api/health'
+import type { HealthDto } from '../features/health/dtos/HealthDto'
 import type { AuthenticatedUserDto } from '../features/auth/dtos/AuthenticatedUserDto'
 import type { ProfessionalProfileDto } from '../features/profile/dtos/ProfessionalProfileDto'
 
-export const healthyResponse: Health = { status: 'ok', database: 'ok' }
+export const healthyResponse: HealthDto = { status: 'ok', database: 'ok' }
 
 export const demoUser: AuthenticatedUserDto = {
   id: 1,

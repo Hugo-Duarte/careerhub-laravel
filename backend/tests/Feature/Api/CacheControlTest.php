@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api;
 
 use App\Http\RateLimiting\LoginRateLimit;
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,7 +25,7 @@ final class CacheControlTest extends TestCase
     #[Test]
     public function theCurrentUserResponseIsNotStored(): void
     {
-        $user = User::factory()->create();
+        $user = UserModel::factory()->create();
 
         $this->assertNotStored($this->actingAs($user, 'web')->fromSpa()->getJson('/api/user')->assertOk());
     }
@@ -39,7 +39,7 @@ final class CacheControlTest extends TestCase
     #[Test]
     public function successfulLoginResponsesAreNotStored(): void
     {
-        User::factory()->create(['email' => self::EMAIL, 'password' => self::PASSWORD]);
+        UserModel::factory()->create(['email' => self::EMAIL, 'password' => self::PASSWORD]);
 
         $this->assertNotStored($this->login(self::PASSWORD)->assertOk());
     }
@@ -77,7 +77,7 @@ final class CacheControlTest extends TestCase
     #[Test]
     public function logoutResponsesAreNotStored(): void
     {
-        $user = User::factory()->create();
+        $user = UserModel::factory()->create();
 
         $this->assertNotStored($this->actingAs($user, 'web')->fromSpa()->postJson('/api/auth/logout')->assertNoContent());
     }

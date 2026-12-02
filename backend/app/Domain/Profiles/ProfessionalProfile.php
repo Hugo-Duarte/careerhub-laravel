@@ -32,7 +32,7 @@ final readonly class ProfessionalProfile
         $skillNames = array_map(static fn (Skill $skill): string => mb_strtolower($skill->name), $skills);
 
         if (count($skillNames) !== count(array_unique($skillNames))) {
-            throw new InvalidProfessionalProfile('Skill names must be unique.');
+            throw new InvalidProfessionalProfileException('Skill names must be unique.');
         }
     }
 }

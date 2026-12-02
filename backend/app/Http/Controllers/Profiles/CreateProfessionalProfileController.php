@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Profiles;
 
 use App\Application\Auth\UseCases\AuthenticationUseCase;
-use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExists;
-use App\Application\Profiles\UseCases\CreateProfessionalProfile;
+use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExistsException;
+use App\Application\Profiles\UseCases\CreateProfessionalProfileUseCase;
 use App\Http\Requests\Profiles\ProfessionalProfileRequest;
 use App\Http\Resources\Profiles\ProfessionalProfileResource;
 use Illuminate\Auth\AuthenticationException;
@@ -18,13 +18,13 @@ final class CreateProfessionalProfileController
     public function __invoke(
         ProfessionalProfileRequest $request,
         AuthenticationUseCase $authentication,
-        CreateProfessionalProfile $createProfile,
+        CreateProfessionalProfileUseCase $createProfile,
     ): JsonResponse {
         $user = $authentication->currentUser() ?? throw new AuthenticationException;
 
         try {
             $profile = $createProfile->execute($user->id, $request->toData());
-        } catch (ProfessionalProfileAlreadyExists) {
+        } catch (ProfessionalProfileAlreadyExistsException) {
             return new JsonResponse(['message' => 'A professional profile already exists; update it instead.'], Response::HTTP_CONFLICT);
         }
 

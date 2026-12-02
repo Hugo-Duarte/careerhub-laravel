@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Application\Profiles;
 
-use App\Application\Profiles\DTOs\EmploymentData;
-use App\Application\Profiles\DTOs\JobPreferencesData;
-use App\Application\Profiles\DTOs\ProfessionalProfileData;
-use App\Application\Profiles\DTOs\SkillData;
-use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExists;
-use App\Application\Profiles\Exceptions\ProfessionalProfileNotFound;
+use App\Application\Profiles\Dtos\EmploymentDto;
+use App\Application\Profiles\Dtos\JobPreferencesDto;
+use App\Application\Profiles\Dtos\ProfessionalProfileDto;
+use App\Application\Profiles\Dtos\SkillDto;
+use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExistsException;
+use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
 use App\Application\Profiles\ProfessionalProfileAssembler;
-use App\Application\Profiles\UseCases\CreateProfessionalProfile;
-use App\Application\Profiles\UseCases\GetProfessionalProfile;
-use App\Application\Profiles\UseCases\UpdateProfessionalProfile;
+use App\Application\Profiles\UseCases\CreateProfessionalProfileUseCase;
+use App\Application\Profiles\UseCases\GetProfessionalProfileUseCase;
+use App\Application\Profiles\UseCases\UpdateProfessionalProfileUseCase;
 use App\Domain\Profiles\ContractType;
-use App\Domain\Profiles\InvalidProfessionalProfile;
+use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Domain\Profiles\SkillCategory;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -49,7 +49,7 @@ final class ProfessionalProfileUseCasesTest extends TestCase
     {
         $this->create()->execute(7, $this->data('First'));
 
-        $this->expectException(ProfessionalProfileAlreadyExists::class);
+        $this->expectException(ProfessionalProfileAlreadyExistsException::class);
 
         $this->create()->execute(7, $this->data('Second'));
     }
@@ -59,7 +59,7 @@ final class ProfessionalProfileUseCasesTest extends TestCase
     {
         $this->create()->execute(7, $this->data('First'));
 
-        $updated = (new UpdateProfessionalProfile($this->profiles, new ProfessionalProfileAssembler))->execute(7, $this->data('Second'));
+        $updated = (new UpdateProfessionalProfileUseCase($this->profiles, new ProfessionalProfileAssembler))->execute(7, $this->data('Second'));
 
         self::assertSame('Second', $updated->headline);
         self::assertSame('Second', $this->get()->execute(7)?->headline);
@@ -68,9 +68,9 @@ final class ProfessionalProfileUseCasesTest extends TestCase
     #[Test]
     public function itDoesNotUpdateAMissingProfile(): void
     {
-        $this->expectException(ProfessionalProfileNotFound::class);
+        $this->expectException(ProfessionalProfileNotFoundException::class);
 
-        (new UpdateProfessionalProfile($this->profiles, new ProfessionalProfileAssembler))->execute(7, $this->data('Engineer'));
+        (new UpdateProfessionalProfileUseCase($this->profiles, new ProfessionalProfileAssembler))->execute(7, $this->data('Engineer'));
     }
 
     #[Test]
@@ -85,7 +85,7 @@ final class ProfessionalProfileUseCasesTest extends TestCase
         try {
             $this->create()->execute(7, $this->data('Engineer', salaryMinimum: 90_000, salaryMaximum: 50_000));
             self::fail('An invalid salary range was accepted.');
-        } catch (InvalidProfessionalProfile) {
+        } catch (InvalidProfessionalProfileException) {
             self::assertNull($this->get()->execute(7));
         }
     }
@@ -98,25 +98,25 @@ final class ProfessionalProfileUseCasesTest extends TestCase
         self::assertNull($profile->preferences->salary);
     }
 
-    private function create(): CreateProfessionalProfile
+    private function create(): CreateProfessionalProfileUseCase
     {
-        return new CreateProfessionalProfile($this->profiles, new ProfessionalProfileAssembler);
+        return new CreateProfessionalProfileUseCase($this->profiles, new ProfessionalProfileAssembler);
     }
 
-    private function get(): GetProfessionalProfile
+    private function get(): GetProfessionalProfileUseCase
     {
-        return new GetProfessionalProfile($this->profiles);
+        return new GetProfessionalProfileUseCase($this->profiles);
     }
 
-    private function data(string $headline, ?int $salaryMinimum = 45_000, ?int $salaryMaximum = 60_000): ProfessionalProfileData
+    private function data(string $headline, ?int $salaryMinimum = 45_000, ?int $salaryMaximum = 60_000): ProfessionalProfileDto
     {
-        return new ProfessionalProfileData(
+        return new ProfessionalProfileDto(
             headline: $headline,
             currentRole: null,
             summary: null,
-            skills: [new SkillData('PHP', SkillCategory::ProgrammingLanguage, 4)],
-            employments: [new EmploymentData('Example Ltd', 'Developer', null, '2021-06', null, ['Build APIs'], [])],
-            preferences: new JobPreferencesData(['Engineer'], ['Leeds'], [ContractType::Permanent], [], [], $salaryMinimum, $salaryMaximum),
+            skills: [new SkillDto('PHP', SkillCategory::ProgrammingLanguage, 4)],
+            employments: [new EmploymentDto('Example Ltd', 'Developer', null, '2021-06', null, ['Build APIs'], [])],
+            preferences: new JobPreferencesDto(['Engineer'], ['Leeds'], [ContractType::Permanent], [], [], $salaryMinimum, $salaryMaximum),
         );
     }
 }

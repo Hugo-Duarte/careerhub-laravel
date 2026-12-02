@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Application\Auth\Contracts\AuthenticatorContract;
-use App\Application\Health\DatabaseHealthProbeContract;
+use App\Application\Health\Contracts\DatabaseHealthProbeContract;
 use App\Application\Profiles\Contracts\ProfessionalProfileRepositoryContract;
 use App\Http\RateLimiting\LoginRateLimit;
 use App\Infrastructure\Auth\Authenticator;
 use App\Infrastructure\Configuration\ProductionConfigurationGuard;
 use App\Infrastructure\Configuration\UnsafeProductionConfigurationException;
-use App\Infrastructure\Persistence\DatabaseHealthProbe;
+use App\Infrastructure\Persistence\Health\DatabaseHealthProbe;
 use App\Infrastructure\Persistence\Profiles\ProfessionalProfileRepository;
 use App\Infrastructure\Persistence\TestDatabaseGuard;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;

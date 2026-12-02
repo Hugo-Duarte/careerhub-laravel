@@ -6,7 +6,7 @@ namespace Tests\Unit\Domain\Profiles;
 
 use App\Domain\Profiles\ContractType;
 use App\Domain\Profiles\Employment;
-use App\Domain\Profiles\InvalidProfessionalProfile;
+use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Domain\Profiles\JobPreferences;
 use App\Domain\Profiles\ProfessionalProfile;
 use App\Domain\Profiles\SalaryExpectation;
@@ -32,7 +32,7 @@ final class ProfessionalProfileTest extends TestCase
     #[Test]
     public function itRejectsABlankHeadline(): void
     {
-        $this->expectException(InvalidProfessionalProfile::class);
+        $this->expectException(InvalidProfessionalProfileException::class);
 
         new ProfessionalProfile(1, '   ', null, null, [], [], new JobPreferences);
     }
@@ -40,7 +40,7 @@ final class ProfessionalProfileTest extends TestCase
     #[Test]
     public function itRejectsSkillNamesThatDifferOnlyByCase(): void
     {
-        $this->expectException(InvalidProfessionalProfile::class);
+        $this->expectException(InvalidProfessionalProfileException::class);
 
         new ProfessionalProfile(1, 'Engineer', null, null, [
             new Skill('PHP', SkillCategory::ProgrammingLanguage),
@@ -61,7 +61,7 @@ final class ProfessionalProfileTest extends TestCase
     #[DataProvider('invalidYears')]
     public function itRejectsYearsOfExperienceOutOfRange(int $years): void
     {
-        $this->expectException(InvalidProfessionalProfile::class);
+        $this->expectException(InvalidProfessionalProfileException::class);
 
         new Skill('PHP', SkillCategory::ProgrammingLanguage, $years);
     }
@@ -85,7 +85,7 @@ final class ProfessionalProfileTest extends TestCase
     #[Test]
     public function anEmploymentCannotEndBeforeItStarts(): void
     {
-        $this->expectException(InvalidProfessionalProfile::class);
+        $this->expectException(InvalidProfessionalProfileException::class);
 
         new Employment('Example Ltd', 'Developer', null, new YearMonth(2020, 5), new YearMonth(2020, 4));
     }
@@ -93,7 +93,7 @@ final class ProfessionalProfileTest extends TestCase
     #[Test]
     public function anEmploymentRejectsBlankListItems(): void
     {
-        $this->expectException(InvalidProfessionalProfile::class);
+        $this->expectException(InvalidProfessionalProfileException::class);
 
         new Employment('Example Ltd', 'Developer', null, new YearMonth(2020, 1), null, ['  ']);
     }
@@ -112,7 +112,7 @@ final class ProfessionalProfileTest extends TestCase
     #[DataProvider('invalidSalaries')]
     public function itRejectsAnInvalidSalaryExpectation(?int $minimum, ?int $maximum): void
     {
-        $this->expectException(InvalidProfessionalProfile::class);
+        $this->expectException(InvalidProfessionalProfileException::class);
 
         new SalaryExpectation($minimum, $maximum);
     }
@@ -127,7 +127,7 @@ final class ProfessionalProfileTest extends TestCase
     #[Test]
     public function preferencesRejectDuplicateEnumValues(): void
     {
-        $this->expectException(InvalidProfessionalProfile::class);
+        $this->expectException(InvalidProfessionalProfileException::class);
 
         new JobPreferences(contractTypes: [ContractType::Permanent, ContractType::Permanent]);
     }
@@ -157,7 +157,7 @@ final class ProfessionalProfileTest extends TestCase
     #[DataProvider('invalidMonths')]
     public function aYearMonthRejectsInvalidInput(string $value): void
     {
-        $this->expectException(InvalidProfessionalProfile::class);
+        $this->expectException(InvalidProfessionalProfileException::class);
 
         YearMonth::fromString($value);
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { demoUser } from '../mocks/handlers'
-import { currentUserQueryKey } from '../features/auth/hooks/useAuth'
+import { currentUserQueryKey } from '../shared/session/sessionCache'
 import { ApiError } from '../shared/api/client'
 import { createQueryClient, shouldRetry } from './queryClient'
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Profiles;
 
 use App\Application\Auth\UseCases\AuthenticationUseCase;
-use App\Application\Profiles\Exceptions\ProfessionalProfileNotFound;
-use App\Application\Profiles\UseCases\UpdateProfessionalProfile;
+use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
+use App\Application\Profiles\UseCases\UpdateProfessionalProfileUseCase;
 use App\Http\Requests\Profiles\ProfessionalProfileRequest;
 use App\Http\Resources\Profiles\ProfessionalProfileResource;
 use Illuminate\Auth\AuthenticationException;
@@ -18,13 +18,13 @@ final class UpdateProfessionalProfileController
     public function __invoke(
         ProfessionalProfileRequest $request,
         AuthenticationUseCase $authentication,
-        UpdateProfessionalProfile $updateProfile,
+        UpdateProfessionalProfileUseCase $updateProfile,
     ): ProfessionalProfileResource|JsonResponse {
         $user = $authentication->currentUser() ?? throw new AuthenticationException;
 
         try {
             $profile = $updateProfile->execute($user->id, $request->toData());
-        } catch (ProfessionalProfileNotFound) {
+        } catch (ProfessionalProfileNotFoundException) {
             return new JsonResponse(['message' => 'No professional profile has been created yet.'], Response::HTTP_NOT_FOUND);
         }
 

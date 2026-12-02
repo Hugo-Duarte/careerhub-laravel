@@ -48,7 +48,24 @@ Both applications have independent dependencies, builds and tests. Preserve lock
 
 Source-code dependencies point inwards: Presentation → Application → Domain; Infrastructure implements inward-defined contracts. Runtime calls may reach infrastructure through those contracts. The domain never imports infrastructure.
 
-Naming follows ADR 0015: contracts take a `Contract` suffix and their production implementations the plain name (`ProfessionalProfileRepository implements ProfessionalProfileRepositoryContract`), in the backend and the frontend.
+### Naming
+
+Class names state their role (ADR 0017). Checked in review, not by automated tests.
+
+| Element                               | Convention                                                                                                                                            |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use cases                             | Descriptive name with `UseCase` suffix, e.g. `CreateProfessionalProfileUseCase`                                                                       |
+| Contracts                             | `Contract` suffix; the production implementation takes the plain name, e.g. `ProfessionalProfileRepository implements …RepositoryContract` (ADR 0015) |
+| Repositories                          | `Repository` suffix                                                                                                                                   |
+| DTOs                                  | `Dto` suffix, in PHP and TypeScript                                                                                                                   |
+| Eloquent models                       | `Model` suffix, e.g. `UserModel`                                                                                                                      |
+| Controllers                           | `Controller` suffix                                                                                                                                   |
+| Mappers                               | `Mapper` suffix                                                                                                                                       |
+| Exceptions                            | `Exception` suffix                                                                                                                                    |
+| Domain entities, value objects, enums | Descriptive business names without technical suffixes, e.g. `ProfessionalProfile`, `YearMonth`                                                        |
+| React hooks                           | `use` prefix                                                                                                                                          |
+
+`ProfessionalProfileAssembler` keeps its name: it constructs a domain aggregate rather than orchestrating a workflow. Test doubles keep a descriptive prefix (`InMemory…`, `Fake…`).
 
 ### Organisation
 
@@ -61,7 +78,7 @@ backend/app/
 │   └── ValueObjects/
 ├── Application/Vacancies/
 │   ├── Contracts/
-│   ├── DTOs/
+│   ├── Dtos/
 │   └── UseCases/
 ├── Infrastructure/
 │   ├── Persistence/Vacancies/
@@ -81,7 +98,7 @@ backend/app/
 - Use typed PHP, explicit return types and focused DTOs. Use cases may depend on domain objects and application contracts, not concrete infrastructure.
 - Keep external integrations behind application contracts. Map Reed payloads to internal representations before exposing them to use cases.
 - Introduce cross-repository transaction abstractions only when an actual atomic workflow requires them.
-- Retain the scaffold's infrastructure health check as implemented: the `CheckSystemHealth` use case, the `DatabaseHealthProbeContract` contract and its `DatabaseHealthProbe` implementation. Do not add a speculative domain model or further use cases to this simple infrastructure check.
+- The infrastructure health check follows the same layout as other capabilities (`Application/Health/{Contracts,Dtos,UseCases}`, `Infrastructure/Persistence/Health`). Do not add a speculative domain model or further use cases to it.
 
 ## 4. Frontend — feature-based architecture
 
@@ -118,7 +135,7 @@ frontend/src/
 
 Dependency flow: component → hook → use case (if needed) → repository contract → implementation → shared HTTP client → Laravel API. Compose implementations at an appropriate boundary; no dependency-injection framework is required.
 
-Adopt this structure incrementally as relevant features are implemented (ADR 0010). The target location for the shared HTTP client is `src/shared/api/`. The existing scaffold code in `src/api/`, `src/components/` and `src/pages/` is not refactored solely to match the new structure.
+Adopt this structure incrementally as relevant features are implemented (ADR 0010). The shared HTTP client lives in `src/shared/api/` and session-wide cache handling in `src/shared/session/`. The remaining scaffold pages in `src/pages/` are not refactored solely to match the new structure.
 
 ### API data contracts
 
@@ -133,7 +150,7 @@ Use dedicated React Query hooks for server state and cache management; keep loca
 - Laravel serves the application API as JSON; no Blade-based application UI, Livewire or Inertia. React accesses backend functionality through REST endpoints and required Sanctum authentication endpoints.
 - Sanctum SPA cookie authentication uses stateful requests, CSRF protection and a same-origin development proxy. MVP authentication (ADR 0011): `POST /api/auth/login` (422 with a generic message for invalid credentials, rate-limited per normalised email and IP and per IP, 429 when exceeded; a successful login resets only the email-and-IP counter, ADR 0014), `POST /api/auth/logout` and `GET /api/user`; the session is regenerated on login and invalidated on logout. Login requests that are not first-party SPA requests (no Sanctum session) receive 403. Unauthenticated access to protected endpoints returns 401 JSON. Private API routes use `auth:sanctum`; a route-inventory test enforces this against a public allowlist. Development uses `127.0.0.1` consistently with host-only cookies (`SESSION_DOMAIN=null`).
 - The Vite dev proxy routes `/api` and `/sanctum` to Laravel; use the shared Fetch client for credentials, CSRF and HTTP error handling. Production origins, cookie policy and HTTPS settings must be approved before deployment.
-- All backend responses carry `Cache-Control: no-store, private`. The SPA clears cached queries and settled mutations on logout, on any 401 and before a new login, and does not retain the login password in the mutation cache (ADR 0012).
+- All backend responses carry `Cache-Control: no-store, private`. The SPA clears cached queries and settled mutations on logout, on any 401 and before a new login, discards results of mutations that complete after the session changed, and does not retain the login password in the mutation cache (ADR 0012).
 - In production the backend refuses to boot unless debug is off, the session cookie is `Secure` and `HttpOnly` and `APP_URL` uses https (ADR 0012). This does not enforce HTTPS; redirection, HSTS and trusted proxies are deployment tasks. Deployment must provide the production configuration before `composer install`: its `package:discover` script boots the application, which the guard refuses without it (or install with `--no-scripts` and run `php artisan package:discover` afterwards).
 - Authorise protected operations and scope persistence queries to the authenticated owner. Do not trust client-provided ownership identifiers. Do not leak sensitive errors.
 - Professional profile (ADR 0013): `GET /api/profile` (404 when none exists), `POST /api/profile` (201, 409 when one exists) and `PUT /api/profile` (full replacement, 404 when none exists), all scoped to the authenticated user with no profile id in the URL.
@@ -146,6 +163,7 @@ PostgreSQL 18 with pgvector available runs in Docker for local development. Lara
 
 - Separate `careerhub` and `careerhub_test` databases; enforce test isolation before migrations or destructive operations. Integration tests must use dedicated servers and ports without reusing development servers.
 - Use migrations, constraints and transactions where warranted. The detailed schema will be designed with the features; do not add speculative tables.
+- Profile updates recreate skill and employment rows, so their identities are not stable. Stable identities require a new ADR amending ADR 0013 before evidence references, embeddings or RAG are introduced.
 - Reed is the approved job-search provider. The API key stays server-side. Verify usage terms, storage permissions, rate limits and failure behaviour before live integration. Automated tests use fake adapters or HTTP mocks; live checks require explicit approval.
 - Suitability rules are deterministic, returning pass, fail or unknown for explicit criteria; no invented weighted score.
 - pgvector is available but enabling the extension and implementing embeddings are deferred. The AI provider and model choices remain open. Future AI integrations must use explicit contracts and validated outputs, source-linked evidence, bounded read-only tools and human review. Detailed AI architecture will be approved before implementation.

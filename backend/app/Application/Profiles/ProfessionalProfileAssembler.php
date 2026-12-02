@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Application\Profiles;
 
-use App\Application\Profiles\DTOs\EmploymentData;
-use App\Application\Profiles\DTOs\JobPreferencesData;
-use App\Application\Profiles\DTOs\ProfessionalProfileData;
-use App\Application\Profiles\DTOs\SkillData;
+use App\Application\Profiles\Dtos\EmploymentDto;
+use App\Application\Profiles\Dtos\JobPreferencesDto;
+use App\Application\Profiles\Dtos\ProfessionalProfileDto;
+use App\Application\Profiles\Dtos\SkillDto;
 use App\Domain\Profiles\Employment;
-use App\Domain\Profiles\InvalidProfessionalProfile;
+use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Domain\Profiles\JobPreferences;
 use App\Domain\Profiles\ProfessionalProfile;
 use App\Domain\Profiles\SalaryExpectation;
@@ -19,9 +19,9 @@ use App\Domain\Profiles\YearMonth;
 final class ProfessionalProfileAssembler
 {
     /**
-     * @throws InvalidProfessionalProfile
+     * @throws InvalidProfessionalProfileException
      */
-    public function toProfile(int $userId, ProfessionalProfileData $data): ProfessionalProfile
+    public function toProfile(int $userId, ProfessionalProfileDto $data): ProfessionalProfile
     {
         return new ProfessionalProfile(
             userId: $userId,
@@ -29,11 +29,11 @@ final class ProfessionalProfileAssembler
             currentRole: $data->currentRole,
             summary: $data->summary,
             skills: array_map(
-                static fn (SkillData $skill): Skill => new Skill($skill->name, $skill->category, $skill->yearsOfExperience),
+                static fn (SkillDto $skill): Skill => new Skill($skill->name, $skill->category, $skill->yearsOfExperience),
                 $data->skills,
             ),
             employments: array_map(
-                static fn (EmploymentData $employment): Employment => new Employment(
+                static fn (EmploymentDto $employment): Employment => new Employment(
                     employer: $employment->employer,
                     jobTitle: $employment->jobTitle,
                     location: $employment->location,
@@ -48,7 +48,7 @@ final class ProfessionalProfileAssembler
         );
     }
 
-    private function toPreferences(JobPreferencesData $data): JobPreferences
+    private function toPreferences(JobPreferencesDto $data): JobPreferences
     {
         $salary = $data->salaryMinimumAnnual === null && $data->salaryMaximumAnnual === null
             ? null

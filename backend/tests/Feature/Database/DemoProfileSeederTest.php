@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Database;
 
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Database\Seeders\DemoProfileSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,7 +25,7 @@ final class DemoProfileSeederTest extends TestCase
     #[Test]
     public function itCreatesTheDemoProfileForTheDemoUser(): void
     {
-        $user = User::factory()->create(['email' => 'demo@example.test']);
+        $user = UserModel::factory()->create(['email' => 'demo@example.test']);
 
         $this->seed(DemoProfileSeeder::class);
 
@@ -40,7 +40,7 @@ final class DemoProfileSeederTest extends TestCase
     #[Test]
     public function itIsIdempotent(): void
     {
-        User::factory()->create(['email' => 'demo@example.test']);
+        UserModel::factory()->create(['email' => 'demo@example.test']);
 
         $this->seed(DemoProfileSeeder::class);
         $this->seed(DemoProfileSeeder::class);
@@ -62,7 +62,7 @@ final class DemoProfileSeederTest extends TestCase
     #[Test]
     public function itRefusesToRunOutsideLocalAndTesting(): void
     {
-        User::factory()->create(['email' => 'demo@example.test']);
+        UserModel::factory()->create(['email' => 'demo@example.test']);
         $this->app->detectEnvironment(fn (): string => 'production');
 
         try {

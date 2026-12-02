@@ -5,7 +5,7 @@ import { validationErrors } from '../../../shared/api/validationErrors'
 import { ProfileForm } from '../components/ProfileForm'
 import type { ProfessionalProfileDto } from '../dtos/ProfessionalProfileDto'
 import { useCreateProfile, useProfile, useUpdateProfile } from '../hooks/useProfile'
-import { toFormState } from '../mappers/profileForm'
+import { toFormState } from '../mappers/profileFormMapper'
 
 const reloadedMessage =
   'Your profile was changed elsewhere and has been reloaded. Please review it and save again.'

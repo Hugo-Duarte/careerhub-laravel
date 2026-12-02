@@ -13,7 +13,7 @@ final class Text
         $value = trim($value);
 
         if ($value === '') {
-            throw new InvalidProfessionalProfile("{$field} must not be empty.");
+            throw new InvalidProfessionalProfileException("{$field} must not be empty.");
         }
 
         return $value;
@@ -46,7 +46,7 @@ final class Text
         $keys = array_map(static fn (BackedEnum $value): string|int => $value->value, $values);
 
         if (count($keys) !== count(array_unique($keys))) {
-            throw new InvalidProfessionalProfile("{$field} must not contain duplicates.");
+            throw new InvalidProfessionalProfileException("{$field} must not contain duplicates.");
         }
 
         return $values;

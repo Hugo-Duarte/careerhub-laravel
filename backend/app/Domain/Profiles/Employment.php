@@ -38,7 +38,7 @@ final readonly class Employment
         $this->achievements = Text::requiredList($achievements, 'Achievement');
 
         if ($endMonth !== null && $endMonth->isBefore($startMonth)) {
-            throw new InvalidProfessionalProfile('An employment cannot end before it starts.');
+            throw new InvalidProfessionalProfileException('An employment cannot end before it starts.');
         }
     }
 

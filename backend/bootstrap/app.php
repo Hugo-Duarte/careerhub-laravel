@@ -1,6 +1,6 @@
 <?php
 
-use App\Domain\Profiles\InvalidProfessionalProfile;
+use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Http\Middleware\PreventResponseCaching;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -32,7 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->render(fn (InvalidProfessionalProfile $exception) => new JsonResponse(
+        $exceptions->render(fn (InvalidProfessionalProfileException $exception) => new JsonResponse(
             ['message' => $exception->getMessage()],
             Response::HTTP_UNPROCESSABLE_ENTITY,
         ));

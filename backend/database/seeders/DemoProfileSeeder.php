@@ -15,7 +15,7 @@ use App\Domain\Profiles\SkillCategory;
 use App\Domain\Profiles\WorkingArrangement;
 use App\Domain\Profiles\WorkingHours;
 use App\Domain\Profiles\YearMonth;
-use App\Infrastructure\Persistence\Users\Models\User;
+use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Seeder;
@@ -38,7 +38,7 @@ final class DemoProfileSeeder extends Seeder
 
         $email = $config->get('careerhub.demo_user.email');
         $user = is_string($email) && $email !== ''
-            ? User::query()->where('email', Str::lower(trim($email)))->first()
+            ? UserModel::query()->where('email', Str::lower(trim($email)))->first()
             : null;
 
         if ($user === null) {

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Application\Profiles\Contracts\ProfessionalProfileRepositoryContract;
-use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExists;
-use App\Application\Profiles\Exceptions\ProfessionalProfileNotFound;
+use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExistsException;
+use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
 use App\Domain\Profiles\ProfessionalProfile;
 
 final class InMemoryProfessionalProfileRepository implements ProfessionalProfileRepositoryContract
@@ -22,7 +22,7 @@ final class InMemoryProfessionalProfileRepository implements ProfessionalProfile
     public function create(ProfessionalProfile $profile): void
     {
         if (isset($this->profiles[$profile->userId])) {
-            throw new ProfessionalProfileAlreadyExists;
+            throw new ProfessionalProfileAlreadyExistsException;
         }
 
         $this->profiles[$profile->userId] = $profile;
@@ -31,7 +31,7 @@ final class InMemoryProfessionalProfileRepository implements ProfessionalProfile
     public function update(ProfessionalProfile $profile): void
     {
         if (! isset($this->profiles[$profile->userId])) {
-            throw new ProfessionalProfileNotFound;
+            throw new ProfessionalProfileNotFoundException;
         }
 
         $this->profiles[$profile->userId] = $profile;
