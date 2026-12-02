@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Jobs\Dtos;
 
-use DateTimeImmutable;
+use Carbon\CarbonImmutable;
 
 final readonly class JobSummaryDto
 {
@@ -14,8 +14,8 @@ final readonly class JobSummaryDto
         public ?string $employerName,
         public ?string $location,
         public ?SalaryDto $salary,
-        public ?DateTimeImmutable $postedOn,
-        public ?DateTimeImmutable $expiresOn,
+        public ?CarbonImmutable $postedOn,
+        public ?CarbonImmutable $expiresOn,
         public ?string $summary,
         public ?string $listingUrl,
     ) {}

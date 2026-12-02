@@ -9,6 +9,7 @@ use App\Domain\Jobs\SalaryPeriod;
 use App\Domain\Shared\ContractType;
 use App\Domain\Shared\WorkingHours;
 use App\Infrastructure\Integrations\Reed\Mappers\JobMapper;
+use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,8 @@ final class JobMapperTest extends TestCase
         self::assertSame(55000.5, $job->salary->maximum);
         self::assertSame('GBP', $job->salary->currency);
         self::assertNull($job->salary->period);
-        self::assertSame('2026-12-01', $job->postedOn?->format('Y-m-d'));
+        self::assertInstanceOf(CarbonImmutable::class, $job->postedOn);
+        self::assertSame('2026-12-01 00:00:00', $job->postedOn->format('Y-m-d H:i:s'));
         self::assertSame('2026-12-31', $job->expiresOn?->format('Y-m-d'));
         self::assertSame('Build reliable APIs & services...', $job->summary);
         self::assertSame('https://www.reed.co.uk/jobs/backend-engineer/1001', $job->listingUrl);

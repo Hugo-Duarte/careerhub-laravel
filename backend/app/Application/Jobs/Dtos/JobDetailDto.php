@@ -6,7 +6,7 @@ namespace App\Application\Jobs\Dtos;
 
 use App\Domain\Shared\ContractType;
 use App\Domain\Shared\WorkingHours;
-use DateTimeImmutable;
+use Carbon\CarbonImmutable;
 
 final readonly class JobDetailDto
 {
@@ -16,8 +16,8 @@ final readonly class JobDetailDto
         public ?string $employerName,
         public ?string $location,
         public ?SalaryDto $salary,
-        public ?DateTimeImmutable $postedOn,
-        public ?DateTimeImmutable $expiresOn,
+        public ?CarbonImmutable $postedOn,
+        public ?CarbonImmutable $expiresOn,
         public string $description,
         public ?ContractType $contractType,
         public ?WorkingHours $workingHours,
