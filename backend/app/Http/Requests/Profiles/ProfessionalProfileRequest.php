@@ -50,7 +50,7 @@ final class ProfessionalProfileRequest extends FormRequest
             'skills.*' => ['array:name,category,years_of_experience'],
             'skills.*.name' => ['required', 'string', 'max:100', 'distinct:ignore_case'],
             'skills.*.category' => ['required', Rule::enum(SkillCategory::class)],
-            'skills.*.years_of_experience' => ['nullable', 'integer', 'between:0,'.Skill::MAXIMUM_YEARS_OF_EXPERIENCE],
+            'skills.*.years_of_experience' => ['nullable', 'integer:strict', 'between:0,'.Skill::MAXIMUM_YEARS_OF_EXPERIENCE],
 
             'employments' => ['present', 'array', 'max:'.self::MAXIMUM_EMPLOYMENTS],
             'employments.*' => ['array:employer,job_title,location,start_month,end_month,responsibilities,achievements'],
@@ -75,8 +75,8 @@ final class ProfessionalProfileRequest extends FormRequest
             'preferences.working_hours.*' => ['distinct', Rule::enum(WorkingHours::class)],
             'preferences.working_arrangements' => ['present', 'array'],
             'preferences.working_arrangements.*' => ['distinct', Rule::enum(WorkingArrangement::class)],
-            'preferences.salary_min_annual' => ['nullable', 'integer', 'between:0,'.self::MAXIMUM_SALARY],
-            'preferences.salary_max_annual' => ['nullable', 'integer', 'between:0,'.self::MAXIMUM_SALARY],
+            'preferences.salary_min_annual' => ['nullable', 'integer:strict', 'between:0,'.self::MAXIMUM_SALARY],
+            'preferences.salary_max_annual' => ['nullable', 'integer:strict', 'between:0,'.self::MAXIMUM_SALARY],
         ];
     }
 

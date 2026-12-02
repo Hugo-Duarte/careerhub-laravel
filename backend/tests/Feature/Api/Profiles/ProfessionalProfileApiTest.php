@@ -8,8 +8,10 @@ use App\Http\Requests\Profiles\ProfessionalProfileRequest;
 use App\Infrastructure\Persistence\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\InteractsWithSpa;
 use Tests\Support\ProfilePayloads;
 use Tests\TestCase;
@@ -212,6 +214,95 @@ final class ProfessionalProfileApiTest extends TestCase
             ->assertJsonValidationErrors(['headline']);
 
         $this->fromSpa()->getJson('/api/profile')->assertJsonPath('data.headline', 'Backend engineer');
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function nonIntegerNumbers(): iterable
+    {
+        $skill = static fn (mixed $years): array => ProfilePayloads::valid(['skills' => [
+            ['name' => 'PHP', 'category' => 'programming_language', 'years_of_experience' => $years],
+        ]]);
+
+        yield 'years as numeric string' => [$skill('5'), 'skills.0.years_of_experience'];
+        yield 'years as float' => [$skill(5.0), 'skills.0.years_of_experience'];
+        yield 'years as boolean' => [$skill(true), 'skills.0.years_of_experience'];
+        yield 'minimum salary as numeric string' => [ProfilePayloads::valid(['preferences' => ['salary_min_annual' => '50000']]), 'preferences.salary_min_annual'];
+        yield 'minimum salary as float' => [ProfilePayloads::valid(['preferences' => ['salary_min_annual' => 50000.0]]), 'preferences.salary_min_annual'];
+        yield 'maximum salary as numeric string' => [ProfilePayloads::valid(['preferences' => ['salary_max_annual' => '65000']]), 'preferences.salary_max_annual'];
+        yield 'maximum salary as float' => [ProfilePayloads::valid(['preferences' => ['salary_max_annual' => 65000.0]]), 'preferences.salary_max_annual'];
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    #[Test]
+    #[DataProvider('nonIntegerNumbers')]
+    public function nonIntegerNumbersAreRejectedInsteadOfStoredAsNull(array $payload, string $field): void
+    {
+        $this->actingAs(User::factory()->create(), 'web')
+            ->fromSpa()
+            ->sendJsonPreservingFloats('POST', $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([$field]);
+
+        $this->assertDatabaseCount('professional_profiles', 0);
+    }
+
+    #[Test]
+    public function aNonIntegerUpdateDoesNotEraseStoredNumbers(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user, 'web')->fromSpa()->postJson('/api/profile', ProfilePayloads::valid())->assertCreated();
+
+        $this->fromSpa()
+            ->sendJsonPreservingFloats('PUT', ProfilePayloads::valid(['preferences' => ['salary_min_annual' => 50000.0]]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['preferences.salary_min_annual']);
+
+        $this->fromSpa()->getJson('/api/profile')
+            ->assertJsonPath('data.preferences', ProfilePayloads::valid()['preferences']);
+    }
+
+    #[Test]
+    public function zeroIsStoredAsZeroRatherThanNull(): void
+    {
+        $payload = ProfilePayloads::valid([
+            'skills' => [['name' => 'Rust', 'category' => 'programming_language', 'years_of_experience' => 0]],
+            'preferences' => ['salary_min_annual' => 0],
+        ]);
+
+        $this->actingAs(User::factory()->create(), 'web')->fromSpa()->postJson('/api/profile', $payload)
+            ->assertCreated()
+            ->assertExactJson(['data' => $payload]);
+
+        $this->fromSpa()->getJson('/api/profile')->assertExactJson(['data' => $payload]);
+    }
+
+    /**
+     * postJson() encodes 5.0 as 5, which would hide the float cases.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return TestResponse<Response>
+     */
+    private function sendJsonPreservingFloats(string $method, array $payload): TestResponse
+    {
+        $content = json_encode($payload, JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
+
+        return $this->call(
+            $method,
+            '/api/profile',
+            [],
+            $this->prepareCookiesForJsonRequest(),
+            [],
+            $this->transformHeadersToServerVars([
+                'CONTENT_LENGTH' => mb_strlen($content, '8bit'),
+                'CONTENT_TYPE' => 'application/json',
+                'Accept' => 'application/json',
+            ]),
+            $content,
+        );
     }
 
     /**

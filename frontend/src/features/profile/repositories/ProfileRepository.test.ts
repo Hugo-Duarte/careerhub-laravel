@@ -24,6 +24,69 @@ describe('ProfileRepository.getProfile', () => {
     await expect(repository.getProfile()).rejects.toBeInstanceOf(ApiError)
   })
 
+  const employment = {
+    employer: 'Example Ltd',
+    job_title: 'Developer',
+    location: null,
+    start_month: '2020-01',
+    end_month: null,
+    responsibilities: ['Build APIs'],
+    achievements: [],
+  }
+  const without = (key: string) =>
+    Object.fromEntries(Object.entries(demoProfile).filter(([field]) => field !== key))
+
+  it.each<[string, unknown]>([
+    ['a missing current role', without('current_role')],
+    [
+      'an unknown skill category',
+      { ...demoProfile, skills: [{ name: 'PHP', category: 'wizardry', years_of_experience: 1 }] },
+    ],
+    [
+      'fractional years of experience',
+      {
+        ...demoProfile,
+        skills: [{ name: 'PHP', category: 'framework', years_of_experience: 2.5 }],
+      },
+    ],
+    [
+      'a missing end month',
+      {
+        ...demoProfile,
+        employments: [
+          Object.fromEntries(Object.entries(employment).filter(([field]) => field !== 'end_month')),
+        ],
+      },
+    ],
+    [
+      'a month in the wrong format',
+      { ...demoProfile, employments: [{ ...employment, start_month: '2020/01' }] },
+    ],
+    [
+      'a responsibility that is not text',
+      { ...demoProfile, employments: [{ ...employment, responsibilities: [42] }] },
+    ],
+    [
+      'an unknown contract type',
+      {
+        ...demoProfile,
+        preferences: { ...demoProfile.preferences, contract_types: ['freelance'] },
+      },
+    ],
+    [
+      'a salary sent as text',
+      { ...demoProfile, preferences: { ...demoProfile.preferences, salary_min_annual: '50000' } },
+    ],
+    ['missing preferences', without('preferences')],
+  ])('rejects a profile with %s', async (_, profile) => {
+    server.use(http.get('/api/profile', () => HttpResponse.json({ data: profile })))
+
+    await expect(repository.getProfile()).rejects.toMatchObject({
+      status: 200,
+      message: 'Unexpected profile response.',
+    })
+  })
+
   it('rethrows other failures', async () => {
     server.use(http.get('/api/profile', () => HttpResponse.json({}, { status: 500 })))
 
