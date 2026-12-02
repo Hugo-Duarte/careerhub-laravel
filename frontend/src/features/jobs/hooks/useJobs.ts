@@ -5,6 +5,9 @@ import { useJobRepository } from './jobRepositoryContext'
 
 export const jobsQueryKey = ['jobs'] as const
 
+/** Revisiting results or a job within this period reuses the cached response instead of calling the provider again. */
+export const JOB_CACHE_STALE_TIME_MS = 5 * 60 * 1000
+
 /**
  * To spare the shared provider quota, a job request is retried only once, and
  * only when the provider is unavailable and says when to try again; the query
@@ -28,6 +31,7 @@ export function useJobSearch(request: JobSearchRequestDto | null) {
     queryFn: request === null ? skipToken : () => repository.searchJobs(request),
     placeholderData: keepPreviousData,
     retry: shouldRetryJobRequest,
+    staleTime: JOB_CACHE_STALE_TIME_MS,
   })
 }
 
@@ -37,5 +41,6 @@ export function useJob(jobId: string) {
     queryKey: [...jobsQueryKey, 'detail', jobId],
     queryFn: () => repository.getJob(jobId),
     retry: shouldRetryJobRequest,
+    staleTime: JOB_CACHE_STALE_TIME_MS,
   })
 }

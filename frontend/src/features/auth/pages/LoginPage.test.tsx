@@ -129,4 +129,16 @@ describe('LoginPage', () => {
       expect(router.state.location.pathname).toBe('/')
     })
   })
+
+  it('ignores a return path that would leave the application', async () => {
+    server.use(http.get('/api/user', () => HttpResponse.json({ data: testUser })))
+    const { router } = renderRoute({
+      pathname: '/login',
+      state: { from: { pathname: '//evil.example/path', search: '', hash: '' } },
+    })
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/')
+    })
+  })
 })

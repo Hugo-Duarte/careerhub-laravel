@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../../../shared/api/client'
 import { validationErrors } from '../../../shared/api/validationErrors'
+import { PageTitle } from '../../../shared/components/PageTitle'
 import { ProfileForm } from '../components/ProfileForm'
 import type { ProfessionalProfileDto } from '../dtos/ProfessionalProfileDto'
 import { useCreateProfile, useProfile, useUpdateProfile } from '../hooks/useProfile'
@@ -39,6 +40,7 @@ export function EditProfilePage() {
   if (profile.isPending) {
     return (
       <main className="mx-auto max-w-3xl p-6">
+        <PageTitle>Edit profile</PageTitle>
         <p role="status" className="text-slate-500">
           Loading your profile…
         </p>
@@ -49,6 +51,7 @@ export function EditProfilePage() {
   if (profile.isError) {
     return (
       <main className="mx-auto max-w-3xl p-6">
+        <PageTitle>Edit profile</PageTitle>
         <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
           <p>Your profile could not be loaded.</p>
           <button
@@ -85,6 +88,7 @@ export function EditProfilePage() {
 
   return (
     <main className="mx-auto grid max-w-3xl gap-6 p-6">
+      <PageTitle>{existing === null ? 'Create profile' : 'Edit profile'}</PageTitle>
       <h1 className="text-2xl font-semibold">
         {existing === null ? 'Create your profile' : 'Edit your profile'}
       </h1>

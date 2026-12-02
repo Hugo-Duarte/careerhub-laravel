@@ -1,5 +1,9 @@
-import { Link, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 import { UserMenu } from '../features/auth/components/UserMenu'
+
+function navLinkClass({ isActive }: { isActive: boolean }): string {
+  return isActive ? 'font-medium text-slate-900 underline' : 'text-slate-700 hover:underline'
+}
 
 /** Layout for authenticated pages. */
 export function AppLayout() {
@@ -10,12 +14,12 @@ export function AppLayout() {
           <Link to="/" className="font-semibold">
             CareerHub
           </Link>
-          <Link to="/jobs" className="text-slate-700 hover:underline">
+          <NavLink to="/jobs" className={navLinkClass}>
             Jobs
-          </Link>
-          <Link to="/profile" className="text-slate-700 hover:underline">
+          </NavLink>
+          <NavLink to="/profile" className={navLinkClass}>
             Profile
-          </Link>
+          </NavLink>
         </nav>
         <UserMenu />
       </header>

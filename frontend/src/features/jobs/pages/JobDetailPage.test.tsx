@@ -166,4 +166,30 @@ describe('JobDetailPage', () => {
     expect(router.state.location.pathname).toBe('/jobs')
     expect(router.state.location.search).toBe('?keywords=php&page=2')
   })
+
+  it('reuses cached results and details when going back and forth', async () => {
+    let searches = 0
+    let detailRequests = 0
+    server.use(
+      http.get('/api/jobs', () => {
+        searches += 1
+        return HttpResponse.json(jobSearchResponse([testJob]))
+      }),
+      http.get('/api/jobs/:jobId', () => {
+        detailRequests += 1
+        return HttpResponse.json({ data: testJobDetail })
+      }),
+    )
+    renderRoute('/jobs?keywords=php')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('link', { name: testJob.title }))
+    await screen.findByText('Job listing provided by Reed.')
+    await user.click(screen.getByRole('link', { name: '← Back to job search' }))
+    await user.click(await screen.findByRole('link', { name: testJob.title }))
+    await screen.findByText('Job listing provided by Reed.')
+
+    expect(searches).toBe(1)
+    expect(detailRequests).toBe(1)
+  })
 })

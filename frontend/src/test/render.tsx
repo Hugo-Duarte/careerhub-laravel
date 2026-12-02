@@ -1,7 +1,12 @@
 import { QueryClient } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
+import {
+  createMemoryRouter,
+  RouterProvider,
+  type InitialEntry,
+  type RouteObject,
+} from 'react-router'
 import { AppProviders } from '../app/AppProviders'
 import { createQueryClient } from '../app/queryClient'
 import { routes } from '../app/router'
@@ -45,7 +50,7 @@ interface RenderRouteOptions {
  * Renders the application routes (or custom ones) with the real composition:
  * the app's query client and, by default, the HTTP repositories backed by MSW.
  */
-export function renderRoute(path: string, options: RenderRouteOptions = {}) {
+export function renderRoute(path: InitialEntry, options: RenderRouteOptions = {}) {
   const router = createMemoryRouter(options.routes ?? routes, { initialEntries: [path] })
   const queryClient = options.queryClient ?? createQueryClient()
   const result = render(

@@ -6,6 +6,7 @@ import {
   type JobPreferencesDto,
   type SkillDto,
 } from '../dtos/ProfessionalProfileDto'
+import { PageTitle } from '../../../shared/components/PageTitle'
 import { useProfile } from '../hooks/useProfile'
 import { contractTypeLabels, workingHoursLabels } from '../../../shared/employment/employmentTerms'
 import { skillCategoryLabels, workingArrangementLabels } from '../components/profileLabels'
@@ -17,6 +18,7 @@ export function ProfilePage() {
 
   return (
     <main className="mx-auto grid max-w-3xl gap-6 p-6">
+      <PageTitle>Professional profile</PageTitle>
       <h1 className="text-2xl font-semibold">Professional profile</h1>
       {isPending ? (
         <p role="status" className="text-slate-500">

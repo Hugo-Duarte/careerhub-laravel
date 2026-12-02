@@ -11,7 +11,7 @@ function intendedPath(state: unknown): string {
         search?: unknown
         hash?: unknown
       }
-      if (typeof pathname === 'string' && pathname.startsWith('/')) {
+      if (typeof pathname === 'string' && pathname.startsWith('/') && !pathname.startsWith('//')) {
         return (
           pathname +
           (typeof search === 'string' ? search : '') +

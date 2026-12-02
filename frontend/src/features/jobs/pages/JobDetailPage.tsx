@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
+import { PageTitle } from '../../../shared/components/PageTitle'
 import { contractTypeLabels, workingHoursLabels } from '../../../shared/employment/employmentTerms'
 import {
   formatDate,
@@ -39,6 +40,7 @@ export function JobDetailPage() {
 
   return (
     <main className="mx-auto grid max-w-3xl gap-6 p-6">
+      <PageTitle>{job ? job.title : 'Job details'}</PageTitle>
       <Link to={backPath} className="justify-self-start text-slate-700 hover:underline">
         ← Back to job search
       </Link>

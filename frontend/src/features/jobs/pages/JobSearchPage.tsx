@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
+import { PageTitle } from '../../../shared/components/PageTitle'
 import { validationErrors } from '../../../shared/api/validationErrors'
 import { JobCard } from '../components/JobCard'
 import { jobErrorMessage } from '../components/jobFormatters'
@@ -32,6 +33,7 @@ export function JobSearchPage() {
 
   return (
     <main className="mx-auto grid max-w-4xl gap-6 p-6">
+      <PageTitle>Find jobs</PageTitle>
       <h1 className="text-2xl font-semibold">Find jobs</h1>
       <JobSearchForm
         key={searchQuery}
