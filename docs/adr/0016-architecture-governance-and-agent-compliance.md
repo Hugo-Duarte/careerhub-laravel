@@ -1,6 +1,6 @@
 # 0016. Architecture governance and agent compliance
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR 0019](0019-laravel-first-clean-architecture.md) (scope of the automated boundary checks)
 - Date: 2026-12-02
 - Amends: ADR 0001 (ADR lifecycle)
 

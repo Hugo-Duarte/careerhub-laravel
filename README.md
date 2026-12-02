@@ -50,7 +50,7 @@ No AI-powered product features exist yet.
 
 One repository, two independent applications:
 
-- `backend/`: REST API following Clean Architecture (domain, application, infrastructure and presentation layers, with dependencies pointing inwards).
+- `backend/`: Laravel REST API following Clean Architecture (domain, application, infrastructure and presentation layers, with dependencies pointing inwards). Laravel is used throughout; the layers are separated by responsibility ([ADR 0019](docs/adr/0019-laravel-first-clean-architecture.md)).
 - `frontend/`: SPA organised by business capability, with typed API DTOs and repository interfaces.
 
 The browser reaches the backend only through REST and Sanctum endpoints. Laravel owns business rules, persistence, authorisation and external integrations.
