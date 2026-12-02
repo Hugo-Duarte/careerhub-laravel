@@ -2,28 +2,39 @@
 
 A personal job-search assistant built as a portfolio project: a Laravel REST API and an independent React single-page application. It demonstrates full-stack engineering and a responsible, AI-assisted development workflow.
 
-> **Status:** work in progress. The foundation, authentication and professional profiles are complete; job-search features are next.
+> **Status:** MVP in progress. Authentication, professional profiles and job search through the Reed API are complete; saved jobs, suitability assessment and application tracking are next. AI features follow in phase 2.
 
 ## Features
 
 **Implemented:**
 
-- Laravel REST API and React SPA foundation, with a health endpoint (`GET /api/health`)
-- Sanctum SPA cookie authentication for a seeded demo account: protected routes, login rate limiting, no public registration
-- Professional profiles: headline, skills, employment history and job preferences, created and edited in the SPA
+- Laravel REST API and independent React SPA
+- Sanctum SPA cookie authentication for a seeded demo account: protected routes, CSRF protection, login rate limiting and no public registration
+- Professional profile and job preferences: headline, skills, employment history and preferences, created and edited in the SPA
+- Job search through the Reed API, called only by the backend, with keyword, location, distance, salary, contract type and working hours filters
+- Paginated search results (25 per page) and detailed job listings with plain-text descriptions and a link to the original listing
+- Provider-independent integration: the application layer depends on a job provider contract, and Reed is one adapter behind it
+- Architectural governance through [architecture decision records](docs/adr/README.md), with automated dependency boundary checks: backend architecture tests for the layers and ESLint import rules in the SPA
 - PostgreSQL 18 in Docker, with an isolated and guarded test database
 - Automated tests (PHPUnit, Vitest, Playwright) and GitHub Actions CI
 
-**Planned (current MVP):**
+**Remaining MVP:**
 
-- Job search via the Reed API for MVP, additional APIs after
-- Saved and manually added jobs
-- Deterministic suitability checks (pass / fail / unknown)
+- Saved jobs and manual job entry
+- Deterministic job suitability assessment (pass / fail / unknown)
 - Application tracking
+- UI/UX refinement
+- Final verification and release
 
-**Deferred:**
+**Phase 2: AI engineering:**
 
-- LLM assessments, embeddings, retrieval-augmented generation (RAG) and bounded tool calling. No AI-powered product features exist yet, and the AI provider is undecided.
+- LLM integration and structured outputs
+- Embeddings and semantic search
+- Retrieval-augmented generation (RAG)
+- AI agents and tool calling
+- AI evaluation, security and observability
+
+No AI-powered product features exist yet.
 
 ## Technology stack
 
@@ -50,7 +61,7 @@ Details: [application architecture](docs/ARCHITECTURE.md) and [architecture deci
 
 This project is built with [Claude Code](https://claude.com/claude-code) as a development assistant for planning, implementation and testing. It works under the project rules in [`CLAUDE.md`](CLAUDE.md): it proposes a plan with acceptance criteria before making changes, every feature needs automated tests, and it reports actual check results. Architectural decisions, code review and approval of every change remain the engineering owner's responsibility.
 
-This describes how the project is developed. It is separate from AI product features, which are deferred.
+This describes how the project is developed. It is separate from AI product features, which are planned for phase 2.
 
 ## Getting started
 
@@ -76,6 +87,7 @@ php artisan migrate
 # Set DEMO_USER_NAME, DEMO_USER_EMAIL and DEMO_USER_PASSWORD (12+ characters) in backend/.env, then:
 php artisan db:seed --class=DemoUserSeeder   # local/testing environments only
 php artisan db:seed --class=DemoProfileSeeder  # optional fictional profile for the demo user
+# Optional, for job search: set your own Reed API key as REED_API_KEY in backend/.env
 php artisan serve                 # http://127.0.0.1:8000
 
 # 3. Frontend (second terminal)
@@ -111,7 +123,7 @@ GitHub Actions runs three workflows: `backend.yml` (Pint, Larastan, PHPUnit on P
 
 ## Data and third-party services
 
-The repository contains only fictional demo data, seed data and test fixtures. Job search uses the Reed Jobseeker API through the backend only ([ADR 0018](docs/adr/0018-job-search-through-an-external-provider.md)). To use it locally, set your own authorised key as `REED_API_KEY` in `backend/.env`; it is never sent to the browser. Without a key, job search reports that it is unavailable. Check Reed's terms of use before making live requests. Tests and CI never call Reed. CareerHub is independent of Reed and is not an official Reed product.
+The repository contains only fictional data: test fixtures, mock responses for external services, demo data and seed data. These terms are defined in the [application architecture](docs/ARCHITECTURE.md#test-and-demo-data); none of the data is real personal information or a real provider response. Job search uses the Reed Jobseeker API through the backend only ([ADR 0018](docs/adr/0018-job-search-through-an-external-provider.md)). To use it locally, set your own authorised key as `REED_API_KEY` in `backend/.env`; it is never sent to the browser. Without a key, job search reports that it is unavailable. Check Reed's terms of use before making live requests. Tests and CI never call Reed. CareerHub is independent of Reed and is not an official Reed product.
 
 ## Licence
 
