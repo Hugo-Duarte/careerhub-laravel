@@ -102,6 +102,21 @@ describe('EditProfilePage', () => {
     })
   })
 
+  it('keeps the remaining rows in place when an earlier row is removed', async () => {
+    profileStore(testProfile)
+    const user = userEvent.setup()
+    renderRoute('/profile/edit')
+
+    const secondSkill = await screen.findByLabelText('Skill 2 name')
+    const secondSkillName = (secondSkill as HTMLInputElement).value
+    secondSkill.focus()
+    await user.click(screen.getByRole('button', { name: 'Remove skill 1' }))
+
+    expect(secondSkill).toBeInTheDocument()
+    expect(secondSkill).toHaveValue(secondSkillName)
+    expect(screen.getByLabelText('Skill 1 name')).toBe(secondSkill)
+  })
+
   it('shows server validation errors next to the fields and stays on the form', async () => {
     profileStore(null)
     server.use(

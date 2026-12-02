@@ -6,12 +6,13 @@ import {
   type JobPreferencesDto,
   type SkillDto,
 } from '../dtos/ProfessionalProfileDto'
+import { buttonClass } from '../../../shared/components/buttonClass'
+import { ErrorAlert } from '../../../shared/components/ErrorAlert'
+import { LoadingStatus } from '../../../shared/components/LoadingStatus'
 import { PageTitle } from '../../../shared/components/PageTitle'
 import { useProfile } from '../hooks/useProfile'
 import { contractTypeLabels, workingHoursLabels } from '../../../shared/employment/employmentTerms'
 import { skillCategoryLabels, workingArrangementLabels } from '../components/profileLabels'
-
-const linkButtonClass = 'rounded bg-slate-900 px-4 py-2 font-medium text-white'
 
 export function ProfilePage() {
   const { data: profile, isPending, isError, refetch, isFetching } = useProfile()
@@ -21,25 +22,15 @@ export function ProfilePage() {
       <PageTitle>Professional profile</PageTitle>
       <h1 className="text-2xl font-semibold">Professional profile</h1>
       {isPending ? (
-        <p role="status" className="text-slate-500">
-          Loading your profile…
-        </p>
+        <LoadingStatus>Loading your profile…</LoadingStatus>
       ) : isError ? (
-        <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
-          <p>Your profile could not be loaded.</p>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            disabled={isFetching}
-            className="mt-2 rounded bg-red-700 px-3 py-1 text-white disabled:opacity-50"
-          >
-            Retry
-          </button>
-        </div>
+        <ErrorAlert onRetry={() => void refetch()} isRetrying={isFetching}>
+          Your profile could not be loaded.
+        </ErrorAlert>
       ) : profile === null ? (
         <section className="grid justify-items-start gap-3 rounded border border-slate-200 p-6">
           <p>You have not created a professional profile yet.</p>
-          <Link to="/profile/edit" className={linkButtonClass}>
+          <Link to="/profile/edit" className={buttonClass('primary')}>
             Create your profile
           </Link>
         </section>
@@ -53,7 +44,7 @@ export function ProfilePage() {
           <Skills skills={profile.skills} />
           <Employments employments={profile.employments} />
           <Preferences preferences={profile.preferences} />
-          <Link to="/profile/edit" className={`${linkButtonClass} justify-self-start`}>
+          <Link to="/profile/edit" className={buttonClass('primary', 'justify-self-start')}>
             Edit profile
           </Link>
         </>

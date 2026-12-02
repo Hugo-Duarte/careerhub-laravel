@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 import { ApiError } from '../../../shared/api/client'
 import { isRecord, isString } from '../../../shared/api/typeGuards'
 import { validationErrors } from '../../../shared/api/validationErrors'
+import { Button } from '../../../shared/components/Button'
 import { useLogin } from '../hooks/useAuth'
 
 function validationMessage(error: ApiError): string | null {
@@ -85,13 +86,9 @@ export function LoginForm() {
         />
       </label>
 
-      <button
-        type="submit"
-        disabled={login.isPending}
-        className="rounded bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={login.isPending} variant="primary">
         {login.isPending ? 'Signing in…' : 'Sign in'}
-      </button>
+      </Button>
     </form>
   )
 }

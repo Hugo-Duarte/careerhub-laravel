@@ -1,3 +1,4 @@
+import { Button } from '../../../shared/components/Button'
 import { useCurrentUser, useLogout } from '../hooks/useAuth'
 
 export function UserMenu() {
@@ -13,16 +14,14 @@ export function UserMenu() {
       <span>
         Signed in as <strong>{user.name}</strong>
       </span>
-      <button
-        type="button"
+      <Button
         onClick={() => {
           logout.mutate()
         }}
         disabled={logout.isPending}
-        className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50"
       >
         {logout.isPending ? 'Signing out…' : 'Sign out'}
-      </button>
+      </Button>
       {logout.isError && (
         <span role="alert" className="text-red-700">
           Sign-out failed. Please try again.

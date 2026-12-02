@@ -1,4 +1,6 @@
 import { useSearchParams } from 'react-router'
+import { ErrorAlert } from '../../../shared/components/ErrorAlert'
+import { LoadingStatus } from '../../../shared/components/LoadingStatus'
 import { PageTitle } from '../../../shared/components/PageTitle'
 import { validationErrors } from '../../../shared/api/validationErrors'
 import { JobCard } from '../components/JobCard'
@@ -46,13 +48,9 @@ export function JobSearchPage() {
         {request === null ? (
           <p className="text-slate-600">Search by keywords or location to find jobs.</p>
         ) : search.isPending ? (
-          <p role="status" className="text-slate-500">
-            Searching for jobs…
-          </p>
+          <LoadingStatus>Searching for jobs…</LoadingStatus>
         ) : search.isError ? (
-          <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
-            <p>{jobErrorMessage(search.error)}</p>
-          </div>
+          <ErrorAlert>{jobErrorMessage(search.error)}</ErrorAlert>
         ) : search.data.data.length === 0 ? (
           <p className="text-slate-600">No jobs match your search. Try broader criteria.</p>
         ) : (

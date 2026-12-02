@@ -1,6 +1,7 @@
+import { Button } from '../../../shared/components/Button'
 import { emptyEmployment, type EmploymentFormState } from '../mappers/profileFormMapper'
-import { TextAreaField, TextField } from './FormFields'
-import { sectionClass, secondaryButtonClass, type FieldErrors } from './formClasses'
+import { TextAreaField, TextField } from '../../../shared/components/FormFields'
+import { sectionClass, type FieldErrors } from './formClasses'
 
 interface EmploymentSectionProps {
   employments: EmploymentFormState[]
@@ -26,7 +27,10 @@ export function EmploymentSection({ employments, errorsFor, onChange }: Employme
         const number = index + 1
         const key = `employments.${String(index)}`
         return (
-          <fieldset key={index} className="grid gap-3 rounded border border-slate-200 p-3">
+          <fieldset
+            key={employment.rowId}
+            className="grid gap-3 rounded border border-slate-200 p-3"
+          >
             <legend className="px-1 font-medium">Employment {number}</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               <TextField
@@ -94,27 +98,25 @@ export function EmploymentSection({ employments, errorsFor, onChange }: Employme
                 updateEmployment(index, { achievements })
               }}
             />
-            <button
-              type="button"
-              className={`${secondaryButtonClass} justify-self-start`}
+            <Button
+              className="justify-self-start"
               onClick={() => {
                 onChange(employments.filter((_, i) => i !== index))
               }}
             >
               Remove employment {number}
-            </button>
+            </Button>
           </fieldset>
         )
       })}
-      <button
-        type="button"
-        className={`${secondaryButtonClass} justify-self-start`}
+      <Button
+        className="justify-self-start"
         onClick={() => {
           onChange([...employments, emptyEmployment()])
         }}
       >
         Add employment
-      </button>
+      </Button>
     </section>
   )
 }

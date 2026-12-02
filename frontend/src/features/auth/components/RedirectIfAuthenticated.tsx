@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { LoadingStatus } from '../../../shared/components/LoadingStatus'
 import { useCurrentUser } from '../hooks/useAuth'
 
 /** The path a guest was redirected from by RequireAuth, if any. */
@@ -29,11 +30,7 @@ export function RedirectIfAuthenticated() {
   const location = useLocation()
 
   if (isPending) {
-    return (
-      <p role="status" className="p-6 text-slate-500">
-        Checking your session…
-      </p>
-    )
+    return <LoadingStatus className="p-6">Checking your session…</LoadingStatus>
   }
 
   if (user) {

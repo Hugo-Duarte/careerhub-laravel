@@ -8,12 +8,15 @@ import type {
 } from '../dtos/ProfessionalProfileDto'
 
 export interface SkillFormState {
+  /** Client-only identity, so React keeps each row's inputs when another row is removed. */
+  rowId: string
   name: string
   category: SkillCategory
   yearsOfExperience: string
 }
 
 export interface EmploymentFormState {
+  rowId: string
   employer: string
   jobTitle: string
   location: string
@@ -38,12 +41,20 @@ export interface ProfileFormState {
   salaryMaxAnnual: string
 }
 
+let lastRowId = 0
+
+function newRowId(): string {
+  lastRowId += 1
+  return `row-${String(lastRowId)}`
+}
+
 export function emptySkill(): SkillFormState {
-  return { name: '', category: 'programming_language', yearsOfExperience: '' }
+  return { rowId: newRowId(), name: '', category: 'programming_language', yearsOfExperience: '' }
 }
 
 export function emptyEmployment(): EmploymentFormState {
   return {
+    rowId: newRowId(),
     employer: '',
     jobTitle: '',
     location: '',
@@ -60,11 +71,13 @@ export function toFormState(profile: ProfessionalProfileDto | null): ProfileForm
     currentRole: profile?.current_role ?? '',
     summary: profile?.summary ?? '',
     skills: (profile?.skills ?? []).map((skill) => ({
+      rowId: newRowId(),
       name: skill.name,
       category: skill.category,
       yearsOfExperience: numberToInput(skill.years_of_experience),
     })),
     employments: (profile?.employments ?? []).map((employment) => ({
+      rowId: newRowId(),
       employer: employment.employer,
       jobTitle: employment.job_title,
       location: employment.location ?? '',

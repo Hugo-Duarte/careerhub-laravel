@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../../../shared/api/client'
 import { validationErrors } from '../../../shared/api/validationErrors'
+import { ErrorAlert } from '../../../shared/components/ErrorAlert'
+import { LoadingStatus } from '../../../shared/components/LoadingStatus'
 import { PageTitle } from '../../../shared/components/PageTitle'
 import { ProfileForm } from '../components/ProfileForm'
 import type { ProfessionalProfileDto } from '../dtos/ProfessionalProfileDto'
@@ -41,9 +43,7 @@ export function EditProfilePage() {
     return (
       <main className="mx-auto max-w-3xl p-6">
         <PageTitle>Edit profile</PageTitle>
-        <p role="status" className="text-slate-500">
-          Loading your profile…
-        </p>
+        <LoadingStatus>Loading your profile…</LoadingStatus>
       </main>
     )
   }
@@ -52,17 +52,9 @@ export function EditProfilePage() {
     return (
       <main className="mx-auto max-w-3xl p-6">
         <PageTitle>Edit profile</PageTitle>
-        <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
-          <p>Your profile could not be loaded.</p>
-          <button
-            type="button"
-            onClick={() => void profile.refetch()}
-            disabled={profile.isFetching}
-            className="mt-2 rounded bg-red-700 px-3 py-1 text-white disabled:opacity-50"
-          >
-            Retry
-          </button>
-        </div>
+        <ErrorAlert onRetry={() => void profile.refetch()} isRetrying={profile.isFetching}>
+          Your profile could not be loaded.
+        </ErrorAlert>
       </main>
     )
   }
