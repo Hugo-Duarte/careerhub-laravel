@@ -1,32 +1,36 @@
-# CareerHub — Application architecture
+# CareerHub — Architecture
 
-**Baseline:** Laravel MVP | 1 December 2026
-
-This document describes the agreed architecture and intended conventions, not a verified inventory of implemented features. Individual decisions and their rationale live in `docs/adr/`. Setup and quality commands live in `README.md`. Agent workflow and approval rules live in `CLAUDE.md`. Where this document and an ADR disagree, the ADR wins; document authority is defined in ADR 0016.
+This document describes CareerHub's current architecture and the conventions for working on it. The significant decisions and their rationale are recorded in the [architecture decision records](adr/README.md) (ADRs); where this document and an ADR disagree, the ADR wins. Setup and quality commands live in the [README](../README.md), and the rules for the AI coding agent in [`CLAUDE.md`](../CLAUDE.md).
 
 ## 1. System overview
 
-CareerHub is a modular monolith with an independent React single-page application and a Laravel REST API in one Git repository. The browser accesses application data through the API; Laravel owns business rules, persistence, authorisation and external integrations. The .NET learning project is separate.
+CareerHub is a modular monolith: a Laravel REST API and an independent React single-page application in one repository (ADR 0001). The browser reaches application data only through the API; Laravel owns business rules, persistence, authorisation and external integrations.
 
 ```mermaid
 flowchart LR
-    UI[React SPA] -->|REST / JSON| API[Laravel API]
-    API --> DB[(PostgreSQL)]
-    API --> REED[Reed API]
-    API -. future .-> AI[AI provider TBD]
+    UI[React SPA] -->|REST / JSON, Sanctum session| API[Laravel API]
+    API --> DB[(PostgreSQL 18)]
+    API --> REED[Reed Jobseeker API]
+    API -. planned .-> AI[AI provider, undecided]
 ```
 
-The current phase covers professional profiles, Reed job search, manual and saved jobs, deterministic suitability and application tracking. LLM assessments, embeddings, RAG and bounded tool calling are deferred, not removed from the MVP objectives. No separate AI service, microservices, scheduled jobs or automated applications.
+**Status:** MVP in progress.
+
+- **Implemented:** authentication for a seeded account, professional profiles, and job search through Reed.
+- **Remaining MVP:** saved and manually entered jobs, deterministic suitability assessment (pass, fail or unknown for explicit criteria, with no invented weighted score) and application tracking.
+- **Deferred:** LLM assessments, embeddings, retrieval-augmented generation and tool calling. The AI provider is undecided, and the AI architecture will be decided before implementation. pgvector is available in the database image but not enabled.
+
+Out of scope: separate services, scraping, automated applications, email sending, scheduled jobs and multi-tenancy.
 
 ## 2. Repository structure
 
 ```text
 careerhub-laravel/
 ├── backend/              # Laravel API, Composer and PHPUnit
-├── frontend/             # React SPA, npm and frontend tests
+├── frontend/             # React SPA, npm, Vitest and Playwright
 ├── docker/postgres/      # Local database initialisation
 ├── docs/                 # Architecture documentation
-│   └── adr/              # Individual architectural decisions
+│   └── adr/              # Architecture decision records
 ├── .github/workflows/    # Backend, frontend and full-stack CI
 ├── docker-compose.yml
 ├── .env.example
@@ -34,152 +38,182 @@ careerhub-laravel/
 └── README.md
 ```
 
-Both applications have independent dependencies, builds and tests. Preserve lockfiles and the approved dependency baseline. The folder layouts below are intended conventions; create directories and classes as features require them.
+The two applications have independent dependencies, builds and tests.
 
-## 3. Backend — Clean Architecture
+## 3. Backend
 
-| Layer            | Responsibilities                                                                                                                         |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Domain           | Entities, value objects, enums, invariants and authoritative business rules. No persistence, HTTP or infrastructure concerns.            |
-| Application      | Use cases, input/output DTOs and contracts. Coordinates operations using domain rules and abstractions; no persistence or HTTP concerns. |
-| Infrastructure   | Repository implementations, Eloquent models, persistence mappings and external provider adapters.                                        |
-| Presentation     | Routes, invokable controllers, Form Requests and API Resources where appropriate.                                                        |
-| Composition root | Laravel service providers bind contracts to implementations.                                                                             |
+### Layers and dependency direction
 
-Source-code dependencies point inwards: Presentation → Application → Domain; Infrastructure implements inward-defined contracts. Runtime calls may reach infrastructure through those contracts. The domain never imports infrastructure.
+The backend follows Laravel-first Clean Architecture (ADR 0002).
 
-CareerHub is a Laravel application: Laravel functionality (helpers, collections, `Str`, `Arr`, Carbon and other support classes) is used in every layer, and established Laravel functionality is preferred over custom implementations (ADR 0019). Layers are separated by responsibility, not by framework use: Eloquent models, database queries and outbound HTTP stay in Infrastructure, and HTTP requests and responses stay in Presentation. The backend architecture test enforces dependency direction and these responsibilities. Use collections freely, but keep `array_map` or `array_values` where a `list<…>` type must be preserved for static analysis: a collection's `all()` is typed as a keyed array.
+| Layer            | Location             | Responsibilities                                                                         |
+| ---------------- | -------------------- | ---------------------------------------------------------------------------------------- |
+| Domain           | `app/Domain`         | Entities, value objects, enums, invariants and business rules                            |
+| Application      | `app/Application`    | Use cases, DTOs, contracts and application exceptions                                    |
+| Infrastructure   | `app/Infrastructure` | Repository implementations, Eloquent models, mappers, external provider adapters, guards |
+| Presentation     | `app/Http`, `routes` | Routes, invokable controllers, Form Requests, middleware, rate limits and API Resources  |
+| Composition root | `app/Providers`      | Service providers bind contracts to implementations                                      |
 
-### Naming
+Source-code dependencies point inwards: Presentation → Application → Domain. Infrastructure implements contracts defined in Application, and runtime calls reach it only through those contracts. The architecture test (`tests/Unit/Architecture/ArchitectureTest.php`) enforces this, and keeps Laravel's database, HTTP and routing components out of Domain and Application.
 
-Class names state their role (ADR 0017). Checked in review, not by automated tests.
+### Laravel-first conventions
 
-| Element                               | Convention                                                                                                                                            |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Use cases                             | Descriptive name with `UseCase` suffix, e.g. `CreateProfessionalProfileUseCase`                                                                       |
-| Contracts                             | `Contract` suffix; the production implementation takes the plain name, e.g. `ProfessionalProfileRepository implements …RepositoryContract` (ADR 0015) |
-| Repositories                          | `Repository` suffix                                                                                                                                   |
-| DTOs                                  | `Dto` suffix, in PHP and TypeScript                                                                                                                   |
-| Eloquent models                       | `Model` suffix, e.g. `UserModel`                                                                                                                      |
-| Controllers                           | `Controller` suffix                                                                                                                                   |
-| Mappers                               | `Mapper` suffix                                                                                                                                       |
-| Exceptions                            | `Exception` suffix                                                                                                                                    |
-| Domain entities, value objects, enums | Descriptive business names without technical suffixes, e.g. `ProfessionalProfile`, `YearMonth`                                                        |
-| React hooks                           | `use` prefix                                                                                                                                          |
-
-`ProfessionalProfileAssembler` keeps its name: it constructs a domain aggregate rather than orchestrating a workflow. Test doubles keep a descriptive prefix (`InMemory…`, `Fake…`).
+- Laravel functionality (helpers, collections, `Str`, `Arr`, Carbon and other support classes) is used in every layer. Prefer established Laravel functionality over custom implementations, and do not add abstractions only to hide Laravel.
+- Framework availability does not move responsibilities: Eloquent models, database queries and outbound HTTP stay in Infrastructure; HTTP requests and responses stay in Presentation.
+- Use collections freely, but keep `array_map` or `array_values` where a `list<…>` type must be preserved for static analysis: a collection's `all()` is typed as a keyed array.
 
 ### Organisation
 
-Group related classes by business capability within each layer when useful. Example for the jobs capability (illustrative; add folders only when needed):
+Classes are grouped by business capability within each layer. Current layout:
 
 ```text
 backend/app/
-├── Domain/Jobs/
-│   ├── Entities/
-│   └── ValueObjects/
-├── Application/Jobs/
-│   ├── Contracts/
-│   ├── Dtos/
-│   └── UseCases/
+├── Domain/
+│   ├── Profiles/             # ProfessionalProfile aggregate, value objects, enums, exceptions
+│   ├── Jobs/                 # SalaryPeriod
+│   └── Shared/               # Vocabulary used by several capabilities (ContractType, WorkingHours)
+├── Application/
+│   └── {Auth,Health,Jobs,Profiles}/
+│       ├── Contracts/
+│       ├── Dtos/
+│       ├── Exceptions/
+│       └── UseCases/
 ├── Infrastructure/
-│   ├── Persistence/Jobs/
-│   │   ├── Models/
-│   │   ├── Repositories/
-│   │   └── Mappers/
-│   └── Integrations/Reed/
+│   ├── Auth/                 # Session-guard authenticator
+│   ├── Configuration/        # Production configuration guard
+│   ├── Integrations/Reed/    # Reed adapter and Mappers/
+│   └── Persistence/
+│       ├── Health/
+│       ├── Profiles/         # Repository, Models/, Mappers/
+│       ├── Users/            # Models/, Mappers/
+│       └── TestDatabaseGuard.php
 ├── Http/
-│   ├── Controllers/Jobs/
-│   ├── Requests/Jobs/
-│   └── Resources/Jobs/
+│   ├── Controllers/{Auth,Jobs,Profiles}/
+│   ├── Middleware/
+│   ├── RateLimiting/
+│   ├── Requests/{Auth,Jobs,Profiles}/
+│   └── Resources/{Auth,Jobs,Profiles}/
 └── Providers/
 ```
 
-- Use one invokable controller per application endpoint. Validate and authorise the request, construct the input DTO, invoke the use case and transform its result into an HTTP response. No business or persistence logic in controllers.
-- Use explicit repository contracts and implementations for domain persistence. Contracts express application/domain needs, not generic CRUD abstractions. Keep Eloquent models inside infrastructure; use mappings where needed.
-- Use typed PHP, explicit return types and focused DTOs. Use cases may depend on domain objects and application contracts, not concrete infrastructure.
-- Keep external integrations behind application contracts. Map Reed payloads to internal representations before exposing them to use cases; Reed terminology stays in `Infrastructure/Integrations/Reed` (ADR 0018).
-- Domain vocabulary used by more than one capability lives in `Domain/Shared` (currently `ContractType` and `WorkingHours`).
+Add folders only when a feature needs them, and do not refactor unrelated code merely to match a layout.
+
+### Use cases and repositories
+
+- One invokable controller per endpoint: validate the request with a Form Request, build the input DTO, invoke the use case and return an API Resource. No business or persistence logic in controllers.
+- Use cases depend on domain objects, DTOs and application contracts, never on concrete infrastructure. Do not create pass-through use cases for operations that have no orchestration.
+- Repository contracts express application needs, not generic CRUD operations. Implementations keep Eloquent models inside Infrastructure and map them to domain objects or DTOs.
+- Keep external integrations behind application contracts. Provider payloads are mapped to application DTOs inside the adapter, and provider terminology stays in its namespace (ADR 0008).
 - Introduce cross-repository transaction abstractions only when an actual atomic workflow requires them.
-- The infrastructure health check follows the same layout as other capabilities (`Application/Health/{Contracts,Dtos,UseCases}`, `Infrastructure/Persistence/Health`). Do not add a speculative domain model or further use cases to it.
+- The health check follows the same layout (`Application/Health`, `Infrastructure/Persistence/Health`) with no speculative domain model.
 
-## 4. Frontend — feature-based architecture
+## 4. Frontend
 
-React, TypeScript (strict mode), Tailwind CSS, React Router, TanStack React Query and a shared native Fetch client are the approved stack.
+The SPA uses React, strict TypeScript, Tailwind CSS, React Router, TanStack React Query and a shared native Fetch client, organised by business capability (ADR 0003).
 
 ```text
 frontend/src/
 ├── app/                  # Router, providers and dependency composition
 ├── features/
-│   └── jobs/
-│       ├── pages/
-│       ├── components/
-│       ├── hooks/
-│       ├── contracts/
-│       ├── repositories/
-│       ├── dtos/
-│       ├── useCases/     # When justified
-│       ├── models/       # When justified
-│       └── mappers/      # When justified
-└── shared/
-    ├── api/             # Shared Fetch client and HTTP errors
-    └── components/
+│   └── {auth,health,jobs,profile}/
+│       ├── pages/ components/ hooks/
+│       ├── contracts/ repositories/ dtos/
+│       └── mappers/      # Where the UI representation differs from the DTO
+├── shared/
+│   ├── api/              # Shared Fetch client, HTTP errors and response type guards
+│   ├── session/          # Session-wide cache handling
+│   └── employment/       # Vocabulary shared by profiles and jobs
+├── pages/                # Remaining scaffold pages
+├── mocks/                # MSW handlers and test fixtures
+└── test/                 # Test setup and helpers
 ```
 
-| Component                  | Responsibility                                                               |
-| -------------------------- | ---------------------------------------------------------------------------- |
-| Pages and components       | Render data and capture interaction; no direct HTTP calls.                   |
-| Hooks                      | Connect React lifecycle and React Query to application behaviour.            |
-| Use cases                  | Coordinate meaningful multi-step workflows; omit pure pass-through wrappers. |
-| Repository contracts       | Explicit TypeScript interfaces for data-access behaviour.                    |
-| Repository implementations | Call API endpoints using the shared client and map data when required.       |
-| DTOs                       | Typed request and response shapes matching the public backend API.           |
-| Models and mappers         | Optional frontend-specific representations and transformations.              |
+- Data flows component → hook → use case (if needed) → repository contract → repository implementation → shared client → Laravel API. ESLint import rules enforce that UI code does not import repositories or call the API client.
+- Server state uses dedicated React Query hooks; local UI state stays local.
+- Every data view handles loading, empty, error and success states.
+- Authoritative suitability, permission and application-status rules stay in the backend. Reed and future AI providers are never called from the browser.
 
-Dependency flow: component → hook → use case (if needed) → repository contract → implementation → shared HTTP client → Laravel API. Compose implementations at an appropriate boundary; no dependency-injection framework is required.
+## 5. Naming
 
-Adopt this structure incrementally as relevant features are implemented (ADR 0010). The shared HTTP client and response type guards live in `src/shared/api/`, session-wide cache handling in `src/shared/session/` and vocabulary shared by profiles and jobs in `src/shared/employment/`. The remaining scaffold pages in `src/pages/` are not refactored solely to match the new structure.
+| Element                               | Convention                                                                                                                                                                                                                                                     |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use cases                             | Descriptive name with `UseCase` suffix, e.g. `CreateProfessionalProfileUseCase`                                                                                                                                                                                |
+| Contracts                             | `Contract` suffix, in PHP and TypeScript. The production implementation takes the plain name without a technology prefix, e.g. `ProfessionalProfileRepository implements ProfessionalProfileRepositoryContract`; the namespace or folder shows the technology. |
+| Repositories                          | `Repository` suffix                                                                                                                                                                                                                                            |
+| DTOs                                  | `Dto` suffix, in PHP and TypeScript                                                                                                                                                                                                                            |
+| Eloquent models                       | `Model` suffix, e.g. `UserModel`                                                                                                                                                                                                                               |
+| Controllers                           | `Controller` suffix                                                                                                                                                                                                                                            |
+| Mappers                               | `Mapper` suffix                                                                                                                                                                                                                                                |
+| Exceptions                            | `Exception` suffix                                                                                                                                                                                                                                             |
+| Domain entities, value objects, enums | Descriptive business names without technical suffixes, e.g. `ProfessionalProfile`, `YearMonth`                                                                                                                                                                 |
+| Test doubles                          | Descriptive prefix, e.g. `InMemory…`, `Fake…`                                                                                                                                                                                                                  |
+| React hooks                           | `use` prefix                                                                                                                                                                                                                                                   |
+| PHPUnit test methods                  | camelCase with the `#[Test]` attribute and no `test_` prefix                                                                                                                                                                                                   |
 
-### API data contracts
+- Directories are named after the role they contain (`Contracts`, `Dtos`, `UseCases`, `Models`, `Mappers`) and capabilities after the business area, using the same name in both applications (for example `Jobs`, not `Vacancies`).
+- `ProfessionalProfileAssembler` keeps its name: it constructs a domain aggregate rather than orchestrating a workflow.
+- Naming conventions are checked in review, not by automated tests, apart from Pint's camelCase rule for test methods.
 
-The **public REST API contract**, not the internal PHP application DTO, is the source of truth for frontend DTOs. Laravel request validation and response resources define the exposed data shape. TypeScript DTOs must match names, types, nullability and response envelopes. Keep them aligned when endpoints change. Use interfaces for repository contracts and typed DTOs (interfaces or type aliases as appropriate).
+## 6. API and DTO contracts
 
-Use an API DTO directly when it meets the UI's needs. Create separate models and mappers only when the representation genuinely differs (for example, converting an API timestamp into a Date). Avoid duplicating identical types or transforming fields without a reason. Automated OpenAPI-based generation is a possible future improvement, not an approved requirement.
+- The backend serves JSON only. Resource responses use Laravel's default `data` envelope; collections add a `meta` object where they are paginated.
+- Errors use Laravel's standard JSON error responses: `message`, plus `errors` keyed by field for validation (`422`), for example `skills.0.name`.
+- JSON keys are snake_case and enumerations are exposed as their string values.
+- Status codes in use: `401` unauthenticated, `403` login outside the SPA, `404` missing resource, `409` conflicting create, `419` CSRF failure, `422` validation or domain rule, `429` rate limit, `502` invalid provider response, `503` provider or database unavailable. API requests are never redirected.
+- **Field-level rules** (fields, formats, lengths and ranges) are defined by the Form Requests and API Resources and pinned by the API tests; they are not repeated in the documentation.
+- The **public REST contract**, not the internal PHP DTOs, is the source of truth for TypeScript DTOs, which match names, types, nullability and envelopes (ADR 0003). Repository contracts are TypeScript interfaces; DTOs are interfaces or type aliases.
+- API versioning and registration policy are not defined yet; settle them when needed rather than inventing requirements.
 
-Use dedicated React Query hooks for server state and cache management; keep local UI state local. Handle loading, empty, error and success states. Do not duplicate authoritative suitability, permission or application-status rules in the browser. Do not call Reed or future AI providers directly from the browser.
+| Endpoint                                                         | Purpose                                             | Decision |
+| ---------------------------------------------------------------- | --------------------------------------------------- | -------- |
+| `GET /api/health`                                                | Public API and database health; `503` when degraded | ADR 0001 |
+| `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/user` | Session authentication for the seeded account       | ADR 0005 |
+| `GET`, `POST`, `PUT /api/profile`                                | The authenticated user's professional profile       | ADR 0007 |
+| `GET /api/jobs`, `GET /api/jobs/{jobId}`                         | Job search and details through the job provider     | ADR 0008 |
 
-## 5. HTTP and authentication
+## 7. Persistence
 
-- Laravel serves the application API as JSON; no Blade-based application UI, Livewire or Inertia. React accesses backend functionality through REST endpoints and required Sanctum authentication endpoints.
-- Sanctum SPA cookie authentication uses stateful requests, CSRF protection and a same-origin development proxy. MVP authentication (ADR 0011): `POST /api/auth/login` (422 with a generic message for invalid credentials, rate-limited per normalised email and IP and per IP, 429 when exceeded; a successful login resets only the email-and-IP counter, ADR 0014), `POST /api/auth/logout` and `GET /api/user`; the session is regenerated on login and invalidated on logout. Login requests that are not first-party SPA requests (no Sanctum session) receive 403. Unauthenticated access to protected endpoints returns 401 JSON. Private API routes use `auth:sanctum`; a route-inventory test enforces this against a public allowlist. Development uses `127.0.0.1` consistently with host-only cookies (`SESSION_DOMAIN=null`).
-- The Vite dev proxy routes `/api` and `/sanctum` to Laravel; use the shared Fetch client for credentials, CSRF and HTTP error handling. Production origins, cookie policy and HTTPS settings must be approved before deployment.
-- All backend responses carry `Cache-Control: no-store, private`. The SPA clears cached queries and settled mutations on logout, on any 401 and before a new login, discards results of mutations that complete after the session changed, and does not retain the login password in the mutation cache (ADR 0012).
-- In production the backend refuses to boot unless debug is off, the session cookie is `Secure` and `HttpOnly` and `APP_URL` uses https (ADR 0012). This does not enforce HTTPS; redirection, HSTS and trusted proxies are deployment tasks. Deployment must provide the production configuration before `composer install`: its `package:discover` script boots the application, which the guard refuses without it (or install with `--no-scripts` and run `php artisan package:discover` afterwards).
-- Authorise protected operations and scope persistence queries to the authenticated owner. Do not trust client-provided ownership identifiers. Do not leak sensitive errors.
-- Professional profile (ADR 0013): `GET /api/profile` (404 when none exists), `POST /api/profile` (201, 409 when one exists) and `PUT /api/profile` (full replacement, 404 when none exists), all scoped to the authenticated user with no profile id in the URL.
-- Jobs (ADR 0018): `GET /api/jobs` (keyword or location search with filters, 25 results per page, at most 100 pages) and `GET /api/jobs/{jobId}` (404 when unavailable), limited to 30 requests per minute per user. Provider failures return a generic 503, or 502 for an invalid provider response.
-- Health probe: `GET /api/health` returns 200 when healthy and 503 when the database is unavailable, without internal error details.
-- Resource responses use Laravel's default `data` envelope and errors use Laravel's standard JSON error responses (ADR 0011). API versioning, pagination, money/date representations and registration policy must be settled when needed; do not invent requirements.
+- PostgreSQL 18 runs in Docker for local development, with separate `careerhub` and `careerhub_test` databases (ADR 0004).
+- Change the schema only through migrations, and add tables with the features that need them.
+- Enforce integrity in the database as well as the domain: foreign keys, unique indexes and named `CHECK` constraints for enum values. Use transactions where a write spans several rows or tables.
+- Scope every query for private data to the authenticated owner; never trust a client-provided owner id.
+- Eloquent runs in strict mode outside production (lazy loading, missing and discarded attributes raise errors).
+- Profile child rows are recreated on update, so their ids are not stable (ADR 0007).
+- Provider data is not stored or cached server-side (ADR 0008).
 
-## 6. Persistence and integrations
+## 8. Error handling
 
-PostgreSQL 18 with pgvector available runs in Docker for local development. Laravel and React run independently on the host. The database port is bound to loopback, with a named persistent volume at `/var/lib/postgresql`. Use environment variables and gitignored local configuration.
+- Expected application outcomes, such as an existing or missing profile, are application exceptions that controllers translate into `409` or `404`.
+- Domain invariant violations and job provider failures are rendered centrally in `bootstrap/app.php`, which keeps HTTP concerns out of Domain and Application.
+- Error responses are generic: no stack traces, provider bodies, configuration values or credentials reach the client. Provider failures are logged by the adapter with the operation and status only.
+- Unexpected exceptions use Laravel's standard handling; debug output is disabled in production (ADR 0005).
 
-- Separate `careerhub` and `careerhub_test` databases; enforce test isolation before migrations or destructive operations. Integration tests must use dedicated servers and ports without reusing development servers.
-- Use migrations, constraints and transactions where warranted. The detailed schema will be designed with the features; do not add speculative tables.
-- Profile updates recreate skill and employment rows, so their identities are not stable. Stable identities require a new ADR amending ADR 0013 before evidence references, embeddings or RAG are introduced.
-- Reed is the approved job-search provider, integrated as described in ADR 0018. The API key stays server-side (`REED_API_KEY`) and the base URL is fixed outside the testing environment. Reed data is not stored or cached server-side. Reed's usage terms, storage permissions and rate limits are not yet confirmed and must be verified before live use. Automated tests use fake adapters, HTTP mocks or a local Reed stub server; live checks require explicit approval.
-- Suitability rules are deterministic, returning pass, fail or unknown for explicit criteria; no invented weighted score.
-- pgvector is available but enabling the extension and implementing embeddings are deferred. The AI provider and model choices remain open. Future AI integrations must use explicit contracts and validated outputs, source-linked evidence, bounded read-only tools and human review. Detailed AI architecture will be approved before implementation.
+## 9. Dependency management
 
-## 7. Quality and verification
+- Prefer stable, mutually compatible releases over the newest major. Check peer ranges before installing, and never override conflicts with `--force` or `--legacy-peer-deps`.
+- `backend/composer.lock` and `frontend/package-lock.json` are committed and are the authoritative record of installed versions. CI installs with `composer install` and `npm ci`, never `update`.
+- Container images are pinned to exact tags and GitHub Actions to release tags.
+- Upgrades are deliberate changes reviewed through their lockfile diff. Upgrades that change the platform baseline (PHP, Laravel, PostgreSQL, React, Node) or contradict an ADR need an ADR; known compatibility constraints, such as staying on TypeScript 6.0, are recorded in the relevant ADR.
 
-| Scope    | Tools and expectations                                                                                                                                                               |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Backend  | PHPUnit for domain and use case unit tests, API and PostgreSQL persistence integration tests; Larastan level 8; Pint. Use camelCase test methods with `#[Test]`.                     |
-| Frontend | Vitest, React Testing Library and MSW; cover repository behaviour, mappings, use cases, hooks and components as appropriate. ESLint, formatting, type checking and production build. |
-| Browser  | Playwright mocked frontend checks and genuine full-stack journeys against Laravel and PostgreSQL. Backend external-provider fakes for full-stack tests.                              |
-| CI       | Backend, frontend and E2E GitHub Actions workflows; retain shared-config triggers and checks on main. No real external service calls or production secrets.                          |
+## 10. Coding standards
+
+- Strict typing throughout: `declare(strict_types=1)`, explicit parameter and return types in PHP, strict TypeScript with no explicit `any`.
+- Avoid generic repositories and speculative abstractions.
+- Default to no comments: code should be self-documenting. Comment only to explain non-obvious constraints, complex reasoning or necessary workarounds. Do not describe class responsibilities, method behaviour or steps already evident from the code.
+- Keep PHPDoc and JSDoc where static analysis, type information or the API contract needs them.
+- Pint, Larastan level 8, ESLint and Prettier define the enforced style.
+
+## 11. Testing
+
+The test levels, tools and database safety rules are defined in ADR 0006.
+
+- Include relevant negative, authorisation and failure cases with every feature.
+- Backend unit tests cover the domain, use cases (with in-memory or fake contracts) and mappers; feature tests cover HTTP endpoints, console behaviour and PostgreSQL persistence.
+- Frontend tests cover repositories, mappers, hooks and components with MSW; Playwright covers mocked UI checks and genuine full-stack journeys.
+- No placeholder tests.
+- Profile tests build data with payload builders and an in-memory repository rather than Eloquent model factories, because the domain aggregate, not the Eloquent model, is the unit under test.
+- Every test blocks stray HTTP requests. Live provider tests need explicit approval and never run in CI.
+- Report actual results and never weaken, skip or suppress checks to obtain a pass. CI success is evidence only after the workflow has actually run.
 
 ### Test and demo data
 
@@ -191,16 +225,19 @@ PostgreSQL 18 with pgvector available runs in Docker for local development. Lara
 | Seed data      | Data populated through database seeders               | `DemoUserSeeder`, `DemoProfileSeeder`                                                          |
 | Test data      | General term where a more specific one is unnecessary |                                                                                                |
 
-Use the most specific term in names and documentation rather than a generic prefix such as "synthetic". Test fixtures, mock responses, demo data and seed data are fictional: they contain no real personal information and no unauthorised third-party content, and real provider responses are never committed as fixtures.
+Use the most specific term in names and documentation rather than a generic prefix such as "synthetic". Test fixtures, mock responses, demo data and seed data are fictional: they contain no real personal information and no unauthorised third-party content, and real provider responses are never committed.
 
-Include relevant negative, authorisation and failure cases alongside each feature. Keep test configuration isolated from the development database. Follow ADR 0005 for database safety. Report actual check results and never weaken tests to obtain a pass. Use the verified commands in README.md. CI success is evidence only after the workflow actually runs.
+## 12. Security and privacy
 
-## 8. Security and governance
+The security architecture is defined in ADR 0005. In day-to-day work:
 
-Keep credentials and real CV/personal data out of source control and logs. Use fictional demo data and test fixtures; treat job text and provider responses as untrusted input. No scraping, email sending, automated applications, multi-tenancy or scheduled jobs in the MVP.
+- Keep credentials, secrets and real personal data (such as CVs) out of source control, logs and fixtures. Configuration comes from environment variables; `.env` files are git-ignored and `.env.example` files hold placeholders only.
+- Validate all external input, require authentication on every non-public endpoint and enforce resource ownership.
+- Treat provider responses, job text and other external content as untrusted: map it defensively and render it as text.
+- Never expose provider credentials to the frontend or call providers from the browser.
+- New endpoints inherit the `no-store, private` response policy; private data cached in the SPA must be cleared with the session.
+- Production origins, HTTPS enforcement, HSTS, trusted proxies and cookie policy must be configured and approved before deployment.
 
-The engineering owner decides. Which changes need an ADR, the handling of external content and the compliance checks are defined in ADR 0016; changes that need explicit approval are listed in `CLAUDE.md`. Do not refactor unrelated code merely to match an illustrative folder tree. This document does not authorise implementation, commits or changes to approved dependencies.
+## 13. Decision references
 
-## 9. Decision references
-
-`docs/adr/README.md` lists every decision with its status, amendments and supersessions. Identify any ADRs that apply to a change before planning it, and raise any inconsistency with the owner before changing an accepted decision (ADR 0016).
+The [ADR index](adr/README.md) lists every decision, defines document authority and explains when a change needs an ADR. Identify the ADRs that apply to a change before planning it, and raise any conflict with an accepted decision with the engineering owner before changing it.

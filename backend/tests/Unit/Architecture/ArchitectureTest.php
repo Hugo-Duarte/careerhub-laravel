@@ -12,7 +12,7 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 
 /**
- * Enforces the dependency direction (ADR 0003) and layer responsibilities (ADR 0019).
+ * Enforces the dependency direction and layer responsibilities (ADR 0002).
  * Laravel support functionality is allowed in every layer; persistence, HTTP and
  * routing belong to Infrastructure and Presentation.
  */

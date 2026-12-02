@@ -32,7 +32,7 @@ export interface EmploymentDto {
   achievements: string[]
 }
 
-/** Salaries are whole GBP per year (ADR 0013). */
+/** Salaries are whole GBP per year (ADR 0007). */
 export interface JobPreferencesDto {
   target_roles: string[]
   preferred_locations: string[]

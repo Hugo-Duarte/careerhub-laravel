@@ -36,12 +36,12 @@ export default defineConfig([
             {
               group: ['**/repositories', '**/repositories/*'],
               message:
-                'UI code reaches repositories through hooks and repository contracts (ADR 0010).',
+                'UI code reaches repositories through hooks and repository contracts (ADR 0003).',
             },
             {
               group: ['**/shared/api/client'],
               importNames: ['apiRequest'],
-              message: 'Only repositories call the API (ADR 0010).',
+              message: 'Only repositories call the API (ADR 0003).',
             },
           ],
         },
@@ -56,7 +56,7 @@ export default defineConfig([
         'error',
         {
           name: 'fetch',
-          message: 'Use the shared Fetch client in src/shared/api/client.ts (ADR 0010).',
+          message: 'Use the shared Fetch client in src/shared/api/client.ts (ADR 0003).',
         },
       ],
     },

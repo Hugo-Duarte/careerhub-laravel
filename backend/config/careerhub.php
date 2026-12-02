@@ -10,7 +10,7 @@ return [
     | Credentials for the single MVP account, created explicitly with
     | `php artisan db:seed --class=DemoUserSeeder` in local and testing
     | environments only. There are deliberately no default values: supply
-    | them through the git-ignored .env file (ADR 0011).
+    | them through the git-ignored .env file (ADR 0005).
     |
     */
 

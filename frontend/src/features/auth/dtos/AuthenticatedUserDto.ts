@@ -5,7 +5,7 @@ export interface AuthenticatedUserDto {
   email: string
 }
 
-/** Laravel API Resource responses use the default `data` envelope (ADR 0011). */
+/** Laravel API Resource responses use the default `data` envelope (docs/ARCHITECTURE.md, API and DTO contracts). */
 export interface AuthenticatedUserResponseDto {
   data: AuthenticatedUserDto
 }
