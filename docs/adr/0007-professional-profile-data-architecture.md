@@ -24,9 +24,9 @@ Each user needs a structured professional profile: a headline, current role and 
 - years of experience are whole numbers from 0 to 60;
 - an employment's end month is not before its start month;
 - a salary has at least one bound, and the minimum is not above the maximum;
-- preference lists contain no duplicates.
+- contract type, working hours and working arrangement preferences contain no duplicates.
 
-Request validation reports field-level `422` errors first; a domain invariant that escapes it is rendered as a `422` with a message.
+Request validation reports field-level `422` errors first; a domain invariant that escapes it is rendered as a `422` with a message. Duplicate target roles and preferred locations (compared case-insensitively) are rejected by request validation only; they are an API rule, not a domain invariant.
 
 ### Relational and jsonb storage
 
