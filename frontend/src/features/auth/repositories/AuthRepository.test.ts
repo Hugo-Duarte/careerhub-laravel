@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { demoUser, invalidCredentialsResponse } from '../../../mocks/handlers'
+import { testUser, invalidCredentialsResponse } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { ApiError } from '../../../shared/api/client'
 import { AuthRepository } from './AuthRepository'
@@ -20,25 +20,25 @@ describe('AuthRepository.login', () => {
       http.post('/api/auth/login', ({ request }) => {
         calls.push('login')
         loginRequest = request.clone()
-        return HttpResponse.json({ data: demoUser })
+        return HttpResponse.json({ data: testUser })
       }),
     )
 
     await expect(
-      repository.login({ email: 'demo@example.test', password: 'correct-horse-battery' }),
-    ).resolves.toEqual(demoUser)
+      repository.login({ email: 'test@example.test', password: 'correct-horse-battery' }),
+    ).resolves.toEqual(testUser)
 
     expect(calls).toEqual(['csrf-cookie', 'login'])
     expect(loginRequest?.headers.get('X-XSRF-TOKEN')).toBe('csrf=token')
     expect(await loginRequest?.json()).toEqual({
-      email: 'demo@example.test',
+      email: 'test@example.test',
       password: 'correct-horse-battery',
     })
   })
 
   it('rejects with the 422 ApiError for invalid credentials', async () => {
     const error = await repository
-      .login({ email: 'demo@example.test', password: 'wrong' })
+      .login({ email: 'test@example.test', password: 'wrong' })
       .catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(ApiError)
@@ -53,7 +53,7 @@ describe('AuthRepository.login', () => {
     )
 
     await expect(
-      repository.login({ email: 'demo@example.test', password: 'x' }),
+      repository.login({ email: 'test@example.test', password: 'x' }),
     ).rejects.toMatchObject({ status: 429 })
   })
 
@@ -61,16 +61,16 @@ describe('AuthRepository.login', () => {
     server.use(http.post('/api/auth/login', () => HttpResponse.json({ id: 1 })))
 
     await expect(
-      repository.login({ email: 'demo@example.test', password: 'x' }),
+      repository.login({ email: 'test@example.test', password: 'x' }),
     ).rejects.toBeInstanceOf(ApiError)
   })
 })
 
 describe('AuthRepository.getCurrentUser', () => {
   it('returns the user from the data envelope', async () => {
-    server.use(http.get('/api/user', () => HttpResponse.json({ data: demoUser })))
+    server.use(http.get('/api/user', () => HttpResponse.json({ data: testUser })))
 
-    await expect(repository.getCurrentUser()).resolves.toEqual(demoUser)
+    await expect(repository.getCurrentUser()).resolves.toEqual(testUser)
   })
 
   it('returns null when there is no session (401)', async () => {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const demoUser = { id: 1, name: 'Demo User', email: 'demo@example.test' }
+const testUser = { id: 1, name: 'Test User', email: 'test@example.test' }
 
 async function mockSignedInApi(page: Page) {
   let profile: unknown = null
@@ -8,7 +8,7 @@ async function mockSignedInApi(page: Page) {
   await page.route('**/api/health', (route) =>
     route.fulfill({ json: { status: 'ok', database: 'ok' } }),
   )
-  await page.route('**/api/user', (route) => route.fulfill({ json: { data: demoUser } }))
+  await page.route('**/api/user', (route) => route.fulfill({ json: { data: testUser } }))
   await page.route('**/api/profile', async (route) => {
     const method = route.request().method()
     if (method === 'GET') {

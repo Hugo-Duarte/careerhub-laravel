@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createQueryClient } from '../../../app/queryClient'
-import { demoProfile, demoUser, signedInHandlers } from '../../../mocks/handlers'
+import { testProfile, testUser, signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import { profileQueryKey } from '../hooks/useProfile'
@@ -17,7 +17,7 @@ describe('ProfilePage', () => {
     server.use(
       http.get('/api/profile', async () => {
         await delay('infinite')
-        return HttpResponse.json({ data: demoProfile })
+        return HttpResponse.json({ data: testProfile })
       }),
     )
     renderRoute('/profile')
@@ -38,7 +38,7 @@ describe('ProfilePage', () => {
   })
 
   it('shows the profile grouped into sections', async () => {
-    server.use(http.get('/api/profile', () => HttpResponse.json({ data: demoProfile })))
+    server.use(http.get('/api/profile', () => HttpResponse.json({ data: testProfile })))
     renderRoute('/profile')
 
     expect(await screen.findByText('Backend engineer')).toBeInTheDocument()
@@ -60,18 +60,18 @@ describe('ProfilePage', () => {
     server.use(
       http.get('/api/user', () =>
         signedIn
-          ? HttpResponse.json({ data: demoUser })
+          ? HttpResponse.json({ data: testUser })
           : HttpResponse.json({ message: 'Unauthenticated.' }, { status: 401 }),
       ),
       http.post('/api/auth/logout', () => {
         signedIn = false
         return new HttpResponse(null, { status: 204 })
       }),
-      http.get('/api/profile', () => HttpResponse.json({ data: demoProfile })),
+      http.get('/api/profile', () => HttpResponse.json({ data: testProfile })),
     )
     const { queryClient } = renderRoute('/profile')
     await screen.findByText('Backend engineer')
-    expect(queryClient.getQueryData(profileQueryKey)).toEqual(demoProfile)
+    expect(queryClient.getQueryData(profileQueryKey)).toEqual(testProfile)
 
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
 
@@ -82,7 +82,7 @@ describe('ProfilePage', () => {
   it('shows an error with retry when the profile cannot be loaded', async () => {
     server.use(
       http.get('/api/profile', () => HttpResponse.json({}, { status: 500 }), { once: true }),
-      http.get('/api/profile', () => HttpResponse.json({ data: demoProfile })),
+      http.get('/api/profile', () => HttpResponse.json({ data: testProfile })),
     )
     const queryClient = createQueryClient()
     queryClient.setDefaultOptions({ queries: { retry: false } })

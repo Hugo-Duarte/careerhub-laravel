@@ -10,18 +10,18 @@ import type { ProfessionalProfileDto } from '../features/profile/dtos/Profession
 
 export const healthyResponse: HealthDto = { status: 'ok', database: 'ok' }
 
-export const demoUser: AuthenticatedUserDto = {
+export const testUser: AuthenticatedUserDto = {
   id: 1,
-  name: 'Demo User',
-  email: 'demo@example.test',
+  name: 'Test User',
+  email: 'test@example.test',
 }
 
 export const noProfileResponse = { message: 'No professional profile has been created yet.' }
 
-export const demoProfile: ProfessionalProfileDto = {
+export const testProfile: ProfessionalProfileDto = {
   headline: 'Backend engineer',
   current_role: 'Software Engineer',
-  summary: 'Synthetic summary.',
+  summary: 'Summary for automated tests.',
   skills: [
     { name: 'PHP', category: 'programming_language', years_of_experience: 5 },
     { name: 'Laravel', category: 'framework', years_of_experience: null },
@@ -53,10 +53,10 @@ export const invalidCredentialsResponse = {
   errors: { email: ['These credentials do not match our records.'] },
 }
 
-export const demoJob: JobSummaryDto = {
+export const testJob: JobSummaryDto = {
   id: '1001',
-  title: 'Synthetic Backend Engineer',
-  employer_name: 'Synthetic Systems Ltd',
+  title: 'Backend Engineer',
+  employer_name: 'Example Systems Ltd',
   location: 'Testford',
   salary: {
     minimum: 45000,
@@ -68,14 +68,14 @@ export const demoJob: JobSummaryDto = {
   },
   posted_on: '2026-12-01',
   expires_on: '2026-12-31',
-  summary: 'Build synthetic APIs and services.',
-  listing_url: 'https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001',
+  summary: 'Build reliable APIs and services.',
+  listing_url: 'https://www.reed.co.uk/jobs/backend-engineer/1001',
 }
 
-export const demoJobDetail: JobDetailDto = {
+export const testJobDetail: JobDetailDto = {
   id: '1001',
-  title: 'Synthetic Backend Engineer',
-  employer_name: 'Synthetic Systems Ltd',
+  title: 'Backend Engineer',
+  employer_name: 'Example Systems Ltd',
   location: 'Testford',
   salary: {
     minimum: 45000,
@@ -87,16 +87,16 @@ export const demoJobDetail: JobDetailDto = {
   },
   posted_on: '2026-12-01',
   expires_on: '2026-12-31',
-  description: 'Join a synthetic team.\n\n• PHP & Laravel\n• PostgreSQL',
+  description: 'Join a small team.\n\n• PHP & Laravel\n• PostgreSQL',
   contract_type: 'permanent',
   working_hours: 'full_time',
-  listing_url: 'https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001',
+  listing_url: 'https://www.reed.co.uk/jobs/backend-engineer/1001',
   external_application_url: 'https://careers.example.test/apply/1001',
   source_name: 'Reed',
 }
 
 export function jobSearchResponse(
-  jobs: JobSummaryDto[] = [demoJob],
+  jobs: JobSummaryDto[] = [testJob],
   meta: Partial<JobSearchResponseDto['meta']> = {},
 ): JobSearchResponseDto {
   return {
@@ -123,13 +123,13 @@ export const handlers = [
   http.get('/api/profile', () => HttpResponse.json(noProfileResponse, { status: 404 })),
   http.get('/api/jobs', () => HttpResponse.json(jobSearchResponse())),
   http.get('/api/jobs/:jobId', ({ params }) =>
-    params.jobId === demoJobDetail.id
-      ? HttpResponse.json({ data: demoJobDetail })
+    params.jobId === testJobDetail.id
+      ? HttpResponse.json({ data: testJobDetail })
       : HttpResponse.json({ message: 'This job is no longer available.' }, { status: 404 }),
   ),
 ]
 
 /** Handlers for an existing authenticated session. */
-export function signedInHandlers(user: AuthenticatedUserDto = demoUser) {
+export function signedInHandlers(user: AuthenticatedUserDto = testUser) {
   return [http.get('/api/user', () => HttpResponse.json({ data: user }))]
 }

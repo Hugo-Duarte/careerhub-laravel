@@ -18,15 +18,15 @@ final class CurrentUserTest extends TestCase
     #[Test]
     public function itReturnsTheAuthenticatedUser(): void
     {
-        $user = UserModel::factory()->create(['name' => 'Demo User', 'email' => 'demo@example.test']);
+        $user = UserModel::factory()->create(['name' => 'Test User', 'email' => 'test@example.test']);
 
         $this->actingAs($user, 'web')->fromSpa()->getJson('/api/user')
             ->assertOk()
             ->assertExactJson([
                 'data' => [
                     'id' => $user->getKey(),
-                    'name' => 'Demo User',
-                    'email' => 'demo@example.test',
+                    'name' => 'Test User',
+                    'email' => 'test@example.test',
                 ],
             ]);
     }

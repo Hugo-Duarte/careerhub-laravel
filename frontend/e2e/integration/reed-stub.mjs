@@ -1,6 +1,6 @@
 // A loopback stand-in for the Reed Jobseeker API, so the integration suite
 // exercises the real backend adapter without any live provider request. All
-// data is synthetic; the backend honours this base URL only when APP_ENV=testing.
+// mock responses are fictional; the backend honours this base URL only when APP_ENV=testing.
 import { createServer } from 'node:http'
 
 const jobs = Array.from({ length: 30 }, (_, index) => {
@@ -8,16 +8,16 @@ const jobs = Array.from({ length: 30 }, (_, index) => {
   return {
     jobId,
     employerId: 900,
-    employerName: 'Synthetic Systems Ltd',
-    jobTitle: `Synthetic Integration Engineer ${String(index + 1)}`,
+    employerName: 'Example Systems Ltd',
+    jobTitle: `Integration Engineer ${String(index + 1)}`,
     locationName: 'Testford',
     minimumSalary: 50000,
     maximumSalary: 60000.5,
     currency: 'GBP',
     date: '01/12/2026',
     expirationDate: '31/12/2026',
-    jobDescription: '<p>Work on <strong>synthetic</strong> integrations &amp; APIs.</p>',
-    jobUrl: `https://www.reed.co.uk/jobs/synthetic-integration-engineer/${String(jobId)}`,
+    jobDescription: '<p>Work on <strong>reliable</strong> integrations &amp; APIs.</p>',
+    jobUrl: `https://www.reed.co.uk/jobs/integration-engineer/${String(jobId)}`,
   }
 })
 
@@ -34,7 +34,7 @@ function detail(job) {
     applicationCount: 7,
     externalUrl: null,
     jobDescription:
-      '<p>Work on <strong>synthetic</strong> integrations.</p><ul><li>PHP</li><li>PostgreSQL</li></ul><script>alert(1)</script>',
+      '<p>Work on <strong>reliable</strong> integrations.</p><ul><li>PHP</li><li>PostgreSQL</li></ul><script>alert(1)</script>',
   }
 }
 
@@ -48,7 +48,7 @@ export function startReedStub({ port, apiKey }) {
 
   const server = createServer((request, response) => {
     if (request.headers.authorization !== expectedAuthorization) {
-      send(response, 401, { message: 'Synthetic stub: invalid credentials.' })
+      send(response, 401, { message: 'Reed stub: invalid credentials.' })
       return
     }
     const url = new URL(request.url ?? '/', `http://127.0.0.1:${String(port)}`)
@@ -77,7 +77,7 @@ export function startReedStub({ port, apiKey }) {
       return
     }
 
-    send(response, 404, { message: 'Synthetic stub: not found.' })
+    send(response, 404, { message: 'Reed stub: not found.' })
   })
 
   server.listen(port, '127.0.0.1')

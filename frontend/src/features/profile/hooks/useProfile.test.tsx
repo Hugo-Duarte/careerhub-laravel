@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AppProviders } from '../../../app/AppProviders'
 import { createQueryClient } from '../../../app/queryClient'
-import { demoProfile, demoUser } from '../../../mocks/handlers'
+import { testProfile, testUser } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { currentUserQueryKey } from '../../../shared/session/sessionCache'
 import { useLogin, useLogout } from '../../auth/hooks/useAuth'
@@ -28,7 +28,7 @@ function deferredProfileResponse(method: 'get' | 'post' | 'put') {
     http[method]('/api/profile', async () => {
       received = true
       await released
-      return HttpResponse.json({ data: demoProfile }, { status: method === 'post' ? 201 : 200 })
+      return HttpResponse.json({ data: testProfile }, { status: method === 'post' ? 201 : 200 })
     }),
   )
   return { release, wasReceived: () => received }
@@ -36,7 +36,7 @@ function deferredProfileResponse(method: 'get' | 'post' | 'put') {
 
 function renderSessionHooks() {
   const queryClient = createQueryClient()
-  queryClient.setQueryData(currentUserQueryKey, demoUser)
+  queryClient.setQueryData(currentUserQueryKey, testUser)
   const wrapper = ({ children }: { children: ReactNode }) => (
     <AppProviders
       queryClient={queryClient}
@@ -73,7 +73,7 @@ describe('profile mutations across session changes', () => {
     const { queryClient, result } = renderSessionHooks()
 
     act(() => {
-      result.current.update.mutate(demoProfile)
+      result.current.update.mutate(testProfile)
     })
     await waitFor(() => {
       expect(response.wasReceived()).toBe(true)
@@ -83,7 +83,7 @@ describe('profile mutations across session changes', () => {
     await waitFor(() => {
       expect(result.current.update.isSuccess).toBe(true)
     })
-    expect(queryClient.getQueryData(profileQueryKey)).toEqual(demoProfile)
+    expect(queryClient.getQueryData(profileQueryKey)).toEqual(testProfile)
   })
 
   it.each(['put', 'post'] as const)(
@@ -94,7 +94,7 @@ describe('profile mutations across session changes', () => {
       const save = () => (method === 'put' ? result.current.update : result.current.create)
 
       act(() => {
-        save().mutate(demoProfile)
+        save().mutate(testProfile)
       })
       await waitFor(() => {
         expect(response.wasReceived()).toBe(true)
@@ -115,14 +115,14 @@ describe('profile mutations across session changes', () => {
     const { queryClient, result } = renderSessionHooks()
 
     act(() => {
-      result.current.update.mutate(demoProfile)
+      result.current.update.mutate(testProfile)
     })
     await waitFor(() => {
       expect(response.wasReceived()).toBe(true)
     })
     await act(() => result.current.logout.mutateAsync())
     await act(() =>
-      result.current.login.mutateAsync({ email: otherUser.email, password: 'synthetic-password' }),
+      result.current.login.mutateAsync({ email: otherUser.email, password: 'test-password' }),
     )
     response.release()
 

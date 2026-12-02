@@ -99,7 +99,7 @@ Open `http://127.0.0.1:5173` (not `localhost`): session cookies are host-only, a
 | E2E, mocked API (Playwright)       | `npx playwright install chromium` once, then `npm run test:e2e` | no               |
 | E2E, full stack                    | `npm run test:e2e:integration`                                  | yes              |
 
-The full-stack E2E suite starts its own servers on dedicated ports (Laravel `127.0.0.1:8001`, Vite `127.0.0.1:5174`), resets `careerhub_test` and seeds a demo account with a random per-run password. It never reuses running dev servers, and job search talks to a local synthetic Reed stub on `127.0.0.1:8002` instead of the real API. It needs `backend/.env` for `APP_KEY` and database credentials. If `php` is a `.bat` shim (e.g. Laravel Herd on Windows), the launcher finds the real executable; set `PHP_BINARY` to override.
+The full-stack E2E suite starts its own servers on dedicated ports (Laravel `127.0.0.1:8001`, Vite `127.0.0.1:5174`), resets `careerhub_test` and seeds a demo account with a random per-run password. It never reuses running dev servers, and job search talks to a local Reed stub server, serving mock responses, on `127.0.0.1:8002` instead of the real API. It needs `backend/.env` for `APP_KEY` and database credentials. If `php` is a `.bat` shim (e.g. Laravel Herd on Windows), the launcher finds the real executable; set `PHP_BINARY` to override.
 
 ### Test database safety
 
@@ -111,7 +111,7 @@ GitHub Actions runs three workflows: `backend.yml` (Pint, Larastan, PHPUnit on P
 
 ## Data and third-party services
 
-The repository contains only synthetic demo and test data. Job search uses the Reed Jobseeker API through the backend only ([ADR 0018](docs/adr/0018-job-search-through-an-external-provider.md)). To use it locally, set your own authorised key as `REED_API_KEY` in `backend/.env`; it is never sent to the browser. Without a key, job search reports that it is unavailable. Check Reed's terms of use before making live requests. Tests and CI never call Reed. CareerHub is independent of Reed and is not an official Reed product.
+The repository contains only fictional demo data, seed data and test fixtures. Job search uses the Reed Jobseeker API through the backend only ([ADR 0018](docs/adr/0018-job-search-through-an-external-provider.md)). To use it locally, set your own authorised key as `REED_API_KEY` in `backend/.env`; it is never sent to the browser. Without a key, job search reports that it is unavailable. Check Reed's terms of use before making live requests. Tests and CI never call Reed. CareerHub is independent of Reed and is not an official Reed product.
 
 ## Licence
 

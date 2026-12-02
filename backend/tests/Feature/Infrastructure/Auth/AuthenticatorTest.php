@@ -27,7 +27,7 @@ final class AuthenticatorTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = UserModel::factory()->create(['email' => 'demo@example.test', 'password' => self::PASSWORD]);
+        $this->user = UserModel::factory()->create(['email' => 'test@example.test', 'password' => self::PASSWORD]);
 
         /** @var Session $session */
         $session = $this->app->make('session.store');
@@ -46,7 +46,7 @@ final class AuthenticatorTest extends TestCase
     {
         $before = $this->session->getId();
 
-        $user = $this->authenticator()->attempt(new LoginCredentialsDto('demo@example.test', self::PASSWORD));
+        $user = $this->authenticator()->attempt(new LoginCredentialsDto('test@example.test', self::PASSWORD));
 
         self::assertNotNull($user);
         self::assertSame($this->user->getKey(), $user->id);
@@ -59,7 +59,7 @@ final class AuthenticatorTest extends TestCase
     {
         $before = $this->session->getId();
 
-        self::assertNull($this->authenticator()->attempt(new LoginCredentialsDto('demo@example.test', 'wrong-password')));
+        self::assertNull($this->authenticator()->attempt(new LoginCredentialsDto('test@example.test', 'wrong-password')));
 
         self::assertSame($before, $this->session->getId());
         $this->assertGuest('web');
@@ -69,7 +69,7 @@ final class AuthenticatorTest extends TestCase
     public function logoutInvalidatesTheSessionAndRegeneratesTheCsrfToken(): void
     {
         $authenticator = $this->authenticator();
-        $authenticator->attempt(new LoginCredentialsDto('demo@example.test', self::PASSWORD));
+        $authenticator->attempt(new LoginCredentialsDto('test@example.test', self::PASSWORD));
         $this->session->put('marker', 'present');
         $idBefore = $this->session->getId();
         $tokenBefore = $this->session->token();

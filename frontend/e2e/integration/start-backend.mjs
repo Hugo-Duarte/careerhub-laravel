@@ -13,7 +13,7 @@ import { startReedStub } from './reed-stub.mjs'
 const backendDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../../backend')
 const port = process.env.CAREERHUB_E2E_BACKEND_PORT ?? '8001'
 const reedStubPort = Number(process.env.CAREERHUB_E2E_REED_STUB_PORT ?? '8002')
-const reedStubKey = 'synthetic-e2e-reed-key'
+const reedStubKey = 'e2e-reed-api-key'
 
 // Resolve the real PHP executable once. On Windows `php` is often a .bat
 // shim (e.g. Laravel Herd), which Node cannot spawn without a shell.

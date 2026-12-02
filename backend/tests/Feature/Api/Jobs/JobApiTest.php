@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\InteractsWithSpa;
-use Tests\Support\ReedPayloads;
+use Tests\Support\ReedMockResponses;
 use Tests\TestCase;
 
 final class JobApiTest extends TestCase
@@ -20,7 +20,7 @@ final class JobApiTest extends TestCase
     use InteractsWithSpa;
     use RefreshDatabase;
 
-    private const string SYNTHETIC_KEY = 'synthetic-reed-key';
+    private const string TEST_API_KEY = 'test-reed-api-key';
 
     private const string SEARCH_URL = 'https://www.reed.co.uk/api/1.0/search*';
 
@@ -30,7 +30,7 @@ final class JobApiTest extends TestCase
     {
         parent::setUp();
 
-        config(['services.reed.key' => self::SYNTHETIC_KEY, 'services.reed.base_url' => null]);
+        config(['services.reed.key' => self::TEST_API_KEY, 'services.reed.base_url' => null]);
     }
 
     #[Test]
@@ -47,7 +47,7 @@ final class JobApiTest extends TestCase
     #[Test]
     public function aUserSearchesJobs(): void
     {
-        Http::fake([self::SEARCH_URL => Http::response(ReedPayloads::search([ReedPayloads::searchItem()], 312))]);
+        Http::fake([self::SEARCH_URL => Http::response(ReedMockResponses::search([ReedMockResponses::searchItem()], 312))]);
 
         $this->signIn()->getJson('/api/jobs?keywords=php&location=Testford&distance_miles=15&salary_min=30000.50&contract_types[]=permanent&working_hours[]=full_time&page=2')
             ->assertOk()
@@ -55,8 +55,8 @@ final class JobApiTest extends TestCase
             ->assertExactJson([
                 'data' => [[
                     'id' => '1001',
-                    'title' => 'Synthetic Backend Engineer',
-                    'employer_name' => 'Synthetic Systems Ltd',
+                    'title' => 'Backend Engineer',
+                    'employer_name' => 'Example Systems Ltd',
                     'location' => 'Testford',
                     'salary' => [
                         'minimum' => 45000,
@@ -68,8 +68,8 @@ final class JobApiTest extends TestCase
                     ],
                     'posted_on' => '2026-12-01',
                     'expires_on' => '2026-12-31',
-                    'summary' => 'Build synthetic APIs & services...',
-                    'listing_url' => 'https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001',
+                    'summary' => 'Build reliable APIs & services...',
+                    'listing_url' => 'https://www.reed.co.uk/jobs/backend-engineer/1001',
                 ]],
                 'meta' => ['page' => 2, 'per_page' => 25, 'total' => 312, 'total_pages' => 13],
             ]);
@@ -84,7 +84,7 @@ final class JobApiTest extends TestCase
     #[Test]
     public function anEmptySearchReturnsNoJobs(): void
     {
-        Http::fake([self::SEARCH_URL => Http::response(ReedPayloads::search([]))]);
+        Http::fake([self::SEARCH_URL => Http::response(ReedMockResponses::search([]))]);
 
         $this->signIn()->getJson('/api/jobs?location=Testford')
             ->assertOk()
@@ -94,7 +94,7 @@ final class JobApiTest extends TestCase
     #[Test]
     public function paginationMetadataRespectsTheMaximumPage(): void
     {
-        Http::fake([self::SEARCH_URL => Http::response(ReedPayloads::search([ReedPayloads::searchItem()], 50_000))]);
+        Http::fake([self::SEARCH_URL => Http::response(ReedMockResponses::search([ReedMockResponses::searchItem()], 50_000))]);
 
         $this->signIn()->getJson('/api/jobs?keywords=php&page=100')
             ->assertOk()
@@ -151,15 +151,15 @@ final class JobApiTest extends TestCase
     #[Test]
     public function aUserViewsAJob(): void
     {
-        Http::fake(['https://www.reed.co.uk/api/1.0/jobs/1001' => Http::response(ReedPayloads::detail())]);
+        Http::fake(['https://www.reed.co.uk/api/1.0/jobs/1001' => Http::response(ReedMockResponses::detail())]);
 
         $this->signIn()->getJson('/api/jobs/1001')
             ->assertOk()
             ->assertHeader('Cache-Control', 'no-store, private')
             ->assertExactJson(['data' => [
                 'id' => '1001',
-                'title' => 'Synthetic Backend Engineer',
-                'employer_name' => 'Synthetic Systems Ltd',
+                'title' => 'Backend Engineer',
+                'employer_name' => 'Example Systems Ltd',
                 'location' => 'Testford',
                 'salary' => [
                     'minimum' => 45000,
@@ -171,10 +171,10 @@ final class JobApiTest extends TestCase
                 ],
                 'posted_on' => '2026-12-01',
                 'expires_on' => '2026-12-31',
-                'description' => "Join a synthetic team.\n\n• PHP & Laravel\n• PostgreSQL",
+                'description' => "Join a small team.\n\n• PHP & Laravel\n• PostgreSQL",
                 'contract_type' => 'permanent',
                 'working_hours' => 'full_time',
-                'listing_url' => 'https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001',
+                'listing_url' => 'https://www.reed.co.uk/jobs/backend-engineer/1001',
                 'external_application_url' => 'https://careers.example.test/apply/1001',
                 'source_name' => 'Reed',
             ]]);
@@ -203,15 +203,15 @@ final class JobApiTest extends TestCase
     public function providerFailuresAreReportedGenerically(int $providerStatus, int $status, string $message): void
     {
         Http::fake([
-            self::SEARCH_URL => Http::response(['message' => 'synthetic provider detail', 'key' => self::SYNTHETIC_KEY], $providerStatus),
-            self::DETAIL_URL => Http::response(['message' => 'synthetic provider detail', 'key' => self::SYNTHETIC_KEY], $providerStatus),
+            self::SEARCH_URL => Http::response(['message' => 'provider error detail', 'key' => self::TEST_API_KEY], $providerStatus),
+            self::DETAIL_URL => Http::response(['message' => 'provider error detail', 'key' => self::TEST_API_KEY], $providerStatus),
         ]);
 
         foreach (['/api/jobs?keywords=php', '/api/jobs/1001'] as $uri) {
             $response = $this->signIn()->getJson($uri)->assertStatus($status)->assertExactJson(['message' => $message]);
 
-            self::assertStringNotContainsString(self::SYNTHETIC_KEY, (string) $response->getContent());
-            self::assertStringNotContainsString('synthetic provider detail', (string) $response->getContent());
+            self::assertStringNotContainsString(self::TEST_API_KEY, (string) $response->getContent());
+            self::assertStringNotContainsString('provider error detail', (string) $response->getContent());
             $response->assertHeaderMissing('Retry-After');
         }
     }
@@ -245,8 +245,8 @@ final class JobApiTest extends TestCase
     public function aMalformedProviderResponseIsABadGateway(): void
     {
         Http::fake([
-            self::SEARCH_URL => Http::response(['results' => 'synthetic']),
-            self::DETAIL_URL => Http::response(['jobId' => 'synthetic', 'jobTitle' => 'Synthetic']),
+            self::SEARCH_URL => Http::response(['results' => 'not a list']),
+            self::DETAIL_URL => Http::response(['jobId' => 'not a number', 'jobTitle' => 'Backend Engineer']),
         ]);
 
         $this->signIn()->getJson('/api/jobs?keywords=php')->assertStatus(502);
@@ -287,8 +287,8 @@ final class JobApiTest extends TestCase
     public function eachUserIsLimitedToThirtyJobRequestsPerMinute(): void
     {
         Http::fake([
-            self::SEARCH_URL => Http::response(ReedPayloads::search([])),
-            self::DETAIL_URL => Http::response(ReedPayloads::detail()),
+            self::SEARCH_URL => Http::response(ReedMockResponses::search([])),
+            self::DETAIL_URL => Http::response(ReedMockResponses::detail()),
         ]);
         $this->signIn();
 

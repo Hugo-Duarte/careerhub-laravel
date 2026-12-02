@@ -13,7 +13,7 @@ test('a signed-in user searches, pages and opens a job through the real backend 
 
   await expect(page.getByText('30 jobs found')).toBeVisible()
   await expect(
-    page.getByRole('link', { name: 'Synthetic Integration Engineer 1', exact: true }),
+    page.getByRole('link', { name: 'Integration Engineer 1', exact: true }),
   ).toBeVisible()
   await expect(page.getByText('£50,000 – £60,000.50').first()).toBeVisible()
 
@@ -21,18 +21,16 @@ test('a signed-in user searches, pages and opens a job through the real backend 
   await expect(page.getByText('Page 2 of 2')).toBeVisible()
   await expect(page.getByRole('listitem')).toHaveCount(5)
 
-  await page.getByRole('link', { name: 'Synthetic Integration Engineer 30' }).click()
-  await expect(
-    page.getByRole('heading', { name: 'Synthetic Integration Engineer 30' }),
-  ).toBeVisible()
+  await page.getByRole('link', { name: 'Integration Engineer 30' }).click()
+  await expect(page.getByRole('heading', { name: 'Integration Engineer 30' })).toBeVisible()
   await expect(page.getByText('£50,000 – £60,000.50 per year')).toBeVisible()
   const description = page.getByRole('region', { name: 'Job description' })
-  await expect(description).toContainText('Work on synthetic integrations.')
+  await expect(description).toContainText('Work on reliable integrations.')
   await expect(description).toContainText('• PostgreSQL')
   await expect(description).not.toContainText('alert')
   await expect(page.getByRole('link', { name: 'View on Reed' })).toHaveAttribute(
     'href',
-    'https://www.reed.co.uk/jobs/synthetic-integration-engineer/5030',
+    'https://www.reed.co.uk/jobs/integration-engineer/5030',
   )
 })
 

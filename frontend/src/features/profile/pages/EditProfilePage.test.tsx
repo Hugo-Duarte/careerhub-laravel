@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { demoProfile, signedInHandlers } from '../../../mocks/handlers'
+import { testProfile, signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import type { ProfessionalProfileDto } from '../dtos/ProfessionalProfileDto'
@@ -80,7 +80,7 @@ describe('EditProfilePage', () => {
   })
 
   it('edits an existing profile with PUT, including removing list entries', async () => {
-    const store = profileStore(demoProfile)
+    const store = profileStore(testProfile)
     const user = userEvent.setup()
     renderRoute('/profile/edit')
 
@@ -141,7 +141,7 @@ describe('EditProfilePage', () => {
     const store = profileStore(null)
     server.use(
       http.post('/api/profile', () => {
-        store.profile = demoProfile
+        store.profile = testProfile
         return HttpResponse.json({ message: 'Exists.' }, { status: 409 })
       }),
     )
@@ -159,7 +159,7 @@ describe('EditProfilePage', () => {
   })
 
   it('switches to creating when the profile no longer exists (404 on update)', async () => {
-    const store = profileStore(demoProfile)
+    const store = profileStore(testProfile)
     server.use(
       http.put('/api/profile', () => {
         store.profile = null
@@ -177,7 +177,7 @@ describe('EditProfilePage', () => {
   })
 
   it('returns to the profile page on cancel without saving', async () => {
-    const store = profileStore(demoProfile)
+    const store = profileStore(testProfile)
     const user = userEvent.setup()
     const { router } = renderRoute('/profile/edit')
 

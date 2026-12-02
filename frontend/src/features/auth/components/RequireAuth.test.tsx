@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { demoUser, signedInHandlers } from '../../../mocks/handlers'
+import { testUser, signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import { LoginPage } from '../pages/LoginPage'
@@ -27,7 +27,7 @@ describe('RequireAuth', () => {
     server.use(...signedInHandlers())
     renderRoute('/')
 
-    expect(await screen.findByText('Demo User')).toBeInTheDocument()
+    expect(await screen.findByText('Test User')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'CareerHub' })).toBeInTheDocument()
   })
 
@@ -41,7 +41,7 @@ describe('RequireAuth', () => {
     server.use(...signedInHandlers())
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
 
-    expect(await screen.findByText('Demo User')).toBeInTheDocument()
+    expect(await screen.findByText('Test User')).toBeInTheDocument()
   })
 
   it('returns to the originally requested page after signing in', async () => {
@@ -49,11 +49,11 @@ describe('RequireAuth', () => {
     server.use(
       http.post('/api/auth/login', () => {
         signedIn = true
-        return HttpResponse.json({ data: demoUser })
+        return HttpResponse.json({ data: testUser })
       }),
       http.get('/api/user', () =>
         signedIn
-          ? HttpResponse.json({ data: demoUser })
+          ? HttpResponse.json({ data: testUser })
           : HttpResponse.json({ message: 'Unauthenticated.' }, { status: 401 }),
       ),
     )
@@ -71,7 +71,7 @@ describe('RequireAuth', () => {
     })
 
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Email address'), 'demo@example.test')
+    await user.type(await screen.findByLabelText('Email address'), 'test@example.test')
     await user.type(screen.getByLabelText('Password'), 'correct-horse-battery')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 

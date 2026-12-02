@@ -18,7 +18,7 @@ final class CacheControlTest extends TestCase
     use InteractsWithSpa;
     use RefreshDatabase;
 
-    private const string EMAIL = 'demo@example.test';
+    private const string EMAIL = 'test@example.test';
 
     private const string PASSWORD = 'correct-horse-battery';
 

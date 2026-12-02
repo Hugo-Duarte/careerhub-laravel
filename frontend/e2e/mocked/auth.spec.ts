@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 // Authentication UI with the API mocked via page.route(); no backend required.
 
-const demoUser = { id: 1, name: 'Demo User', email: 'demo@example.test' }
+const testUser = { id: 1, name: 'Test User', email: 'test@example.test' }
 const invalidCredentials = {
   message: 'These credentials do not match our records.',
   errors: { email: ['These credentials do not match our records.'] },
@@ -18,7 +18,7 @@ async function mockAuthApi(page: Page, options: { loginStatus?: number } = {}) {
   await page.route('**/sanctum/csrf-cookie', (route) => route.fulfill({ status: 204 }))
   await page.route('**/api/user', (route) =>
     signedIn
-      ? route.fulfill({ json: { data: demoUser } })
+      ? route.fulfill({ json: { data: testUser } })
       : route.fulfill({ status: 401, json: { message: 'Unauthenticated.' } }),
   )
   await page.route('**/api/auth/login', async (route) => {
@@ -26,7 +26,7 @@ async function mockAuthApi(page: Page, options: { loginStatus?: number } = {}) {
     const status = options.loginStatus ?? (body.password === 'correct-horse-battery' ? 200 : 422)
     if (status === 200) {
       signedIn = true
-      await route.fulfill({ json: { data: demoUser } })
+      await route.fulfill({ json: { data: testUser } })
       return
     }
     await route.fulfill({
@@ -41,7 +41,7 @@ async function mockAuthApi(page: Page, options: { loginStatus?: number } = {}) {
 }
 
 async function signIn(page: Page, password: string) {
-  await page.getByLabel('Email address').fill('demo@example.test')
+  await page.getByLabel('Email address').fill('test@example.test')
   await page.getByLabel('Password').fill(password)
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
@@ -62,7 +62,7 @@ test('signing in shows the home page and signing out returns to login', async ({
   await signIn(page, 'correct-horse-battery')
 
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByText('Signed in as')).toContainText('Demo User')
+  await expect(page.getByText('Signed in as')).toContainText('Test User')
 
   await page.getByRole('button', { name: 'Sign out' }).click()
 

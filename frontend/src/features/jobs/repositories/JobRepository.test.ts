@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { demoJob, demoJobDetail, jobSearchResponse } from '../../../mocks/handlers'
+import { testJob, testJobDetail, jobSearchResponse } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { ApiError } from '../../../shared/api/client'
 import { JobRepository, toQueryString } from './JobRepository'
@@ -14,7 +14,7 @@ describe('JobRepository.searchJobs', () => {
       http.get('/api/jobs', ({ request }) => {
         requestedUrl = new URL(request.url)
         return HttpResponse.json(
-          jobSearchResponse([demoJob], { page: 2, total: 26, total_pages: 2 }),
+          jobSearchResponse([testJob], { page: 2, total: 26, total_pages: 2 }),
         )
       }),
     )
@@ -31,7 +31,7 @@ describe('JobRepository.searchJobs', () => {
     })
 
     expect(page.meta.page).toBe(2)
-    expect(page.data).toEqual([demoJob])
+    expect(page.data).toEqual([testJob])
     const params = requestedUrl?.searchParams
     expect(params?.get('keywords')).toBe('php & laravel')
     expect(params?.get('location')).toBe('Testford')
@@ -50,7 +50,7 @@ describe('JobRepository.searchJobs', () => {
   it('rejects a response that does not match the search contract', async () => {
     server.use(
       http.get('/api/jobs', () =>
-        HttpResponse.json({ data: [{ ...demoJob, salary: { minimum: '45000' } }], meta: {} }),
+        HttpResponse.json({ data: [{ ...testJob, salary: { minimum: '45000' } }], meta: {} }),
       ),
     )
 
@@ -60,7 +60,7 @@ describe('JobRepository.searchJobs', () => {
   it('rejects a result whose listing URL is not a string', async () => {
     server.use(
       http.get('/api/jobs', () =>
-        HttpResponse.json(jobSearchResponse([{ ...demoJob, listing_url: 42 } as never])),
+        HttpResponse.json(jobSearchResponse([{ ...testJob, listing_url: 42 } as never])),
       ),
     )
 
@@ -80,7 +80,7 @@ describe('JobRepository.searchJobs', () => {
 
 describe('JobRepository.getJob', () => {
   it('returns the job from the data envelope', async () => {
-    await expect(repository.getJob('1001')).resolves.toEqual(demoJobDetail)
+    await expect(repository.getJob('1001')).resolves.toEqual(testJobDetail)
   })
 
   it('returns null when the job is not available (404)', async () => {
@@ -102,12 +102,12 @@ describe('JobRepository.getJob', () => {
   })
 
   it.each<[string, unknown]>([
-    ['an unknown contract type', { ...demoJobDetail, contract_type: 'freelance' }],
-    ['a missing description', { ...demoJobDetail, description: null }],
-    ['a malformed date', { ...demoJobDetail, posted_on: '01/12/2026' }],
+    ['an unknown contract type', { ...testJobDetail, contract_type: 'freelance' }],
+    ['a missing description', { ...testJobDetail, description: null }],
+    ['a malformed date', { ...testJobDetail, posted_on: '01/12/2026' }],
     [
       'an unknown salary period',
-      { ...demoJobDetail, salary: { ...demoJobDetail.salary, period: 'fortnight' } },
+      { ...testJobDetail, salary: { ...testJobDetail.salary, period: 'fortnight' } },
     ],
   ])('rejects a job with %s', async (_case, job) => {
     server.use(http.get('/api/jobs/:jobId', () => HttpResponse.json({ data: job })))

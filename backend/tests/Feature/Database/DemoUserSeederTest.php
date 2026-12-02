@@ -25,7 +25,7 @@ final class DemoUserSeederTest extends TestCase
         config(['careerhub.demo_user' => [
             'name' => 'Demo User',
             'email' => 'Demo@Example.TEST',
-            'password' => 'a-long-synthetic-password',
+            'password' => 'a-long-test-password',
         ]]);
     }
 
@@ -37,8 +37,8 @@ final class DemoUserSeederTest extends TestCase
         $user = UserModel::query()->sole();
         self::assertSame('Demo User', $user->getAttribute('name'));
         self::assertSame('demo@example.test', $user->getAttribute('email'));
-        self::assertNotSame('a-long-synthetic-password', $user->getAttribute('password'));
-        self::assertTrue(Hash::check('a-long-synthetic-password', (string) $user->getAttribute('password')));
+        self::assertNotSame('a-long-test-password', $user->getAttribute('password'));
+        self::assertTrue(Hash::check('a-long-test-password', (string) $user->getAttribute('password')));
     }
 
     #[Test]

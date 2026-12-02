@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { demoProfile } from '../../../mocks/handlers'
+import { testProfile } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { ApiError } from '../../../shared/api/client'
 import { ProfileRepository } from './ProfileRepository'
@@ -9,9 +9,9 @@ const repository = new ProfileRepository()
 
 describe('ProfileRepository.getProfile', () => {
   it('returns the profile from the data envelope', async () => {
-    server.use(http.get('/api/profile', () => HttpResponse.json({ data: demoProfile })))
+    server.use(http.get('/api/profile', () => HttpResponse.json({ data: testProfile })))
 
-    await expect(repository.getProfile()).resolves.toEqual(demoProfile)
+    await expect(repository.getProfile()).resolves.toEqual(testProfile)
   })
 
   it('returns null when the user has no profile (404)', async () => {
@@ -34,25 +34,25 @@ describe('ProfileRepository.getProfile', () => {
     achievements: [],
   }
   const without = (key: string) =>
-    Object.fromEntries(Object.entries(demoProfile).filter(([field]) => field !== key))
+    Object.fromEntries(Object.entries(testProfile).filter(([field]) => field !== key))
 
   it.each<[string, unknown]>([
     ['a missing current role', without('current_role')],
     [
       'an unknown skill category',
-      { ...demoProfile, skills: [{ name: 'PHP', category: 'wizardry', years_of_experience: 1 }] },
+      { ...testProfile, skills: [{ name: 'PHP', category: 'wizardry', years_of_experience: 1 }] },
     ],
     [
       'fractional years of experience',
       {
-        ...demoProfile,
+        ...testProfile,
         skills: [{ name: 'PHP', category: 'framework', years_of_experience: 2.5 }],
       },
     ],
     [
       'a missing end month',
       {
-        ...demoProfile,
+        ...testProfile,
         employments: [
           Object.fromEntries(Object.entries(employment).filter(([field]) => field !== 'end_month')),
         ],
@@ -60,22 +60,22 @@ describe('ProfileRepository.getProfile', () => {
     ],
     [
       'a month in the wrong format',
-      { ...demoProfile, employments: [{ ...employment, start_month: '2020/01' }] },
+      { ...testProfile, employments: [{ ...employment, start_month: '2020/01' }] },
     ],
     [
       'a responsibility that is not text',
-      { ...demoProfile, employments: [{ ...employment, responsibilities: [42] }] },
+      { ...testProfile, employments: [{ ...employment, responsibilities: [42] }] },
     ],
     [
       'an unknown contract type',
       {
-        ...demoProfile,
-        preferences: { ...demoProfile.preferences, contract_types: ['freelance'] },
+        ...testProfile,
+        preferences: { ...testProfile.preferences, contract_types: ['freelance'] },
       },
     ],
     [
       'a salary sent as text',
-      { ...demoProfile, preferences: { ...demoProfile.preferences, salary_min_annual: '50000' } },
+      { ...testProfile, preferences: { ...testProfile.preferences, salary_min_annual: '50000' } },
     ],
     ['missing preferences', without('preferences')],
   ])('rejects a profile with %s', async (_, profile) => {
@@ -100,12 +100,12 @@ describe('ProfileRepository.createProfile', () => {
     server.use(
       http.post('/api/profile', async ({ request }) => {
         body = await request.json()
-        return HttpResponse.json({ data: demoProfile }, { status: 201 })
+        return HttpResponse.json({ data: testProfile }, { status: 201 })
       }),
     )
 
-    await expect(repository.createProfile(demoProfile)).resolves.toEqual(demoProfile)
-    expect(body).toEqual(demoProfile)
+    await expect(repository.createProfile(testProfile)).resolves.toEqual(testProfile)
+    expect(body).toEqual(testProfile)
   })
 
   it('rejects with a 409 ApiError when a profile already exists', async () => {
@@ -113,7 +113,7 @@ describe('ProfileRepository.createProfile', () => {
       http.post('/api/profile', () => HttpResponse.json({ message: 'Exists.' }, { status: 409 })),
     )
 
-    await expect(repository.createProfile(demoProfile)).rejects.toMatchObject({ status: 409 })
+    await expect(repository.createProfile(testProfile)).rejects.toMatchObject({ status: 409 })
   })
 })
 
@@ -123,12 +123,12 @@ describe('ProfileRepository.updateProfile', () => {
     server.use(
       http.put('/api/profile', async ({ request }) => {
         body = await request.json()
-        return HttpResponse.json({ data: demoProfile })
+        return HttpResponse.json({ data: testProfile })
       }),
     )
 
-    await expect(repository.updateProfile(demoProfile)).resolves.toEqual(demoProfile)
-    expect(body).toEqual(demoProfile)
+    await expect(repository.updateProfile(testProfile)).resolves.toEqual(testProfile)
+    expect(body).toEqual(testProfile)
   })
 
   it('rejects with the 422 ApiError and its field errors', async () => {
@@ -141,7 +141,7 @@ describe('ProfileRepository.updateProfile', () => {
       ),
     )
 
-    await expect(repository.updateProfile(demoProfile)).rejects.toMatchObject({
+    await expect(repository.updateProfile(testProfile)).rejects.toMatchObject({
       status: 422,
       body: { errors: { headline: ['The headline field is required.'] } },
     })

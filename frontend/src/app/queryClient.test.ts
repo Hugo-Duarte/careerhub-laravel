@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { demoUser } from '../mocks/handlers'
+import { testUser } from '../mocks/handlers'
 import { currentUserQueryKey } from '../shared/session/sessionCache'
 import { ApiError } from '../shared/api/client'
 import { createQueryClient, retryDelay, shouldRetry } from './queryClient'
@@ -7,7 +7,7 @@ import { createQueryClient, retryDelay, shouldRetry } from './queryClient'
 describe('createQueryClient', () => {
   it('signs the user out and drops cached session data when any query fails with 401', async () => {
     const queryClient = createQueryClient()
-    queryClient.setQueryData(currentUserQueryKey, demoUser)
+    queryClient.setQueryData(currentUserQueryKey, testUser)
     queryClient.setQueryData(['profile'], { headline: 'Private' })
 
     await queryClient
@@ -24,7 +24,7 @@ describe('createQueryClient', () => {
 
   it('signs the user out and drops cached session data when a mutation fails with 401', async () => {
     const queryClient = createQueryClient()
-    queryClient.setQueryData(currentUserQueryKey, demoUser)
+    queryClient.setQueryData(currentUserQueryKey, testUser)
     queryClient.setQueryData(['profile'], { headline: 'Private' })
 
     await queryClient
@@ -41,7 +41,7 @@ describe('createQueryClient', () => {
 
   it('keeps the user signed in and their cached data for other errors', async () => {
     const queryClient = createQueryClient()
-    queryClient.setQueryData(currentUserQueryKey, demoUser)
+    queryClient.setQueryData(currentUserQueryKey, testUser)
     queryClient.setQueryData(['profile'], { headline: 'Private' })
 
     await queryClient
@@ -52,7 +52,7 @@ describe('createQueryClient', () => {
       })
       .catch(() => undefined)
 
-    expect(queryClient.getQueryData(currentUserQueryKey)).toEqual(demoUser)
+    expect(queryClient.getQueryData(currentUserQueryKey)).toEqual(testUser)
     expect(queryClient.getQueryData(['profile'])).toEqual({ headline: 'Private' })
   })
 })

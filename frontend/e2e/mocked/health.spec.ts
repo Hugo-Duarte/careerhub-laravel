@@ -7,7 +7,7 @@ const healthy = { status: 'ok', database: 'ok' }
 // The home page is protected: simulate an authenticated session.
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/user', (route) =>
-    route.fulfill({ json: { data: { id: 1, name: 'Demo User', email: 'demo@example.test' } } }),
+    route.fulfill({ json: { data: { id: 1, name: 'Test User', email: 'test@example.test' } } }),
   )
 })
 

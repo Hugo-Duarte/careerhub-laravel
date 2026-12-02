@@ -8,7 +8,7 @@ test('a signed-in user creates, reloads and edits their professional profile', a
   await expect(page.getByText('You have not created a professional profile yet.')).toBeVisible()
   await page.getByRole('link', { name: 'Create your profile' }).click()
 
-  await page.getByLabel('Professional headline').fill('Synthetic platform engineer')
+  await page.getByLabel('Professional headline').fill('E2E platform engineer')
   await page.getByLabel('Current role').fill('Engineer')
   await page.getByRole('button', { name: 'Add skill' }).click()
   await page.getByLabel('Skill 1 name').fill('PostgreSQL')
@@ -33,7 +33,7 @@ test('a signed-in user creates, reloads and edits their professional profile', a
 
   await page.reload()
 
-  await expect(page.getByText('Synthetic platform engineer')).toBeVisible()
+  await expect(page.getByText('E2E platform engineer')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Skills' })).toContainText('PostgreSQL (4 yrs)')
   await expect(page.getByRole('region', { name: 'Employment history' })).toContainText(
     'Review schemas',
@@ -41,7 +41,7 @@ test('a signed-in user creates, reloads and edits their professional profile', a
   await expect(page.getByRole('region', { name: 'Job preferences' })).toContainText('From £60,000')
 
   await page.getByRole('link', { name: 'Edit profile' }).click()
-  await page.getByLabel('Professional headline').fill('Synthetic staff engineer')
+  await page.getByLabel('Professional headline').fill('E2E staff engineer')
   await page.getByRole('button', { name: 'Remove employment 1' }).click()
 
   const updated = page.waitForResponse(
@@ -53,7 +53,7 @@ test('a signed-in user creates, reloads and edits their professional profile', a
 
   await page.reload()
 
-  await expect(page.getByText('Synthetic staff engineer')).toBeVisible()
+  await expect(page.getByText('E2E staff engineer')).toBeVisible()
   await expect(page.getByText('No employment history added yet.')).toBeVisible()
 })
 
