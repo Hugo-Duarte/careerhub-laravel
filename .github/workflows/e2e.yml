@@ -65,9 +65,10 @@ jobs:
 
       - name: Install backend dependencies
         working-directory: backend
+        # .env first: package:discover boots the app, which defaults to production without it.
         run: |
-          composer install --no-interaction --no-progress --prefer-dist
           cp .env.example .env
+          composer install --no-interaction --no-progress --prefer-dist
           php artisan key:generate --no-interaction
 
       - name: Install frontend dependencies

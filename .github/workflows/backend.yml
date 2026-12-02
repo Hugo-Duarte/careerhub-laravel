@@ -67,16 +67,19 @@ jobs:
           key: composer-${{ runner.os }}-${{ hashFiles('backend/composer.lock') }}
           restore-keys: composer-${{ runner.os }}-
 
+      # Before composer install: its package:discover script boots the app, and without
+      # a .env the environment defaults to production, which the configuration guard refuses.
+      - name: Prepare environment file
+        run: cp .env.example .env
+
       - name: Install dependencies (from composer.lock)
         run: composer install --no-interaction --no-progress --prefer-dist
 
       - name: Validate composer.json and composer.lock
         run: composer validate --strict
 
-      - name: Prepare environment
-        run: |
-          cp .env.example .env
-          php artisan key:generate --no-interaction
+      - name: Generate application key
+        run: php artisan key:generate --no-interaction
 
       - name: Pint
         run: composer lint
