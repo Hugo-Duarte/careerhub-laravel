@@ -13,6 +13,6 @@ final class LogoutController
     {
         $authentication->logOut();
 
-        return new Response(status: Response::HTTP_NO_CONTENT);
+        return response()->noContent();
     }
 }

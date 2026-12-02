@@ -11,6 +11,7 @@ use App\Http\Controllers\Profiles\ShowProfessionalProfileController;
 use App\Http\Controllers\Profiles\UpdateProfessionalProfileController;
 use App\Http\Middleware\EnsureSessionIsAvailable;
 use App\Http\RateLimiting\JobSearchRateLimit;
+use App\Http\RateLimiting\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
 // Public endpoints. Keep this list in sync with the allowlist in
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', HealthController::class)->name('api.health');
 
 Route::post('/auth/login', LoginController::class)
-    ->middleware([EnsureSessionIsAvailable::class, 'throttle:login'])
+    ->middleware([EnsureSessionIsAvailable::class, 'throttle:'.LoginRateLimit::NAME])
     ->name('api.auth.login');
 
 // Private endpoints: everything else requires an authenticated session.

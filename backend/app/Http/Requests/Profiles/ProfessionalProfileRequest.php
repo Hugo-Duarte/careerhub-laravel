@@ -111,9 +111,9 @@ final class ProfessionalProfileRequest extends FormRequest
             preferences: new JobPreferencesDto(
                 targetRoles: $this->strings($this->input('preferences.target_roles')),
                 preferredLocations: $this->strings($this->input('preferences.preferred_locations')),
-                contractTypes: array_map(ContractType::from(...), $this->strings($this->input('preferences.contract_types'))),
-                workingHours: array_map(WorkingHours::from(...), $this->strings($this->input('preferences.working_hours'))),
-                workingArrangements: array_map(WorkingArrangement::from(...), $this->strings($this->input('preferences.working_arrangements'))),
+                contractTypes: array_values($this->enums('preferences.contract_types', ContractType::class)),
+                workingHours: array_values($this->enums('preferences.working_hours', WorkingHours::class)),
+                workingArrangements: array_values($this->enums('preferences.working_arrangements', WorkingArrangement::class)),
                 salaryMinimumAnnual: $this->nullableInt($this->input('preferences.salary_min_annual')),
                 salaryMaximumAnnual: $this->nullableInt($this->input('preferences.salary_max_annual')),
             ),

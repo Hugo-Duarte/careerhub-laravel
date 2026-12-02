@@ -149,6 +149,25 @@ final class JobApiTest extends TestCase
     }
 
     #[Test]
+    public function aJobWithoutSalaryReturnsANullSalary(): void
+    {
+        $withoutSalary = ['minimumSalary' => null, 'maximumSalary' => null, 'yearlyMinimumSalary' => null, 'yearlyMaximumSalary' => null];
+        Http::fake([
+            self::SEARCH_URL => Http::response(ReedMockResponses::search([ReedMockResponses::searchItem($withoutSalary)])),
+            'https://www.reed.co.uk/api/1.0/jobs/1001' => Http::response(ReedMockResponses::detail($withoutSalary)),
+        ]);
+
+        $this->signIn()->getJson('/api/jobs?keywords=php')
+            ->assertOk()
+            ->assertJsonPath('data.0.salary', null)
+            ->assertJsonStructure(['data' => [['salary']]]);
+        $this->getJson('/api/jobs/1001')
+            ->assertOk()
+            ->assertJsonPath('data.salary', null)
+            ->assertJsonStructure(['data' => ['salary']]);
+    }
+
+    #[Test]
     public function aUserViewsAJob(): void
     {
         Http::fake(['https://www.reed.co.uk/api/1.0/jobs/1001' => Http::response(ReedMockResponses::detail())]);

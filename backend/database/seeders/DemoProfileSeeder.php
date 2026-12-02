@@ -26,13 +26,11 @@ final class DemoProfileSeeder extends Seeder
 {
     public function run(Application $app, Config $config, ProfessionalProfileRepositoryContract $profiles): void
     {
-        $environment = (string) $app->environment();
-
-        if (! in_array($environment, DemoUserSeeder::ALLOWED_ENVIRONMENTS, true)) {
+        if (! $app->environment(DemoUserSeeder::ALLOWED_ENVIRONMENTS)) {
             throw new RuntimeException(sprintf(
                 'DemoProfileSeeder only runs in the %s environments; current environment is "%s".',
                 implode(' and ', DemoUserSeeder::ALLOWED_ENVIRONMENTS),
-                $environment,
+                $app->environment(),
             ));
         }
 
