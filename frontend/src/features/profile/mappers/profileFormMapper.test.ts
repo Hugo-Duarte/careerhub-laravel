@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { demoProfile } from '../../../mocks/handlers'
+import { testProfile } from '../../../mocks/handlers'
 import { emptyEmployment, emptySkill, toFormState, toProfileRequest } from './profileFormMapper'
 
 describe('profile form mapping', () => {
   it('round-trips a profile through the form state unchanged', () => {
-    expect(toProfileRequest(toFormState(demoProfile))).toEqual(demoProfile)
+    expect(toProfileRequest(toFormState(testProfile))).toEqual(testProfile)
   })
 
   it('starts an empty form for a user without a profile', () => {

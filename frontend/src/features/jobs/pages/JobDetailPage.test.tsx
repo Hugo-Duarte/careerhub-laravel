@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  demoJob,
-  demoJobDetail,
+  testJob,
+  testJobDetail,
   jobSearchResponse,
   signedInHandlers,
 } from '../../../mocks/handlers'
@@ -25,7 +25,7 @@ describe('JobDetailPage', () => {
     server.use(
       http.get('/api/jobs/:jobId', async () => {
         await delay('infinite')
-        return HttpResponse.json({ data: demoJobDetail })
+        return HttpResponse.json({ data: testJobDetail })
       }),
     )
     renderRoute('/jobs/1001')
@@ -36,30 +36,30 @@ describe('JobDetailPage', () => {
   it('shows the job details with attribution and safe external links', async () => {
     renderRoute('/jobs/1001')
 
-    expect(await screen.findByRole('heading', { name: demoJobDetail.title })).toBeInTheDocument()
-    expect(screen.getByText('Synthetic Systems Ltd')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: testJobDetail.title })).toBeInTheDocument()
+    expect(screen.getByText('Example Systems Ltd')).toBeInTheDocument()
     expect(screen.getByText('£45,000 – £55,000 per year')).toBeInTheDocument()
     expect(screen.getByText('Permanent')).toBeInTheDocument()
     expect(screen.getByText('Full-time')).toBeInTheDocument()
     expect(screen.getByText('1 Dec 2026')).toBeInTheDocument()
     const description = screen.getByRole('region', { name: 'Job description' })
-    expect(description).toHaveTextContent('Join a synthetic team.')
+    expect(description).toHaveTextContent('Join a small team.')
     expect(description).toHaveTextContent('• PostgreSQL')
 
     const listing = screen.getByRole('link', { name: 'View on Reed' })
-    expect(listing).toHaveAttribute('href', demoJobDetail.listing_url)
+    expect(listing).toHaveAttribute('href', testJobDetail.listing_url)
     expect(listing).toHaveAttribute('target', '_blank')
     expect(listing).toHaveAttribute('rel', 'noopener noreferrer nofollow')
     expect(screen.getByRole('link', { name: "Apply on the employer's site" })).toHaveAttribute(
       'href',
-      demoJobDetail.external_application_url,
+      testJobDetail.external_application_url,
     )
     expect(screen.getByText('Job listing provided by Reed.')).toBeInTheDocument()
   })
 
   it('shows missing details as unspecified rather than guessing', async () => {
     serveJob({
-      ...demoJobDetail,
+      ...testJobDetail,
       location: null,
       salary: {
         minimum: 18.5,
@@ -84,7 +84,7 @@ describe('JobDetailPage', () => {
 
   it('renders a hostile description as inert text', async () => {
     serveJob({
-      ...demoJobDetail,
+      ...testJobDetail,
       description: '<img src=x onerror="alert(1)"><script>alert(2)</script>',
     })
     const { container } = renderRoute('/jobs/1001')
@@ -97,10 +97,10 @@ describe('JobDetailPage', () => {
   it.each(['javascript:alert(1)', 'http://www.reed.co.uk/jobs/1001', 'not a url'])(
     'does not link to %s',
     async (url) => {
-      serveJob({ ...demoJobDetail, listing_url: url, external_application_url: url })
+      serveJob({ ...testJobDetail, listing_url: url, external_application_url: url })
       renderRoute('/jobs/1001')
 
-      await screen.findByRole('heading', { name: demoJobDetail.title })
+      await screen.findByRole('heading', { name: testJobDetail.title })
       expect(screen.queryByRole('link', { name: 'View on Reed' })).not.toBeInTheDocument()
       expect(
         screen.queryByRole('link', { name: "Apply on the employer's site" }),
@@ -125,7 +125,7 @@ describe('JobDetailPage', () => {
         calls += 1
         return calls === 1
           ? HttpResponse.json({ message: 'Unavailable.' }, { status: 503 })
-          : HttpResponse.json({ data: demoJobDetail })
+          : HttpResponse.json({ data: testJobDetail })
       }),
     )
     renderRoute('/jobs/1001')
@@ -133,7 +133,7 @@ describe('JobDetailPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('temporarily unavailable')
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
 
-    expect(await screen.findByRole('heading', { name: demoJobDetail.title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: testJobDetail.title })).toBeInTheDocument()
   })
 
   it('disables Retry while the provider asks to wait longer than the automatic retry allows', async () => {
@@ -154,12 +154,12 @@ describe('JobDetailPage', () => {
   it('returns to the same search results', async () => {
     server.use(
       http.get('/api/jobs', () =>
-        HttpResponse.json(jobSearchResponse([demoJob], { page: 2, total: 30, total_pages: 2 })),
+        HttpResponse.json(jobSearchResponse([testJob], { page: 2, total: 30, total_pages: 2 })),
       ),
     )
     const { router } = renderRoute('/jobs?keywords=php&page=2')
 
-    await userEvent.click(await screen.findByRole('link', { name: demoJob.title }))
+    await userEvent.click(await screen.findByRole('link', { name: testJob.title }))
     expect(await screen.findByText('Job listing provided by Reed.')).toBeInTheDocument()
     await userEvent.click(await screen.findByRole('link', { name: '← Back to job search' }))
 

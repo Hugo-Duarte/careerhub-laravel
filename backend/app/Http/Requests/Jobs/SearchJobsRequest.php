@@ -77,14 +77,8 @@ final class SearchJobsRequest extends FormRequest
             distanceMiles: $this->optionalInt('distance_miles'),
             salaryMinimum: $this->optionalFloat('salary_min'),
             salaryMaximum: $this->optionalFloat('salary_max'),
-            contractTypes: array_map(
-                static fn (string $value): ContractType => ContractType::from($value),
-                $this->stringList('contract_types'),
-            ),
-            workingHours: array_map(
-                static fn (string $value): WorkingHours => WorkingHours::from($value),
-                $this->stringList('working_hours'),
-            ),
+            contractTypes: array_values($this->enums('contract_types', ContractType::class)),
+            workingHours: array_values($this->enums('working_hours', WorkingHours::class)),
         );
     }
 
@@ -112,15 +106,5 @@ final class SearchJobsRequest extends FormRequest
         $value = $this->input($key);
 
         return is_string($value) && is_numeric($value) ? (float) $value : null;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function stringList(string $key): array
-    {
-        $values = $this->input($key);
-
-        return is_array($values) ? array_values(array_filter($values, is_string(...))) : [];
     }
 }

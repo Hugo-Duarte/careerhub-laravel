@@ -5,17 +5,25 @@ declare(strict_types=1);
 namespace App\Http\Resources\Jobs;
 
 use App\Application\Jobs\Dtos\SalaryDto;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 
-final readonly class SalaryResource
+/**
+ * @property SalaryDto $resource
+ */
+final class SalaryResource extends JsonResource
 {
-    /**
-     * @return array{minimum: ?float, maximum: ?float, currency: ?string, period: ?string, annual_minimum: ?float, annual_maximum: ?float}|null
-     */
-    public static function toArray(?SalaryDto $salary): ?array
+    public function __construct(SalaryDto $resource)
     {
-        if ($salary === null) {
-            return null;
-        }
+        parent::__construct($resource);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $salary = $this->resource;
 
         return [
             'minimum' => $salary->minimum,

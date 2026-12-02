@@ -6,6 +6,7 @@ namespace App\Domain\Profiles;
 
 use App\Domain\Shared\ContractType;
 use App\Domain\Shared\WorkingHours;
+use BackedEnum;
 
 final readonly class JobPreferences
 {
@@ -41,8 +42,23 @@ final readonly class JobPreferences
     ) {
         $this->targetRoles = Text::requiredList($targetRoles, 'Target role');
         $this->preferredLocations = Text::requiredList($preferredLocations, 'Preferred location');
-        $this->contractTypes = Text::distinctEnums($contractTypes, 'Contract types');
-        $this->workingHours = Text::distinctEnums($workingHours, 'Working hours');
-        $this->workingArrangements = Text::distinctEnums($workingArrangements, 'Working arrangements');
+        $this->contractTypes = self::distinct($contractTypes, 'Contract types');
+        $this->workingHours = self::distinct($workingHours, 'Working hours');
+        $this->workingArrangements = self::distinct($workingArrangements, 'Working arrangements');
+    }
+
+    /**
+     * @template T of BackedEnum
+     *
+     * @param  list<T>  $values
+     * @return list<T>
+     */
+    private static function distinct(array $values, string $field): array
+    {
+        if (collect($values)->duplicatesStrict()->isNotEmpty()) {
+            throw new InvalidProfessionalProfileException("{$field} must not contain duplicates.");
+        }
+
+        return $values;
     }
 }

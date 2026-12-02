@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { demoJob, demoUser, jobSearchResponse, signedInHandlers } from '../../../mocks/handlers'
+import { testJob, testUser, jobSearchResponse, signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import type { JobSummaryDto } from '../dtos/JobDto'
@@ -17,7 +17,7 @@ function recordSearches() {
       const page = Number(params.get('page') ?? '1')
       return HttpResponse.json(
         jobSearchResponse(
-          [{ ...demoJob, id: String(page), title: `Synthetic role ${String(page)}` }],
+          [{ ...testJob, id: String(page), title: `Engineering role ${String(page)}` }],
           {
             page,
             total: 60,
@@ -68,7 +68,7 @@ describe('JobSearchPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Search jobs' }))
 
     expect(await screen.findByText('60 jobs found')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Synthetic role 1' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Engineering role 1' })).toHaveAttribute(
       'href',
       '/jobs/1',
     )
@@ -88,19 +88,19 @@ describe('JobSearchPage', () => {
     const searches = recordSearches()
     const { router } = renderRoute('/jobs?keywords=php')
 
-    expect(await screen.findByRole('link', { name: 'Synthetic role 1' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Engineering role 1' })).toBeInTheDocument()
     expect(screen.getByLabelText('Keywords')).toHaveValue('php')
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
 
     await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
 
-    expect(await screen.findByRole('link', { name: 'Synthetic role 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Engineering role 2' })).toBeInTheDocument()
     expect(screen.getByText('Page 2 of 3')).toBeInTheDocument()
     expect(searches.at(-1)?.get('page')).toBe('2')
     expect(router.state.location.search).toBe('?keywords=php&page=2')
 
     await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
-    expect(await screen.findByRole('link', { name: 'Synthetic role 3' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Engineering role 3' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
   })
 
@@ -149,7 +149,7 @@ describe('JobSearchPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Search jobs' }))
 
-    expect(await screen.findByRole('link', { name: demoJob.title })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: testJob.title })).toBeInTheDocument()
     expect(calls).toBe(2)
   })
 
@@ -162,7 +162,7 @@ describe('JobSearchPage', () => {
       }),
     )
     renderRoute('/jobs?keywords=php')
-    expect(await screen.findByRole('link', { name: demoJob.title })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: testJob.title })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Search jobs' }))
 
@@ -196,7 +196,7 @@ describe('JobSearchPage', () => {
     expect(searchButton).toBeEnabled()
     await userEvent.click(searchButton)
 
-    expect(await screen.findByRole('link', { name: demoJob.title })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: testJob.title })).toBeInTheDocument()
     expect(calls).toBe(2)
   })
 
@@ -215,7 +215,7 @@ describe('JobSearchPage', () => {
     )
     renderRoute('/jobs?keywords=php')
 
-    expect(await screen.findByRole('link', { name: demoJob.title })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: testJob.title })).toBeInTheDocument()
     expect(calls).toBe(2)
   })
 
@@ -253,7 +253,7 @@ describe('JobSearchPage', () => {
 
   it('renders provider text as inert text', async () => {
     const hostile: JobSummaryDto = {
-      ...demoJob,
+      ...testJob,
       title: '<img src=x onerror=alert(1)>',
       summary: '<script>alert("x")</script>',
     }
@@ -271,7 +271,7 @@ describe('JobSearchPage', () => {
     server.use(
       http.get('/api/user', () =>
         signedIn
-          ? HttpResponse.json({ data: demoUser })
+          ? HttpResponse.json({ data: testUser })
           : HttpResponse.json({ message: 'Unauthenticated.' }, { status: 401 }),
       ),
       http.post('/api/auth/logout', () => {
@@ -280,7 +280,7 @@ describe('JobSearchPage', () => {
       }),
     )
     const { queryClient } = renderRoute('/jobs?keywords=php')
-    await screen.findByRole('link', { name: demoJob.title })
+    await screen.findByRole('link', { name: testJob.title })
     expect(queryClient.getQueriesData({ queryKey: jobsQueryKey })).not.toHaveLength(0)
 
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))

@@ -91,11 +91,11 @@ final class JobUseCasesTest extends TestCase
 
     private function summary(): JobSummaryDto
     {
-        return new JobSummaryDto('1001', 'Synthetic Engineer', null, null, null, null, null, null, null);
+        return new JobSummaryDto('1001', 'Software Engineer', null, null, null, null, null, null, null);
     }
 
     private function detail(): JobDetailDto
     {
-        return new JobDetailDto('1001', 'Synthetic Engineer', null, null, null, null, null, '', null, null, null, null, 'Synthetic Source');
+        return new JobDetailDto('1001', 'Software Engineer', null, null, null, null, null, '', null, null, null, null, 'Test Source');
     }
 }

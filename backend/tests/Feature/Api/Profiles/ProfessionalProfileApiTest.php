@@ -9,6 +9,7 @@ use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -169,10 +170,10 @@ final class ProfessionalProfileApiTest extends TestCase
         ]]), 'skills.0.name'];
         yield 'years out of range' => [ProfilePayloads::valid(['skills' => [['name' => 'PHP', 'category' => 'programming_language', 'years_of_experience' => 61]]]), 'skills.0.years_of_experience'];
         yield 'unexpected skill field' => [ProfilePayloads::valid(['skills' => [['name' => 'PHP', 'category' => 'framework', 'years_of_experience' => 1, 'level' => 'expert']]]), 'skills.0'];
-        yield 'too many skills' => [ProfilePayloads::valid(['skills' => array_map(
+        yield 'too many skills' => [ProfilePayloads::valid(['skills' => Collection::times(
+            ProfessionalProfileRequest::MAXIMUM_SKILLS + 1,
             static fn (int $i): array => ['name' => "Skill {$i}", 'category' => 'tool', 'years_of_experience' => null],
-            range(1, ProfessionalProfileRequest::MAXIMUM_SKILLS + 1),
-        )]), 'skills'];
+        )->all()]), 'skills'];
         yield 'end before start' => [self::withEmployment(['start_month' => '2022-05', 'end_month' => '2022-04']), 'employments.0.end_month'];
         yield 'future start month' => [self::withEmployment(['start_month' => $nextMonth]), 'employments.0.start_month'];
         yield 'future end month' => [self::withEmployment(['end_month' => $nextMonth]), 'employments.0.end_month'];

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 /**
- * Synthetic Reed-shaped payloads. The keys follow Reed's response format; none
- * of this data comes from a real provider response.
+ * Mock Reed responses for tests. The keys follow Reed's response format; every
+ * value is fictional and none comes from a real provider response.
  */
-final class ReedPayloads
+final class ReedMockResponses
 {
     /**
      * @param  array<string, mixed>  $overrides
@@ -16,21 +16,21 @@ final class ReedPayloads
      */
     public static function searchItem(array $overrides = []): array
     {
-        return self::merge([
+        return array_replace([
             'jobId' => 1001,
             'employerId' => 501,
-            'employerName' => 'Synthetic Systems Ltd',
+            'employerName' => 'Example Systems Ltd',
             'employerProfileId' => null,
-            'jobTitle' => 'Synthetic Backend Engineer',
+            'jobTitle' => 'Backend Engineer',
             'locationName' => 'Testford',
             'minimumSalary' => 45000.0,
             'maximumSalary' => 55000.5,
             'currency' => 'GBP',
             'expirationDate' => '31/12/2026',
             'date' => '01/12/2026',
-            'jobDescription' => 'Build <strong>synthetic</strong> APIs &amp; services...',
+            'jobDescription' => 'Build <strong>reliable</strong> APIs &amp; services...',
             'applications' => 3,
-            'jobUrl' => 'https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001',
+            'jobUrl' => 'https://www.reed.co.uk/jobs/backend-engineer/1001',
         ], $overrides);
     }
 
@@ -53,11 +53,11 @@ final class ReedPayloads
      */
     public static function detail(array $overrides = []): array
     {
-        return self::merge([
+        return array_replace([
             'employerId' => 501,
-            'employerName' => 'Synthetic Systems Ltd',
+            'employerName' => 'Example Systems Ltd',
             'jobId' => 1001,
-            'jobTitle' => 'Synthetic Backend Engineer',
+            'jobTitle' => 'Backend Engineer',
             'locationName' => 'Testford',
             'minimumSalary' => 45000.0,
             'maximumSalary' => 55000.5,
@@ -69,26 +69,12 @@ final class ReedPayloads
             'datePosted' => '01/12/2026',
             'expirationDate' => '31/12/2026',
             'externalUrl' => 'https://careers.example.test/apply/1001',
-            'jobUrl' => 'https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001',
+            'jobUrl' => 'https://www.reed.co.uk/jobs/backend-engineer/1001',
             'partTime' => false,
             'fullTime' => true,
             'contractType' => 'Permanent',
-            'jobDescription' => '<p>Join a <strong>synthetic</strong> team.</p><ul><li>PHP &amp; Laravel</li><li>PostgreSQL</li></ul>',
+            'jobDescription' => '<p>Join a <strong>small</strong> team.</p><ul><li>PHP &amp; Laravel</li><li>PostgreSQL</li></ul>',
             'applicationCount' => 12,
         ], $overrides);
-    }
-
-    /**
-     * @param  array<string, mixed>  $base
-     * @param  array<string, mixed>  $overrides
-     * @return array<string, mixed>
-     */
-    private static function merge(array $base, array $overrides): array
-    {
-        foreach ($overrides as $key => $value) {
-            $base[$key] = $value;
-        }
-
-        return $base;
     }
 }

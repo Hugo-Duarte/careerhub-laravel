@@ -30,7 +30,7 @@ final class JobDetailResource extends JsonResource
             'title' => $job->title,
             'employer_name' => $job->employerName,
             'location' => $job->location,
-            'salary' => SalaryResource::toArray($job->salary),
+            'salary' => $job->salary === null ? null : new SalaryResource($job->salary),
             'posted_on' => $job->postedOn?->format('Y-m-d'),
             'expires_on' => $job->expiresOn?->format('Y-m-d'),
             'description' => $job->description,

@@ -24,7 +24,7 @@ final class AuthenticationUseCaseTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->user = new AuthenticatedUserDto(1, 'Demo User', 'demo@example.test');
+        $this->user = new AuthenticatedUserDto(1, 'Test User', 'test@example.test');
         $this->authenticator = new FakeAuthenticator($this->user, self::PASSWORD);
         $this->authentication = new AuthenticationUseCase($this->authenticator);
     }
@@ -32,7 +32,7 @@ final class AuthenticationUseCaseTest extends TestCase
     #[Test]
     public function logInReturnsTheAuthenticatedUserForValidCredentials(): void
     {
-        $result = $this->authentication->logIn(new LoginCredentialsDto('demo@example.test', self::PASSWORD));
+        $result = $this->authentication->logIn(new LoginCredentialsDto('test@example.test', self::PASSWORD));
 
         self::assertSame($this->user, $result);
         self::assertCount(1, $this->authenticator->attempts);
@@ -43,7 +43,7 @@ final class AuthenticationUseCaseTest extends TestCase
     {
         $this->expectException(InvalidCredentialsException::class);
 
-        $this->authentication->logIn(new LoginCredentialsDto('demo@example.test', 'wrong-password'));
+        $this->authentication->logIn(new LoginCredentialsDto('test@example.test', 'wrong-password'));
     }
 
     #[Test]

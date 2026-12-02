@@ -38,15 +38,17 @@ Both applications have independent dependencies, builds and tests. Preserve lock
 
 ## 3. Backend — Clean Architecture
 
-| Layer            | Responsibilities                                                                                                      |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Domain           | Plain PHP entities, value objects, enums and authoritative business rules. No Laravel, Eloquent or HTTP dependencies. |
-| Application      | Use cases, input/output DTOs and contracts. Coordinates operations using domain rules and abstractions.               |
-| Infrastructure   | Repository implementations, Eloquent models, persistence mappings and external provider adapters.                     |
-| Presentation     | Routes, invokable controllers, Form Requests and API Resources where appropriate.                                     |
-| Composition root | Laravel service providers bind contracts to implementations.                                                          |
+| Layer            | Responsibilities                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain           | Entities, value objects, enums, invariants and authoritative business rules. No persistence, HTTP or infrastructure concerns.            |
+| Application      | Use cases, input/output DTOs and contracts. Coordinates operations using domain rules and abstractions; no persistence or HTTP concerns. |
+| Infrastructure   | Repository implementations, Eloquent models, persistence mappings and external provider adapters.                                        |
+| Presentation     | Routes, invokable controllers, Form Requests and API Resources where appropriate.                                                        |
+| Composition root | Laravel service providers bind contracts to implementations.                                                                             |
 
 Source-code dependencies point inwards: Presentation → Application → Domain; Infrastructure implements inward-defined contracts. Runtime calls may reach infrastructure through those contracts. The domain never imports infrastructure.
+
+CareerHub is a Laravel application: Laravel functionality (helpers, collections, `Str`, `Arr`, Carbon and other support classes) is used in every layer, and established Laravel functionality is preferred over custom implementations (ADR 0019). Layers are separated by responsibility, not by framework use: Eloquent models, database queries and outbound HTTP stay in Infrastructure, and HTTP requests and responses stay in Presentation. The backend architecture test enforces dependency direction and these responsibilities. Use collections freely, but keep `array_map` or `array_values` where a `list<…>` type must be preserved for static analysis: a collection's `all()` is typed as a keyed array.
 
 ### Naming
 
@@ -166,7 +168,7 @@ PostgreSQL 18 with pgvector available runs in Docker for local development. Lara
 - Separate `careerhub` and `careerhub_test` databases; enforce test isolation before migrations or destructive operations. Integration tests must use dedicated servers and ports without reusing development servers.
 - Use migrations, constraints and transactions where warranted. The detailed schema will be designed with the features; do not add speculative tables.
 - Profile updates recreate skill and employment rows, so their identities are not stable. Stable identities require a new ADR amending ADR 0013 before evidence references, embeddings or RAG are introduced.
-- Reed is the approved job-search provider, integrated as described in ADR 0018. The API key stays server-side (`REED_API_KEY`) and the base URL is fixed outside the testing environment. Reed data is not stored or cached server-side. Reed's usage terms, storage permissions and rate limits are not yet confirmed and must be verified before live use. Automated tests use fake adapters, HTTP mocks or a local synthetic stub; live checks require explicit approval.
+- Reed is the approved job-search provider, integrated as described in ADR 0018. The API key stays server-side (`REED_API_KEY`) and the base URL is fixed outside the testing environment. Reed data is not stored or cached server-side. Reed's usage terms, storage permissions and rate limits are not yet confirmed and must be verified before live use. Automated tests use fake adapters, HTTP mocks or a local Reed stub server; live checks require explicit approval.
 - Suitability rules are deterministic, returning pass, fail or unknown for explicit criteria; no invented weighted score.
 - pgvector is available but enabling the extension and implementing embeddings are deferred. The AI provider and model choices remain open. Future AI integrations must use explicit contracts and validated outputs, source-linked evidence, bounded read-only tools and human review. Detailed AI architecture will be approved before implementation.
 
@@ -179,11 +181,23 @@ PostgreSQL 18 with pgvector available runs in Docker for local development. Lara
 | Browser  | Playwright mocked frontend checks and genuine full-stack journeys against Laravel and PostgreSQL. Backend external-provider fakes for full-stack tests.                              |
 | CI       | Backend, frontend and E2E GitHub Actions workflows; retain shared-config triggers and checks on main. No real external service calls or production secrets.                          |
 
+### Test and demo data
+
+| Term           | Meaning                                               | Examples                                                                                       |
+| -------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Test fixtures  | Predefined data used by automated tests               | `ProfilePayloads`, `testUser`, `testProfile` and `testJob` in `frontend/src/mocks/handlers.ts` |
+| Mock responses | Simulated responses from external dependencies        | `ReedMockResponses` with `Http::fake()`, MSW handlers, Playwright routes, the Reed stub server |
+| Demo data      | Fictional data used to demonstrate the application    | The demo user and demo profile                                                                 |
+| Seed data      | Data populated through database seeders               | `DemoUserSeeder`, `DemoProfileSeeder`                                                          |
+| Test data      | General term where a more specific one is unnecessary |                                                                                                |
+
+Use the most specific term in names and documentation rather than a generic prefix such as "synthetic". Test fixtures, mock responses, demo data and seed data are fictional: they contain no real personal information and no unauthorised third-party content, and real provider responses are never committed as fixtures.
+
 Include relevant negative, authorisation and failure cases alongside each feature. Keep test configuration isolated from the development database. Follow ADR 0005 for database safety. Report actual check results and never weaken tests to obtain a pass. Use the verified commands in README.md. CI success is evidence only after the workflow actually runs.
 
 ## 8. Security and governance
 
-Keep credentials and real CV/personal data out of source control and logs. Use synthetic demo data; treat job text and provider responses as untrusted input. No scraping, email sending, automated applications, multi-tenancy or scheduled jobs in the MVP.
+Keep credentials and real CV/personal data out of source control and logs. Use fictional demo data and test fixtures; treat job text and provider responses as untrusted input. No scraping, email sending, automated applications, multi-tenancy or scheduled jobs in the MVP.
 
 The engineering owner decides. Which changes need an ADR, the handling of external content and the compliance checks are defined in ADR 0016; changes that need explicit approval are listed in `CLAUDE.md`. Do not refactor unrelated code merely to match an illustrative folder tree. This document does not authorise implementation, commits or changes to approved dependencies.
 

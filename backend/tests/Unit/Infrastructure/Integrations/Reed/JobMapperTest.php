@@ -9,10 +9,11 @@ use App\Domain\Jobs\SalaryPeriod;
 use App\Domain\Shared\ContractType;
 use App\Domain\Shared\WorkingHours;
 use App\Infrastructure\Integrations\Reed\Mappers\JobMapper;
+use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\ReedPayloads;
+use Tests\Support\ReedMockResponses;
 
 final class JobMapperTest extends TestCase
 {
@@ -28,37 +29,38 @@ final class JobMapperTest extends TestCase
     #[Test]
     public function itMapsASearchResponse(): void
     {
-        $result = $this->mapper->toSearchResult(ReedPayloads::search([ReedPayloads::searchItem()], 312));
+        $result = $this->mapper->toSearchResult(ReedMockResponses::search([ReedMockResponses::searchItem()], 312));
 
         self::assertSame(312, $result->total);
         self::assertCount(1, $result->jobs);
         $job = $result->jobs[0];
         self::assertSame('1001', $job->id);
-        self::assertSame('Synthetic Backend Engineer', $job->title);
-        self::assertSame('Synthetic Systems Ltd', $job->employerName);
+        self::assertSame('Backend Engineer', $job->title);
+        self::assertSame('Example Systems Ltd', $job->employerName);
         self::assertSame('Testford', $job->location);
         self::assertSame(45000.0, $job->salary?->minimum);
         self::assertSame(55000.5, $job->salary->maximum);
         self::assertSame('GBP', $job->salary->currency);
         self::assertNull($job->salary->period);
-        self::assertSame('2026-12-01', $job->postedOn?->format('Y-m-d'));
+        self::assertInstanceOf(CarbonImmutable::class, $job->postedOn);
+        self::assertSame('2026-12-01 00:00:00', $job->postedOn->format('Y-m-d H:i:s'));
         self::assertSame('2026-12-31', $job->expiresOn?->format('Y-m-d'));
-        self::assertSame('Build synthetic APIs & services...', $job->summary);
-        self::assertSame('https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001', $job->listingUrl);
+        self::assertSame('Build reliable APIs & services...', $job->summary);
+        self::assertSame('https://www.reed.co.uk/jobs/backend-engineer/1001', $job->listingUrl);
     }
 
     #[Test]
     public function aSearchResultKeepsOnlyAnHttpsListingUrl(): void
     {
-        $item = ReedPayloads::searchItem(['jobUrl' => 'http://www.reed.co.uk/jobs/1001']);
+        $item = ReedMockResponses::searchItem(['jobUrl' => 'http://www.reed.co.uk/jobs/1001']);
 
-        self::assertNull($this->mapper->toSearchResult(ReedPayloads::search([$item]))->jobs[0]->listingUrl);
+        self::assertNull($this->mapper->toSearchResult(ReedMockResponses::search([$item]))->jobs[0]->listingUrl);
     }
 
     #[Test]
     public function anEmptySearchIsValid(): void
     {
-        $result = $this->mapper->toSearchResult(ReedPayloads::search([]));
+        $result = $this->mapper->toSearchResult(ReedMockResponses::search([]));
 
         self::assertSame([], $result->jobs);
         self::assertSame(0, $result->total);
@@ -67,7 +69,7 @@ final class JobMapperTest extends TestCase
     #[Test]
     public function itMapsAJobDetail(): void
     {
-        $job = $this->mapper->toDetail(ReedPayloads::detail());
+        $job = $this->mapper->toDetail(ReedMockResponses::detail());
 
         self::assertNotNull($job);
         self::assertSame('1001', $job->id);
@@ -76,16 +78,16 @@ final class JobMapperTest extends TestCase
         self::assertSame(55000.5, $job->salary->annualMaximum);
         self::assertSame(ContractType::Permanent, $job->contractType);
         self::assertSame(WorkingHours::FullTime, $job->workingHours);
-        self::assertSame('https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001', $job->listingUrl);
+        self::assertSame('https://www.reed.co.uk/jobs/backend-engineer/1001', $job->listingUrl);
         self::assertSame('https://careers.example.test/apply/1001', $job->externalApplicationUrl);
         self::assertSame('Reed', $job->sourceName);
-        self::assertSame("Join a synthetic team.\n\n• PHP & Laravel\n• PostgreSQL", $job->description);
+        self::assertSame("Join a small team.\n\n• PHP & Laravel\n• PostgreSQL", $job->description);
     }
 
     #[Test]
     public function missingOptionalFieldsBecomeNullWithoutInventingValues(): void
     {
-        $job = $this->mapper->toDetail(['jobId' => 1001, 'jobTitle' => 'Synthetic Engineer']);
+        $job = $this->mapper->toDetail(['jobId' => 1001, 'jobTitle' => 'Software Engineer']);
 
         self::assertNotNull($job);
         self::assertNull($job->employerName);
@@ -103,7 +105,7 @@ final class JobMapperTest extends TestCase
     #[Test]
     public function aSalaryWithoutCurrencyOrKnownPeriodKeepsThoseUnknown(): void
     {
-        $job = $this->mapper->toDetail(ReedPayloads::detail([
+        $job = $this->mapper->toDetail(ReedMockResponses::detail([
             'minimumSalary' => 18.75,
             'maximumSalary' => null,
             'yearlyMinimumSalary' => null,
@@ -124,7 +126,7 @@ final class JobMapperTest extends TestCase
     #[DataProvider('salaryPeriods')]
     public function itRecognisesSalaryPeriods(string $reedValue, SalaryPeriod $expected): void
     {
-        self::assertSame($expected, $this->mapper->toDetail(ReedPayloads::detail(['salaryType' => $reedValue]))?->salary?->period);
+        self::assertSame($expected, $this->mapper->toDetail(ReedMockResponses::detail(['salaryType' => $reedValue]))?->salary?->period);
     }
 
     /**
@@ -142,16 +144,16 @@ final class JobMapperTest extends TestCase
     #[Test]
     public function aHiddenSalaryIsNull(): void
     {
-        $item = ReedPayloads::searchItem();
+        $item = ReedMockResponses::searchItem();
         unset($item['minimumSalary'], $item['maximumSalary'], $item['currency']);
 
-        self::assertNull($this->mapper->toSearchResult(ReedPayloads::search([$item]))->jobs[0]->salary);
+        self::assertNull($this->mapper->toSearchResult(ReedMockResponses::search([$item]))->jobs[0]->salary);
     }
 
     #[Test]
     public function malformedOptionalValuesBecomeNull(): void
     {
-        $job = $this->mapper->toDetail(ReedPayloads::detail([
+        $job = $this->mapper->toDetail(ReedMockResponses::detail([
             'minimumSalary' => '45000',
             'maximumSalary' => -1,
             'yearlyMinimumSalary' => null,
@@ -175,21 +177,21 @@ final class JobMapperTest extends TestCase
     #[Test]
     public function untrustedHtmlBecomesInertPlainText(): void
     {
-        $job = $this->mapper->toDetail(ReedPayloads::detail([
-            'jobTitle' => '<b>Synthetic</b> Engineer',
+        $job = $this->mapper->toDetail(ReedMockResponses::detail([
+            'jobTitle' => '<b>Software</b> Engineer',
             'jobDescription' => '<script>alert("x")</script><style>p{}</style><p>Safe&nbsp;text<img src=x onerror="alert(1)"></p>&lt;script&gt;',
         ]));
 
-        self::assertSame('Synthetic Engineer', $job?->title);
+        self::assertSame('Software Engineer', $job?->title);
         self::assertSame("Safe text\n<script>", $job->description);
     }
 
     #[Test]
     public function anApplicationUrlThatRepeatsTheListingIsNotAnExternalApplication(): void
     {
-        $url = 'https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001';
+        $url = 'https://www.reed.co.uk/jobs/backend-engineer/1001';
 
-        $job = $this->mapper->toDetail(ReedPayloads::detail(['jobUrl' => $url, 'externalUrl' => $url]));
+        $job = $this->mapper->toDetail(ReedMockResponses::detail(['jobUrl' => $url, 'externalUrl' => $url]));
 
         self::assertSame($url, $job?->listingUrl);
         self::assertNull($job->externalApplicationUrl);
@@ -199,7 +201,7 @@ final class JobMapperTest extends TestCase
     #[DataProvider('untrustedUrls')]
     public function onlyHttpsUrlsAreKept(mixed $url): void
     {
-        $job = $this->mapper->toDetail(ReedPayloads::detail(['jobUrl' => $url, 'externalUrl' => $url]));
+        $job = $this->mapper->toDetail(ReedMockResponses::detail(['jobUrl' => $url, 'externalUrl' => $url]));
 
         self::assertNull($job?->listingUrl);
         self::assertNull($job?->externalApplicationUrl);
@@ -251,10 +253,10 @@ final class JobMapperTest extends TestCase
     public static function malformedDetails(): iterable
     {
         yield 'not an object' => ['unexpected'];
-        yield 'title without an id' => [['jobId' => 0, 'jobTitle' => 'Synthetic Engineer']];
+        yield 'title without an id' => [['jobId' => 0, 'jobTitle' => 'Software Engineer']];
         yield 'id without a title' => [['jobId' => 1001, 'jobTitle' => '']];
-        yield 'string id' => [['jobId' => '1001', 'jobTitle' => 'Synthetic Engineer']];
-        yield 'negative id' => [['jobId' => -5, 'jobTitle' => 'Synthetic Engineer']];
+        yield 'string id' => [['jobId' => '1001', 'jobTitle' => 'Software Engineer']];
+        yield 'negative id' => [['jobId' => -5, 'jobTitle' => 'Software Engineer']];
         yield 'empty object' => [[]];
         yield 'error message' => [['message' => 'An error has occurred.']];
         yield 'empty title without an id key' => [['jobTitle' => '']];
@@ -283,7 +285,7 @@ final class JobMapperTest extends TestCase
         yield 'missing total' => [['results' => []]];
         yield 'negative total' => [['results' => [], 'totalResults' => -1]];
         yield 'item not an object' => [['results' => ['job'], 'totalResults' => 1]];
-        yield 'item without an id' => [['results' => [['jobTitle' => 'Synthetic Engineer']], 'totalResults' => 1]];
+        yield 'item without an id' => [['results' => [['jobTitle' => 'Software Engineer']], 'totalResults' => 1]];
         yield 'item without a title' => [['results' => [['jobId' => 1001]], 'totalResults' => 1]];
     }
 }

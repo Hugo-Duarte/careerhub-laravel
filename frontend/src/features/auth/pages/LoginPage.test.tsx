@@ -2,12 +2,12 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { demoUser } from '../../../mocks/handlers'
+import { testUser } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { createQueryClient } from '../../../app/queryClient'
 import { renderRoute } from '../../../test/render'
 
-async function fillAndSubmit(email = 'demo@example.test', password = 'correct-horse-battery') {
+async function fillAndSubmit(email = 'test@example.test', password = 'correct-horse-battery') {
   const user = userEvent.setup()
   await user.type(await screen.findByLabelText('Email address'), email)
   await user.type(screen.getByLabelText('Password'), password)
@@ -19,11 +19,11 @@ function signInSucceeds() {
   server.use(
     http.post('/api/auth/login', () => {
       signedIn = true
-      return HttpResponse.json({ data: demoUser })
+      return HttpResponse.json({ data: testUser })
     }),
     http.get('/api/user', () =>
       signedIn
-        ? HttpResponse.json({ data: demoUser })
+        ? HttpResponse.json({ data: testUser })
         : HttpResponse.json({ message: 'Unauthenticated.' }, { status: 401 }),
     ),
   )
@@ -44,7 +44,7 @@ describe('LoginPage', () => {
 
     await fillAndSubmit()
 
-    expect(await screen.findByText('Demo User')).toBeInTheDocument()
+    expect(await screen.findByText('Test User')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'CareerHub' })).toBeInTheDocument()
   })
 
@@ -54,7 +54,7 @@ describe('LoginPage', () => {
 
     await fillAndSubmit()
 
-    expect(await screen.findByText('Demo User')).toBeInTheDocument()
+    expect(await screen.findByText('Test User')).toBeInTheDocument()
     await waitFor(() => {
       expect(queryClient.getMutationCache().getAll()).toHaveLength(0)
     })
@@ -68,20 +68,20 @@ describe('LoginPage', () => {
 
     await fillAndSubmit()
 
-    expect(await screen.findByText('Demo User')).toBeInTheDocument()
+    expect(await screen.findByText('Test User')).toBeInTheDocument()
     expect(queryClient.getQueryData(['profile'])).toBeUndefined()
   })
 
   it('shows the generic error for invalid credentials and stays on the login page', async () => {
     renderRoute('/login')
 
-    await fillAndSubmit('demo@example.test', 'wrong-password')
+    await fillAndSubmit('test@example.test', 'wrong-password')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'These credentials do not match our records.',
     )
     expect(screen.getByLabelText('Password')).toHaveValue('')
-    expect(screen.getByLabelText('Email address')).toHaveValue('demo@example.test')
+    expect(screen.getByLabelText('Email address')).toHaveValue('test@example.test')
     expect(screen.getByRole('heading', { name: 'Sign in to CareerHub' })).toBeInTheDocument()
   })
 
@@ -111,7 +111,7 @@ describe('LoginPage', () => {
     server.use(
       http.post('/api/auth/login', async () => {
         await delay('infinite')
-        return HttpResponse.json({ data: demoUser })
+        return HttpResponse.json({ data: testUser })
       }),
     )
     renderRoute('/login')
@@ -122,7 +122,7 @@ describe('LoginPage', () => {
   })
 
   it('redirects an already signed-in user away from the login page', async () => {
-    server.use(http.get('/api/user', () => HttpResponse.json({ data: demoUser })))
+    server.use(http.get('/api/user', () => HttpResponse.json({ data: testUser })))
     const { router } = renderRoute('/login')
 
     await waitFor(() => {

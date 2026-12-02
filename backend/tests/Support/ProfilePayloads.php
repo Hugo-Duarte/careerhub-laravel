@@ -29,7 +29,7 @@ final class ProfilePayloads
         return array_replace([
             'headline' => 'Backend engineer',
             'current_role' => 'Software Engineer',
-            'summary' => 'Synthetic summary for automated tests.',
+            'summary' => 'Summary for automated tests.',
             'skills' => [
                 ['name' => 'PHP', 'category' => 'programming_language', 'years_of_experience' => 5],
                 ['name' => 'Laravel', 'category' => 'framework', 'years_of_experience' => null],

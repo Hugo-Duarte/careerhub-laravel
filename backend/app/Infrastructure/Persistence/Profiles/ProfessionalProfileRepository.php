@@ -40,7 +40,7 @@ final readonly class ProfessionalProfileRepository implements ProfessionalProfil
                 $this->insertChildren($model, $profile);
             });
         } catch (UniqueConstraintViolationException $exception) {
-            if (! str_contains($exception->getMessage(), self::USER_UNIQUE_INDEX)) {
+            if ($exception->index !== self::USER_UNIQUE_INDEX) {
                 throw $exception;
             }
 

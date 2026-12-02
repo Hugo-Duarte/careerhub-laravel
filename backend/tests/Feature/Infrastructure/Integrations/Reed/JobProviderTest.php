@@ -24,12 +24,12 @@ use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Stringable;
-use Tests\Support\ReedPayloads;
+use Tests\Support\ReedMockResponses;
 use Tests\TestCase;
 
 final class JobProviderTest extends TestCase
 {
-    private const string SYNTHETIC_KEY = 'synthetic-reed-key';
+    private const string TEST_API_KEY = 'test-reed-api-key';
 
     private const string SEARCH_URL = 'https://www.reed.co.uk/api/1.0/search*';
 
@@ -39,7 +39,7 @@ final class JobProviderTest extends TestCase
     {
         parent::setUp();
 
-        config(['services.reed.key' => self::SYNTHETIC_KEY, 'services.reed.base_url' => null]);
+        config(['services.reed.key' => self::TEST_API_KEY, 'services.reed.base_url' => null]);
     }
 
     #[Test]
@@ -51,7 +51,7 @@ final class JobProviderTest extends TestCase
     #[Test]
     public function itSendsEveryFilterWithBasicAuthenticationAndPaging(): void
     {
-        Http::fake([self::SEARCH_URL => Http::response(ReedPayloads::search([ReedPayloads::searchItem()], 40))]);
+        Http::fake([self::SEARCH_URL => Http::response(ReedMockResponses::search([ReedMockResponses::searchItem()], 40))]);
 
         $result = $this->provider()->search(new JobSearchCriteriaDto(
             keywords: 'php developer',
@@ -70,7 +70,7 @@ final class JobProviderTest extends TestCase
 
             return str_starts_with($request->url(), 'https://www.reed.co.uk/api/1.0/search?')
                 && $request->method() === 'GET'
-                && $request->hasHeader('Authorization', 'Basic '.base64_encode(self::SYNTHETIC_KEY.':'))
+                && $request->hasHeader('Authorization', 'Basic '.base64_encode(self::TEST_API_KEY.':'))
                 && $request->hasHeader('Accept', 'application/json')
                 && $query === [
                     'keywords' => 'php developer',
@@ -90,7 +90,7 @@ final class JobProviderTest extends TestCase
     #[Test]
     public function itOmitsFiltersThatWereNotRequested(): void
     {
-        Http::fake([self::SEARCH_URL => Http::response(ReedPayloads::search([]))]);
+        Http::fake([self::SEARCH_URL => Http::response(ReedMockResponses::search([]))]);
 
         $this->provider()->search(new JobSearchCriteriaDto(keywords: 'php'), 0, 25);
 
@@ -104,11 +104,11 @@ final class JobProviderTest extends TestCase
     #[Test]
     public function itFindsAJob(): void
     {
-        Http::fake(['https://www.reed.co.uk/api/1.0/jobs/1001' => Http::response(ReedPayloads::detail())]);
+        Http::fake(['https://www.reed.co.uk/api/1.0/jobs/1001' => Http::response(ReedMockResponses::detail())]);
 
         $job = $this->provider()->find('1001');
 
-        self::assertSame('Synthetic Backend Engineer', $job?->title);
+        self::assertSame('Backend Engineer', $job?->title);
     }
 
     #[Test]
@@ -136,7 +136,7 @@ final class JobProviderTest extends TestCase
     #[Test]
     public function aMissingJobIsNotFound(): void
     {
-        Http::fake([self::DETAIL_URL => Http::response(['message' => 'synthetic'], 404)]);
+        Http::fake([self::DETAIL_URL => Http::response(['message' => 'Not found.'], 404)]);
 
         self::assertNull($this->provider()->find('1001'));
     }
@@ -199,8 +199,8 @@ final class JobProviderTest extends TestCase
     public function providerFailuresBecomeApplicationExceptions(int $status, string $expected): void
     {
         Http::fake([
-            self::SEARCH_URL => Http::response(['message' => 'synthetic failure'], $status),
-            self::DETAIL_URL => Http::response(['message' => 'synthetic failure'], $status),
+            self::SEARCH_URL => Http::response(['message' => 'provider failure'], $status),
+            self::DETAIL_URL => Http::response(['message' => 'provider failure'], $status),
         ]);
 
         $this->assertThrows(fn () => $this->provider()->search(new JobSearchCriteriaDto(keywords: 'php'), 0, 25), $expected);
@@ -254,7 +254,7 @@ final class JobProviderTest extends TestCase
     {
         Http::fake([
             self::DETAIL_URL => Http::response('', 301, ['Location' => 'https://elsewhere.example.test/jobs/1001']),
-            'https://elsewhere.example.test/*' => Http::response(ReedPayloads::detail()),
+            'https://elsewhere.example.test/*' => Http::response(ReedMockResponses::detail()),
         ]);
 
         $this->assertThrows(fn () => $this->provider()->find('1001'), InvalidJobProviderResponseException::class);
@@ -276,7 +276,7 @@ final class JobProviderTest extends TestCase
     #[Test]
     public function invalidJsonIsAnInvalidResponse(): void
     {
-        Http::fake([self::SEARCH_URL => Http::response('<html>synthetic</html>', 200)]);
+        Http::fake([self::SEARCH_URL => Http::response('<html>Maintenance page</html>', 200)]);
 
         $this->assertThrows(
             fn () => $this->provider()->search(new JobSearchCriteriaDto(keywords: 'php'), 0, 25),
@@ -299,7 +299,7 @@ final class JobProviderTest extends TestCase
     #[Test]
     public function aLoopbackStubIsHonouredOnlyWhenAllowed(): void
     {
-        Http::fake(['http://127.0.0.1:8099/api/1.0/search*' => Http::response(ReedPayloads::search([]))]);
+        Http::fake(['http://127.0.0.1:8099/api/1.0/search*' => Http::response(ReedMockResponses::search([]))]);
 
         $this->provider(baseUrl: 'http://127.0.0.1:8099/api/1.0/', allowsLocalBaseUrl: true)
             ->search(new JobSearchCriteriaDto(keywords: 'php'), 0, 25);
@@ -336,19 +336,19 @@ final class JobProviderTest extends TestCase
     #[Test]
     public function theKeyNeverAppearsInTheRequestUrl(): void
     {
-        Http::fake([self::SEARCH_URL => Http::response(ReedPayloads::search([]))]);
+        Http::fake([self::SEARCH_URL => Http::response(ReedMockResponses::search([]))]);
 
         $this->provider()->search(new JobSearchCriteriaDto(keywords: 'php'), 0, 25);
 
-        Http::assertSent(fn (Request $request): bool => ! str_contains($request->url(), self::SYNTHETIC_KEY));
+        Http::assertSent(fn (Request $request): bool => ! str_contains($request->url(), self::TEST_API_KEY));
     }
 
     #[Test]
     public function failuresAreLoggedWithoutTheKeyOrProviderPayload(): void
     {
         Http::fake([
-            self::SEARCH_URL => Http::response(['message' => 'synthetic provider detail'], 401),
-            self::DETAIL_URL => Http::response(['jobId' => 'synthetic provider detail']),
+            self::SEARCH_URL => Http::response(['message' => 'provider error detail'], 401),
+            self::DETAIL_URL => Http::response(['jobId' => 'provider error detail']),
         ]);
         $logger = new class extends AbstractLogger
         {
@@ -366,14 +366,14 @@ final class JobProviderTest extends TestCase
 
         self::assertCount(2, $logger->entries);
         foreach ($logger->entries as $entry) {
-            self::assertStringNotContainsString(self::SYNTHETIC_KEY, $entry);
-            self::assertStringNotContainsString(base64_encode(self::SYNTHETIC_KEY.':'), $entry);
-            self::assertStringNotContainsString('synthetic provider detail', $entry);
+            self::assertStringNotContainsString(self::TEST_API_KEY, $entry);
+            self::assertStringNotContainsString(base64_encode(self::TEST_API_KEY.':'), $entry);
+            self::assertStringNotContainsString('provider error detail', $entry);
         }
     }
 
     private function provider(
-        ?string $apiKey = self::SYNTHETIC_KEY,
+        ?string $apiKey = self::TEST_API_KEY,
         ?string $baseUrl = null,
         bool $allowsLocalBaseUrl = false,
         LoggerInterface $logger = new NullLogger,

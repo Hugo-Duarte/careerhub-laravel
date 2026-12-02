@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { demoUser } from '../../../mocks/handlers'
+import { testUser } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
 import { currentUserQueryKey } from '../../../shared/session/sessionCache'
@@ -14,7 +14,7 @@ describe('UserMenu sign-out', () => {
     server.use(
       http.get('/api/user', () =>
         signedIn
-          ? HttpResponse.json({ data: demoUser })
+          ? HttpResponse.json({ data: testUser })
           : HttpResponse.json({ message: 'Unauthenticated.' }, { status: 401 }),
       ),
       http.post('/api/auth/logout', () => {
@@ -39,7 +39,7 @@ describe('UserMenu sign-out', () => {
 
   it('stays signed in and reports an error when sign-out fails', async () => {
     server.use(
-      http.get('/api/user', () => HttpResponse.json({ data: demoUser })),
+      http.get('/api/user', () => HttpResponse.json({ data: testUser })),
       http.post('/api/auth/logout', () =>
         HttpResponse.json({ message: 'Server Error' }, { status: 500 }),
       ),
