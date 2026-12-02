@@ -151,6 +151,25 @@ describe('JobSearchPage', () => {
     expect(await screen.findByRole('link', { name: demoJob.title })).toBeInTheDocument()
   })
 
+  it('retries once after the Retry-After period when the provider asks', async () => {
+    let calls = 0
+    server.use(
+      http.get('/api/jobs', () => {
+        calls += 1
+        return calls === 1
+          ? HttpResponse.json(
+              { message: 'Job search is temporarily unavailable.' },
+              { status: 503, headers: { 'Retry-After': '0' } },
+            )
+          : HttpResponse.json(jobSearchResponse())
+      }),
+    )
+    renderRoute('/jobs?keywords=php')
+
+    expect(await screen.findByRole('link', { name: demoJob.title })).toBeInTheDocument()
+    expect(calls).toBe(2)
+  })
+
   it.each([
     [429, 'Too many job searches in a short time.'],
     [502, 'Job search is temporarily unavailable.'],

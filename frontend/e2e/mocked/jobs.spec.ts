@@ -19,6 +19,7 @@ function syntheticJob(id: number) {
     posted_on: '2026-12-01',
     expires_on: '2026-12-31',
     summary: 'Build synthetic services.',
+    listing_url: `https://www.reed.co.uk/jobs/synthetic/${String(id)}`,
   }
 }
 
@@ -46,7 +47,6 @@ async function mockSignedInApi(page: Page) {
           description: 'A synthetic role.\n\n• Build things',
           contract_type: 'permanent',
           working_hours: 'full_time',
-          listing_url: `https://www.reed.co.uk/jobs/synthetic/${id}`,
           external_application_url: null,
           source_name: 'Reed',
         },

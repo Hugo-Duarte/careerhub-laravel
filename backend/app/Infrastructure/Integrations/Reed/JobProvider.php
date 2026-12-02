@@ -32,6 +32,8 @@ final readonly class JobProvider implements JobProviderContract
 
     private const int MAXIMUM_RETRY_AFTER_SECONDS = 3600;
 
+    private const string UNKNOWN_JOB_MESSAGE = 'The request is invalid.';
+
     private const array CONTRACT_TYPE_FLAGS = [
         'permanent' => ContractType::Permanent,
         'contract' => ContractType::Contract,
@@ -75,9 +77,7 @@ final readonly class JobProvider implements JobProviderContract
 
         $response = $this->get('details', 'jobs/'.$jobId);
 
-        // Reed answers an unknown job id with 400 "The request is invalid."; the id
-        // itself has already been checked, so a 400 here means the job does not exist.
-        if ($response->notFound() || $response->badRequest()) {
+        if ($response->notFound() || $this->isUnknownJobResponse($response)) {
             return null;
         }
 
@@ -86,6 +86,15 @@ final readonly class JobProvider implements JobProviderContract
         }
 
         return $this->mapped('details', fn (): ?JobDetailDto => $this->mapper->toDetail($this->decode($response)));
+    }
+
+    /**
+     * Reed answers a well-formed but unknown job id with this 400 response. Any
+     * other 400 is unexpected and reported as an invalid provider response.
+     */
+    private function isUnknownJobResponse(Response $response): bool
+    {
+        return $response->badRequest() && $response->json('message') === self::UNKNOWN_JOB_MESSAGE;
     }
 
     /**

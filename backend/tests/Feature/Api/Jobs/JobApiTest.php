@@ -69,6 +69,7 @@ final class JobApiTest extends TestCase
                     'posted_on' => '2026-12-01',
                     'expires_on' => '2026-12-31',
                     'summary' => 'Build synthetic APIs & services...',
+                    'listing_url' => 'https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001',
                 ]],
                 'meta' => ['page' => 2, 'per_page' => 25, 'total' => 312, 'total_pages' => 13],
             ]);
@@ -226,6 +227,7 @@ final class JobApiTest extends TestCase
         yield 'forbidden' => [403, 503, $unavailable];
         yield 'rate limited' => [429, 503, $unavailable];
         yield 'provider error' => [500, 503, $unavailable];
+        yield 'unrecognised bad request' => [400, 502, 'The job search provider returned an unexpected response.'];
         yield 'unexpected status' => [409, 502, 'The job search provider returned an unexpected response.'];
     }
 
@@ -249,6 +251,18 @@ final class JobApiTest extends TestCase
 
         $this->signIn()->getJson('/api/jobs?keywords=php')->assertStatus(502);
         $this->getJson('/api/jobs/1001')->assertStatus(502);
+    }
+
+    #[Test]
+    public function anIncompleteJobResponseIsABadGatewayRatherThanNotFound(): void
+    {
+        Http::fake([
+            'https://www.reed.co.uk/api/1.0/jobs/1001' => Http::response([]),
+            'https://www.reed.co.uk/api/1.0/jobs/1002' => Http::response(['message' => 'An error has occurred.']),
+        ]);
+
+        $this->signIn()->getJson('/api/jobs/1001')->assertStatus(502);
+        $this->getJson('/api/jobs/1002')->assertStatus(502);
     }
 
     #[Test]

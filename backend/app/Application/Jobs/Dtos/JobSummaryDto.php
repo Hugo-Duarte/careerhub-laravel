@@ -17,5 +17,6 @@ final readonly class JobSummaryDto
         public ?DateTimeImmutable $postedOn,
         public ?DateTimeImmutable $expiresOn,
         public ?string $summary,
+        public ?string $listingUrl,
     ) {}
 }

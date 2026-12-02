@@ -160,6 +160,29 @@ final class JobProviderTest extends TestCase
         );
     }
 
+    /**
+     * @param  array<string, mixed>|string  $body
+     */
+    #[Test]
+    #[DataProvider('unrecognisedBadRequests')]
+    public function anUnrecognisedBadRequestForAJobIsAnInvalidResponse(array|string $body): void
+    {
+        Http::fake([self::DETAIL_URL => Http::response($body, 400)]);
+
+        $this->assertThrows(fn () => $this->provider()->find('1001'), InvalidJobProviderResponseException::class);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>|string}>
+     */
+    public static function unrecognisedBadRequests(): iterable
+    {
+        yield 'other message' => [['message' => 'The API key is missing.']];
+        yield 'no message' => [['errors' => ['jobId' => 'Invalid.']]];
+        yield 'empty body' => [''];
+        yield 'not json' => ['<html>Bad Request</html>'];
+    }
+
     #[Test]
     public function theDocumentedBlankJobIsNotFound(): void
     {

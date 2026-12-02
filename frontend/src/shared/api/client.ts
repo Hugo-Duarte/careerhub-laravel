@@ -7,18 +7,29 @@
 export class ApiError extends Error {
   readonly status: number
   readonly body: unknown
+  /** Seconds from a numeric Retry-After header; null when absent or in another format. */
+  readonly retryAfterSeconds: number | null
 
-  constructor(status: number, message: string, body: unknown = null) {
+  constructor(
+    status: number,
+    message: string,
+    body: unknown = null,
+    retryAfterSeconds: number | null = null,
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.body = body
+    this.retryAfterSeconds = retryAfterSeconds
   }
 
   get isNetworkError(): boolean {
     return this.status === 0
   }
 }
+
+/** Longer Retry-After waits are left to the user rather than retried automatically. */
+export const MAXIMUM_RETRY_AFTER_SECONDS = 30
 
 const XSRF_COOKIE = 'XSRF-TOKEN'
 
@@ -30,6 +41,11 @@ export function readXsrfToken(cookieString: string = document.cookie): string | 
     }
   }
   return null
+}
+
+function parseRetryAfter(response: Response): number | null {
+  const value = response.headers.get('Retry-After')?.trim() ?? ''
+  return /^\d{1,6}$/.test(value) ? Number(value) : null
 }
 
 async function parseBody(response: Response): Promise<unknown> {
@@ -69,6 +85,7 @@ export async function apiRequest(path: string, init: RequestInit = {}): Promise<
       response.status,
       `API request failed with status ${String(response.status)}.`,
       body,
+      parseRetryAfter(response),
     )
   }
   return body

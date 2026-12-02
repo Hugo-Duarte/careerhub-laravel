@@ -57,6 +57,16 @@ describe('JobRepository.searchJobs', () => {
     await expect(repository.searchJobs({ keywords: 'php' })).rejects.toBeInstanceOf(ApiError)
   })
 
+  it('rejects a result whose listing URL is not a string', async () => {
+    server.use(
+      http.get('/api/jobs', () =>
+        HttpResponse.json(jobSearchResponse([{ ...demoJob, listing_url: 42 } as never])),
+      ),
+    )
+
+    await expect(repository.searchJobs({ keywords: 'php' })).rejects.toBeInstanceOf(ApiError)
+  })
+
   it('passes provider failures through as API errors', async () => {
     server.use(
       http.get('/api/jobs', () =>

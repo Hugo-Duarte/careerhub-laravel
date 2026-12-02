@@ -23,6 +23,7 @@ export interface JobSummaryDto {
   posted_on: string | null
   expires_on: string | null
   summary: string | null
+  listing_url: string | null
 }
 
 export interface JobDetailDto {

@@ -44,6 +44,15 @@ final class JobMapperTest extends TestCase
         self::assertSame('2026-12-01', $job->postedOn?->format('Y-m-d'));
         self::assertSame('2026-12-31', $job->expiresOn?->format('Y-m-d'));
         self::assertSame('Build synthetic APIs & services...', $job->summary);
+        self::assertSame('https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001', $job->listingUrl);
+    }
+
+    #[Test]
+    public function aSearchResultKeepsOnlyAnHttpsListingUrl(): void
+    {
+        $item = ReedPayloads::searchItem(['jobUrl' => 'http://www.reed.co.uk/jobs/1001']);
+
+        self::assertNull($this->mapper->toSearchResult(ReedPayloads::search([$item]))->jobs[0]->listingUrl);
     }
 
     #[Test]
@@ -211,19 +220,20 @@ final class JobMapperTest extends TestCase
 
     #[Test]
     #[DataProvider('blankJobs')]
-    public function aBlankJobMeansTheJobIsUnavailable(mixed $id): void
+    public function aBlankJobMeansTheJobIsUnavailable(mixed $id, mixed $title): void
     {
-        self::assertNull($this->mapper->toDetail(['jobId' => $id, 'jobTitle' => '', 'jobDescription' => '']));
+        self::assertNull($this->mapper->toDetail(['jobId' => $id, 'jobTitle' => $title, 'jobDescription' => '']));
     }
 
     /**
-     * @return iterable<string, array{mixed}>
+     * @return iterable<string, array{mixed, mixed}>
      */
     public static function blankJobs(): iterable
     {
-        yield 'zero id' => [0];
-        yield 'null id' => [null];
-        yield 'empty id' => [''];
+        yield 'zero id, empty title' => [0, ''];
+        yield 'null id, empty title' => [null, ''];
+        yield 'zero id, null title' => [0, null];
+        yield 'zero id, blank title' => [0, '  '];
     }
 
     #[Test]
@@ -245,6 +255,12 @@ final class JobMapperTest extends TestCase
         yield 'id without a title' => [['jobId' => 1001, 'jobTitle' => '']];
         yield 'string id' => [['jobId' => '1001', 'jobTitle' => 'Synthetic Engineer']];
         yield 'negative id' => [['jobId' => -5, 'jobTitle' => 'Synthetic Engineer']];
+        yield 'empty object' => [[]];
+        yield 'error message' => [['message' => 'An error has occurred.']];
+        yield 'empty title without an id key' => [['jobTitle' => '']];
+        yield 'zero id without a title key' => [['jobId' => 0]];
+        yield 'empty string id' => [['jobId' => '', 'jobTitle' => '']];
+        yield 'zero string id' => [['jobId' => '0', 'jobTitle' => '']];
     }
 
     #[Test]

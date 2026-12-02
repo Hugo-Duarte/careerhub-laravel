@@ -69,6 +69,7 @@ export const demoJob: JobSummaryDto = {
   posted_on: '2026-12-01',
   expires_on: '2026-12-31',
   summary: 'Build synthetic APIs and services.',
+  listing_url: 'https://www.reed.co.uk/jobs/synthetic-backend-engineer/1001',
 }
 
 export const demoJobDetail: JobDetailDto = {

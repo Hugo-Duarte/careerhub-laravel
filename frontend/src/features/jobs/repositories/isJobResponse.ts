@@ -43,7 +43,8 @@ function hasJobBasics(value: Record<string, unknown>): boolean {
     nullable(isString)(value.location) &&
     nullable(isSalary)(value.salary) &&
     nullable(isDate)(value.posted_on) &&
-    nullable(isDate)(value.expires_on)
+    nullable(isDate)(value.expires_on) &&
+    nullable(isString)(value.listing_url)
   )
 }
 
@@ -75,7 +76,6 @@ export function isJobDetailResponse(value: unknown): value is JobDetailResponseD
     isString(job.description) &&
     nullable(oneOf(contractTypes))(job.contract_type) &&
     nullable(oneOf(workingHoursOptions))(job.working_hours) &&
-    nullable(isString)(job.listing_url) &&
     nullable(isString)(job.external_application_url) &&
     isString(job.source_name)
   )

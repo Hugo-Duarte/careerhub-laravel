@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 /**
- * Synthetic Reed-shaped payloads. The keys follow the fields Reed documents in
- * prose; none of this data comes from a real provider response.
+ * Synthetic Reed-shaped payloads. The keys follow Reed's response format; none
+ * of this data comes from a real provider response.
  */
 final class ReedPayloads
 {

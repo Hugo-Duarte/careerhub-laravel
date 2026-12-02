@@ -60,6 +60,27 @@ describe('apiRequest', () => {
     expect(error).toMatchObject({ status: 401, body: { message: 'Unauthenticated.' } })
   })
 
+  it.each([
+    ['120', 120],
+    [' 0 ', 0],
+    [null, null],
+    ['Wed, 21 Oct 2026 07:28:00 GMT', null],
+    ['-5', null],
+    ['1.5', null],
+  ])('reads Retry-After %j as %j seconds', async (header, expected) => {
+    server.use(
+      http.get('/api/echo', () =>
+        HttpResponse.json(
+          { message: 'Unavailable.' },
+          { status: 503, headers: header === null ? {} : { 'Retry-After': header } },
+        ),
+      ),
+    )
+
+    const error = await apiRequest('/api/echo').catch((e: unknown) => e)
+    expect((error as ApiError).retryAfterSeconds).toBe(expected)
+  })
+
   it('throws a network ApiError (status 0) when the request fails', async () => {
     server.use(http.get('/api/echo', () => HttpResponse.error()))
 

@@ -15,9 +15,9 @@ use App\Domain\Shared\WorkingHours;
 use DateTimeImmutable;
 
 /**
- * Reed's documentation lists the response fields in prose only; the JSON keys
- * and formats used here (e.g. dd/mm/yyyy dates, HTML descriptions) are assumed
- * and every optional field is read defensively.
+ * The keys and formats used here (e.g. dd/mm/yyyy dates, HTML descriptions)
+ * match search and details responses supplied by the owner. Reed does not
+ * document which fields are optional, so every optional field is read defensively.
  */
 final readonly class JobMapper
 {
@@ -99,21 +99,26 @@ final readonly class JobMapper
             postedOn: $this->date($item, 'date'),
             expiresOn: $this->date($item, 'expirationDate'),
             summary: $this->plainText($item['jobDescription'] ?? null),
+            listingUrl: $this->httpsUrl($item, 'jobUrl'),
         );
     }
 
     /**
      * Reed documents that an unknown job returns "a blank job" without showing
-     * its JSON. The shape assumed here (no usable id and no title) is unverified.
+     * its JSON. The shape assumed here (both keys present, a zero or null id and
+     * an empty or null title) is unverified; any other incomplete response is invalid.
      *
      * @param  array<mixed>  $payload
      */
     private function isBlankJob(array $payload): bool
     {
-        $id = $payload['jobId'] ?? null;
-        $title = $payload['jobTitle'] ?? null;
+        if (! array_key_exists('jobId', $payload) || ! array_key_exists('jobTitle', $payload)) {
+            return false;
+        }
 
-        return in_array($id, [null, 0, '', '0'], true)
+        $title = $payload['jobTitle'];
+
+        return in_array($payload['jobId'], [null, 0], true)
             && ($title === null || (is_string($title) && trim($title) === ''));
     }
 

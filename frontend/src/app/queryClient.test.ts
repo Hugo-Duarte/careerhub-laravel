@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { demoUser } from '../mocks/handlers'
 import { currentUserQueryKey } from '../shared/session/sessionCache'
 import { ApiError } from '../shared/api/client'
-import { createQueryClient, shouldRetry } from './queryClient'
+import { createQueryClient, retryDelay, shouldRetry } from './queryClient'
 
 describe('createQueryClient', () => {
   it('signs the user out and drops cached session data when any query fails with 401', async () => {
@@ -67,5 +67,23 @@ describe('shouldRetry', () => {
     expect(shouldRetry(0, new ApiError(0, 'Network.'))).toBe(true)
     expect(shouldRetry(0, new ApiError(503, 'Unavailable.'))).toBe(true)
     expect(shouldRetry(1, new ApiError(503, 'Unavailable.'))).toBe(false)
+  })
+
+  it('does not retry automatically when the server asks to wait longer than 30 seconds', () => {
+    expect(shouldRetry(0, new ApiError(503, 'Unavailable.', null, 30))).toBe(true)
+    expect(shouldRetry(0, new ApiError(503, 'Unavailable.', null, 31))).toBe(false)
+  })
+})
+
+describe('retryDelay', () => {
+  it('waits for the Retry-After period when the server gives one', () => {
+    expect(retryDelay(0, new ApiError(503, 'Unavailable.', null, 7))).toBe(7000)
+    expect(retryDelay(0, new ApiError(503, 'Unavailable.', null, 0))).toBe(0)
+  })
+
+  it('backs off exponentially otherwise', () => {
+    expect(retryDelay(0, new ApiError(503, 'Unavailable.'))).toBe(1000)
+    expect(retryDelay(2, new ApiError(0, 'Network.'))).toBe(4000)
+    expect(retryDelay(10, new Error('x'))).toBe(30_000)
   })
 })
