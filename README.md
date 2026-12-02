@@ -50,7 +50,7 @@ No AI-powered product features exist yet.
 
 One repository, two independent applications:
 
-- `backend/`: Laravel REST API following Clean Architecture (domain, application, infrastructure and presentation layers, with dependencies pointing inwards). Laravel is used throughout; the layers are separated by responsibility ([ADR 0019](docs/adr/0019-laravel-first-clean-architecture.md)).
+- `backend/`: Laravel REST API following Clean Architecture (domain, application, infrastructure and presentation layers, with dependencies pointing inwards). Laravel is used throughout; the layers are separated by responsibility ([ADR 0002](docs/adr/0002-laravel-first-backend-architecture.md)).
 - `frontend/`: SPA organised by business capability, with typed API DTOs and repository interfaces.
 
 The browser reaches the backend only through REST and Sanctum endpoints. Laravel owns business rules, persistence, authorisation and external integrations.
@@ -96,7 +96,7 @@ npm ci
 npm run dev                       # http://127.0.0.1:5173, proxies /api and /sanctum to :8000
 ```
 
-Open `http://127.0.0.1:5173` (not `localhost`): session cookies are host-only, and Sanctum treats only `127.0.0.1:5173` as the first-party SPA. Sign in with the demo account from your git-ignored `backend/.env`. See [ADR 0011](docs/adr/0011-mvp-authentication.md).
+Open `http://127.0.0.1:5173` (not `localhost`): session cookies are host-only, and Sanctum treats only `127.0.0.1:5173` as the first-party SPA. Sign in with the demo account from your git-ignored `backend/.env`. See [ADR 0005](docs/adr/0005-authentication-and-security-architecture.md).
 
 ## Quality checks
 
@@ -115,7 +115,7 @@ The full-stack E2E suite starts its own servers on dedicated ports (Laravel `127
 
 ### Test database safety
 
-Tests only ever run against a PostgreSQL database whose name ends in `_test`. `phpunit.xml` forces `APP_ENV=testing` and `DB_DATABASE=careerhub_test`. In the `testing` environment the backend refuses to boot, before any migration or wipe, unless the database name ends in `_test`, `DB_URL` is empty and the config is not cached. If a run reports cached configuration, run `php artisan config:clear`. See [ADR 0005](docs/adr/0005-dedicated-test-database-and-guard.md).
+Tests only ever run against a PostgreSQL database whose name ends in `_test`. `phpunit.xml` forces `APP_ENV=testing` and `DB_DATABASE=careerhub_test`. In the `testing` environment the backend refuses to boot, before any migration or wipe, unless the database name ends in `_test`, `DB_URL` is empty and the config is not cached. If a run reports cached configuration, run `php artisan config:clear`. See [ADR 0006](docs/adr/0006-testing-and-continuous-integration.md).
 
 ### Continuous integration
 
@@ -123,7 +123,7 @@ GitHub Actions runs three workflows: `backend.yml` (Pint, Larastan, PHPUnit on P
 
 ## Data and third-party services
 
-The repository contains only fictional data: test fixtures, mock responses for external services, demo data and seed data. These terms are defined in the [application architecture](docs/ARCHITECTURE.md#test-and-demo-data); none of the data is real personal information or a real provider response. Job search uses the Reed Jobseeker API through the backend only ([ADR 0018](docs/adr/0018-job-search-through-an-external-provider.md)). To use it locally, set your own authorised key as `REED_API_KEY` in `backend/.env`; it is never sent to the browser. Without a key, job search reports that it is unavailable. Check Reed's terms of use before making live requests. Tests and CI never call Reed. CareerHub is independent of Reed and is not an official Reed product.
+The repository contains only fictional data: test fixtures, mock responses for external services, demo data and seed data. These terms are defined in the [application architecture](docs/ARCHITECTURE.md#test-and-demo-data); none of the data is real personal information or a real provider response. Job search uses the Reed Jobseeker API through the backend only ([ADR 0008](docs/adr/0008-external-job-provider-integration.md)). To use it locally, set your own authorised key as `REED_API_KEY` in `backend/.env`; it is never sent to the browser. Without a key, job search reports that it is unavailable. Check Reed's terms of use before making live requests. Tests and CI never call Reed. CareerHub is independent of Reed and is not an official Reed product.
 
 ## Licence
 

@@ -8,7 +8,7 @@ namespace App\Infrastructure\Configuration;
  * Messages name the setting only, never its value.
  *
  * An https APP_URL does not enforce HTTPS connections; redirection, HSTS and
- * trusted proxies are deployment concerns (ADR 0012).
+ * trusted proxies are deployment concerns (ADR 0005).
  */
 final class ProductionConfigurationGuard
 {

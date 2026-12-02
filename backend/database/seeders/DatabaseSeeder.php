@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Seeds nothing by default. The demo account is created explicitly with
- * `php artisan db:seed --class=DemoUserSeeder` (ADR 0011).
+ * `php artisan db:seed --class=DemoUserSeeder` (ADR 0005).
  */
 class DatabaseSeeder extends Seeder
 {

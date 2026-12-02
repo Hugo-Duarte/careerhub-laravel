@@ -18,7 +18,7 @@ interface AppProvidersProps {
   children: ReactNode
 }
 
-/** Composition root for runtime dependencies (no DI framework, ADR 0010). */
+/** Composition root for runtime dependencies (no DI framework, ADR 0003). */
 export function AppProviders({
   queryClient,
   authRepository,
