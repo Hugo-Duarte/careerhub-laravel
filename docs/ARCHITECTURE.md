@@ -48,7 +48,7 @@ Both applications have independent dependencies, builds and tests. Preserve lock
 
 Source-code dependencies point inwards: Presentation → Application → Domain; Infrastructure implements inward-defined contracts. Runtime calls may reach infrastructure through those contracts. The domain never imports infrastructure.
 
-CareerHub is a Laravel application: Laravel functionality (helpers, collections, `Str`, `Arr`, Carbon and other support classes) is used in every layer, and established Laravel functionality is preferred over custom implementations (ADR 0019). Layers are separated by responsibility, not by framework use: Eloquent models, database queries and outbound HTTP stay in Infrastructure, and HTTP requests and responses stay in Presentation. The backend architecture test enforces dependency direction and these responsibilities.
+CareerHub is a Laravel application: Laravel functionality (helpers, collections, `Str`, `Arr`, Carbon and other support classes) is used in every layer, and established Laravel functionality is preferred over custom implementations (ADR 0019). Layers are separated by responsibility, not by framework use: Eloquent models, database queries and outbound HTTP stay in Infrastructure, and HTTP requests and responses stay in Presentation. The backend architecture test enforces dependency direction and these responsibilities. Use collections freely, but keep `array_map` or `array_values` where a `list<…>` type must be preserved for static analysis: a collection's `all()` is typed as a keyed array.
 
 ### Naming
 

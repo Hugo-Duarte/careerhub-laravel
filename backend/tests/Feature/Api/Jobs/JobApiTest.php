@@ -227,11 +227,12 @@ final class JobApiTest extends TestCase
         ]);
 
         foreach (['/api/jobs?keywords=php', '/api/jobs/1001'] as $uri) {
-            $response = $this->signIn()->getJson($uri)->assertStatus($status)->assertExactJson(['message' => $message]);
-
-            self::assertStringNotContainsString(self::TEST_API_KEY, (string) $response->getContent());
-            self::assertStringNotContainsString('provider error detail', (string) $response->getContent());
-            $response->assertHeaderMissing('Retry-After');
+            $this->signIn()->getJson($uri)
+                ->assertStatus($status)
+                ->assertExactJson(['message' => $message])
+                ->assertDontSee(self::TEST_API_KEY, false)
+                ->assertDontSee('provider error detail', false)
+                ->assertHeaderMissing('Retry-After');
         }
     }
 
