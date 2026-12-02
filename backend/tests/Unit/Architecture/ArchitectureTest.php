@@ -12,33 +12,44 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 
 /**
- * Enforces the dependency boundaries recorded in ADR 0003.
+ * Enforces the dependency direction (ADR 0003) and layer responsibilities (ADR 0019).
+ * Laravel support functionality is allowed in every layer; persistence, HTTP and
+ * routing belong to Infrastructure and Presentation.
  */
 final class ArchitectureTest extends TestCase
 {
     private const string APP_DIRECTORY = __DIR__.'/../../../app';
 
+    private const array PERSISTENCE_AND_HTTP = [
+        'Illuminate\Database\\',
+        'Illuminate\Http\\',
+        'Illuminate\Routing\\',
+        'Illuminate\Support\Facades\DB',
+        'Illuminate\Support\Facades\Http',
+        'Illuminate\Support\Facades\Request',
+        'Illuminate\Support\Facades\Route',
+    ];
+
     #[Test]
-    public function theDomainDependsOnNeitherTheFrameworkNorOuterLayers(): void
+    public function theDomainDependsOnNoOuterLayerAndNoPersistenceOrHttp(): void
     {
         $this->assertNoReferences('App\Domain', [
-            'Illuminate\\',
-            'Laravel\\',
             'App\Application\\',
             'App\Infrastructure\\',
             'App\Http\\',
             'App\Providers\\',
+            ...self::PERSISTENCE_AND_HTTP,
         ]);
     }
 
     #[Test]
-    public function theApplicationLayerDependsOnNeitherOuterLayersNorEloquent(): void
+    public function theApplicationLayerDependsOnNoOuterLayerAndNoPersistenceOrHttp(): void
     {
         $this->assertNoReferences('App\Application', [
             'App\Infrastructure\\',
             'App\Http\\',
             'App\Providers\\',
-            'Illuminate\Database\Eloquent\\',
+            ...self::PERSISTENCE_AND_HTTP,
         ]);
     }
 
