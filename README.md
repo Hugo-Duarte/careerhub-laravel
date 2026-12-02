@@ -21,6 +21,8 @@ composer install
 cp .env.example .env              # DB_PASSWORD must match POSTGRES_PASSWORD
 php artisan key:generate
 php artisan migrate               # development database (careerhub)
+# Set DEMO_USER_NAME, DEMO_USER_EMAIL and DEMO_USER_PASSWORD (12+ characters) in backend/.env, then:
+php artisan db:seed --class=DemoUserSeeder   # creates/updates the demo account (local/testing only)
 php artisan serve                 # http://127.0.0.1:8000
 
 # 3. Frontend (second terminal)
@@ -28,6 +30,8 @@ cd frontend
 npm ci
 npm run dev                       # http://127.0.0.1:5173, proxies /api and /sanctum to :8000
 ```
+
+Open the app at `http://127.0.0.1:5173` (not `localhost`): session cookies are host-only and Sanctum only treats `127.0.0.1:5173` as the first-party SPA. Sign in with the demo account. There is no public registration; the demo credentials live only in your git-ignored `backend/.env`. See [ADR 0011](docs/adr/0011-mvp-authentication.md).
 
 ## Quality checks
 
@@ -42,7 +46,7 @@ npm run dev                       # http://127.0.0.1:5173, proxies /api and /san
 | E2E, mocked API (Playwright) | `npx playwright install chromium` once, then `npm run test:e2e` | no |
 | E2E, real Laravel + PostgreSQL | `npm run test:e2e:integration` | yes (`careerhub_test`) |
 
-The integration E2E suite starts its own servers on dedicated ports (Laravel `127.0.0.1:8001`, Vite `127.0.0.1:5174`), runs `migrate:fresh` on `careerhub_test`, and never reuses running dev servers. It needs `backend/.env` (for `APP_KEY` and DB credentials). The launcher finds the real PHP executable even when `php` is a `.bat` shim (e.g. Laravel Herd on Windows); set `PHP_BINARY` to override.
+The integration E2E suite starts its own servers on dedicated ports (Laravel `127.0.0.1:8001`, Vite `127.0.0.1:5174`), runs `migrate:fresh` on `careerhub_test`, seeds a demo account with a random per-run password (never committed), and never reuses running dev servers. It needs `backend/.env` (for `APP_KEY` and DB credentials). The launcher finds the real PHP executable even when `php` is a `.bat` shim (e.g. Laravel Herd on Windows); set `PHP_BINARY` to override.
 
 ## Test database safety
 

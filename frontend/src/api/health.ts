@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, apiRequest } from './client'
+import { ApiError, apiRequest } from '../shared/api/client'
 
 /** Mirrors the backend contract of GET /api/health. */
 export interface Health {

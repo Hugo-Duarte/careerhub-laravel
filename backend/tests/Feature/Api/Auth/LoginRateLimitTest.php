@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Api\Auth;
+
+use App\Infrastructure\Persistence\Users\Models\User;
+use App\Providers\AppServiceProvider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\HttpFoundation\Response;
+use Tests\Support\InteractsWithSpa;
+use Tests\TestCase;
+
+final class LoginRateLimitTest extends TestCase
+{
+    use InteractsWithSpa;
+    use RefreshDatabase;
+
+    private const string PASSWORD = 'correct-horse-battery';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        User::factory()->create(['email' => 'demo@example.test', 'password' => self::PASSWORD]);
+    }
+
+    #[Test]
+    public function itBlocksFurtherAttemptsForTheSameEmailAndIp(): void
+    {
+        for ($i = 0; $i < AppServiceProvider::LOGIN_ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
+            $this->attempt('demo@example.test', 'wrong-password')->assertUnprocessable();
+        }
+
+        $this->attempt('demo@example.test', 'wrong-password')
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+    }
+
+    #[Test]
+    public function theLimitAlsoBlocksCorrectCredentialsOnceExceeded(): void
+    {
+        for ($i = 0; $i < AppServiceProvider::LOGIN_ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
+            $this->attempt('demo@example.test', 'wrong-password');
+        }
+
+        $this->attempt('demo@example.test', self::PASSWORD)->assertTooManyRequests();
+        $this->assertGuest('web');
+    }
+
+    #[Test]
+    public function emailVariantsShareOneRateLimitKey(): void
+    {
+        $variants = ['demo@example.test', 'DEMO@example.test', ' Demo@Example.Test ', 'demo@EXAMPLE.test', 'dEmO@example.test'];
+
+        foreach ($variants as $email) {
+            $this->attempt($email, 'wrong-password')->assertUnprocessable();
+        }
+
+        $this->attempt('demo@example.test', 'wrong-password')->assertTooManyRequests();
+    }
+
+    #[Test]
+    public function itBlocksAnIpAddressAcrossDifferentEmails(): void
+    {
+        for ($i = 0; $i < AppServiceProvider::LOGIN_ATTEMPTS_PER_IP; $i++) {
+            $this->attempt("user{$i}@example.test", 'wrong-password')->assertUnprocessable();
+        }
+
+        $this->attempt('another@example.test', 'wrong-password')->assertTooManyRequests();
+    }
+
+    #[Test]
+    public function differentEmailsBelowTheIpLimitAreNotAffectedByAnotherEmailsLimit(): void
+    {
+        for ($i = 0; $i <= AppServiceProvider::LOGIN_ATTEMPTS_PER_EMAIL_AND_IP; $i++) {
+            $this->attempt('someone-else@example.test', 'wrong-password');
+        }
+
+        $this->attempt('demo@example.test', self::PASSWORD)->assertOk();
+    }
+
+    /**
+     * @return TestResponse<Response>
+     */
+    private function attempt(string $email, string $password): TestResponse
+    {
+        return $this->fromSpa()->postJson('/api/auth/login', ['email' => $email, 'password' => $password]);
+    }
+}

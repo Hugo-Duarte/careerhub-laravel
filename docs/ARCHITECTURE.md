@@ -129,11 +129,11 @@ Use dedicated React Query hooks for server state and cache management; keep loca
 ## 5. HTTP and authentication
 
 - Laravel serves the application API as JSON; no Blade-based application UI, Livewire or Inertia. React accesses backend functionality through REST endpoints and required Sanctum authentication endpoints.
-- Sanctum SPA cookie authentication uses stateful requests, CSRF protection and a same-origin development proxy. Authentication configuration is scaffolded; actual login and account behaviour remain feature work.
+- Sanctum SPA cookie authentication uses stateful requests, CSRF protection and a same-origin development proxy. MVP authentication (ADR 0011): `POST /api/auth/login` (422 with a generic message for invalid credentials, rate-limited per normalised email and IP and per IP, 429 when exceeded), `POST /api/auth/logout` and `GET /api/user`; the session is regenerated on login and invalidated on logout. Login requests that are not first-party SPA requests (no Sanctum session) receive 403. Unauthenticated access to protected endpoints returns 401 JSON. Private API routes use `auth:sanctum`; a route-inventory test enforces this against a public allowlist. Development uses `127.0.0.1` consistently with host-only cookies (`SESSION_DOMAIN=null`).
 - The Vite dev proxy routes `/api` and `/sanctum` to Laravel; use the shared Fetch client for credentials, CSRF and HTTP error handling. Production origins, cookie policy and HTTPS settings must be approved before deployment.
 - Authorise protected operations and scope persistence queries to the authenticated owner. Do not trust client-provided ownership identifiers. Do not leak sensitive errors.
 - Health probe: `GET /api/health` returns 200 when healthy and 503 when the database is unavailable, without internal error details.
-- API versioning, pagination, error envelopes, money/date representations and registration policy must be settled when needed; do not invent requirements.
+- Resource responses use Laravel's default `data` envelope and errors use Laravel's standard JSON error responses (ADR 0011). API versioning, pagination, money/date representations and registration policy must be settled when needed; do not invent requirements.
 
 ## 6. Persistence and integrations
 
@@ -164,4 +164,4 @@ Significant architectural changes require engineering-owner approval and a new o
 
 ## 9. Decision references
 
-Consult `docs/adr/README.md` (or the existing ADR index) and relevant records: 0002 API-only backend, 0003 Clean Architecture, 0004 PostgreSQL/pgvector, 0005 test isolation, 0006 Sanctum, 0007 frontend stack, 0008 testing/CI, 0009 dependencies/lockfiles, 0010 frontend feature-based architecture (supersedes only the frontend directory conventions of 0007 and the API client location in 0006). Reconcile any inconsistencies with the owner before changing an accepted decision.
+Consult `docs/adr/README.md` (or the existing ADR index) and relevant records: 0002 API-only backend, 0003 Clean Architecture, 0004 PostgreSQL/pgvector, 0005 test isolation, 0006 Sanctum, 0007 frontend stack, 0008 testing/CI, 0009 dependencies/lockfiles, 0010 frontend feature-based architecture (supersedes only the frontend directory conventions of 0007 and the API client location in 0006), 0011 MVP authentication. Reconcile any inconsistencies with the owner before changing an accepted decision.

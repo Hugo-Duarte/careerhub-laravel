@@ -32,6 +32,15 @@ function resolvePhpBinary() {
 
 const php = resolvePhpBinary()
 
+const frontendHost = process.env.CAREERHUB_E2E_FRONTEND_HOST ?? '127.0.0.1:5174'
+
+for (const name of ['DEMO_USER_NAME', 'DEMO_USER_EMAIL', 'DEMO_USER_PASSWORD']) {
+  if (!process.env[name]) {
+    console.error(`${name} must be provided by the Playwright integration config.`)
+    process.exit(1)
+  }
+}
+
 const env = {
   ...process.env,
   APP_ENV: 'testing',
@@ -40,24 +49,34 @@ const env = {
   DB_CONNECTION: 'pgsql',
   DB_DATABASE: 'careerhub_test',
   DB_URL: '',
-  SESSION_DRIVER: 'array',
-  CACHE_STORE: 'array',
+  // Each php -S request boots a fresh application, so sessions and the login
+  // rate limiter need persistent stores (tables created by the migrations).
+  SESSION_DRIVER: 'database',
+  SESSION_DOMAIN: 'null',
+  CACHE_STORE: 'database',
+  SANCTUM_STATEFUL_DOMAINS: frontendHost,
+  CORS_ALLOWED_ORIGINS: `http://${frontendHost}`,
   QUEUE_CONNECTION: 'sync',
   LOG_CHANNEL: 'stderr',
 }
 
-const migrate = spawnSync(php, ['artisan', 'migrate:fresh', '--force', '--no-interaction'], {
-  cwd: backendDir,
-  env,
-  stdio: 'inherit',
-})
-if (migrate.status !== 0) {
-  console.error(
-    'Backend migration failed; refusing to start the integration backend.',
-    migrate.error ? `(${migrate.error.message})` : '',
-  )
-  process.exit(migrate.status ?? 1)
+function runArtisan(args, description) {
+  const result = spawnSync(php, ['artisan', ...args, '--no-interaction'], {
+    cwd: backendDir,
+    env,
+    stdio: 'inherit',
+  })
+  if (result.status !== 0) {
+    console.error(
+      `${description} failed; refusing to start the integration backend.`,
+      result.error ? `(${result.error.message})` : '',
+    )
+    process.exit(result.status ?? 1)
+  }
 }
+
+runArtisan(['migrate:fresh', '--force'], 'Backend migration')
+runArtisan(['db:seed', '--class=DemoUserSeeder'], 'Demo user seeding')
 
 // Laravel's router script resolves index.php from the working directory,
 // so the server runs from public/ (as `artisan serve` does).

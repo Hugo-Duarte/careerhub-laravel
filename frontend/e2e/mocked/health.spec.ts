@@ -4,6 +4,13 @@ import { expect, test } from '@playwright/test'
 
 const healthy = { status: 'ok', database: 'ok' }
 
+// The home page is protected: simulate an authenticated session.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/user', (route) =>
+    route.fulfill({ json: { data: { id: 1, name: 'Demo User', email: 'demo@example.test' } } }),
+  )
+})
+
 test('shows healthy API and database status', async ({ page }) => {
   await page.route('**/api/health', (route) => route.fulfill({ json: healthy }))
 

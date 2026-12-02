@@ -13,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Sanctum SPA (cookie) authentication for first-party frontend requests.
         $middleware->statefulApi();
+
+        // API-only backend: never redirect guests to a login page (there is
+        // none); unauthenticated API requests receive a 401 JSON response.
+        $middleware->redirectGuestsTo(null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { signIn } from './support.ts'
 
 // No mocking: SPA -> Vite proxy -> Laravel -> PostgreSQL (careerhub_test).
 
@@ -7,7 +8,8 @@ test('the home page shows live API and database health from the real backend', a
     (response) => new URL(response.url()).pathname === '/api/health',
   )
 
-  await page.goto('/')
+  // The home page is protected; the health endpoint itself stays public (see below).
+  await signIn(page)
 
   const response = await healthResponse
   expect(response.status()).toBe(200)

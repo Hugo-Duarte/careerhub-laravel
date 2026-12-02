@@ -1,8 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
+import { AppProviders } from '../app/AppProviders'
+import { createQueryClient } from '../app/queryClient'
 import { routes } from '../app/router'
+import type { AuthRepository } from '../features/auth/contracts/AuthRepository'
+import { HttpAuthRepository } from '../features/auth/repositories/HttpAuthRepository'
 
 function testQueryClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -12,11 +16,26 @@ export function renderWithQueryClient(ui: ReactElement) {
   return render(<QueryClientProvider client={testQueryClient()}>{ui}</QueryClientProvider>)
 }
 
-export function renderRoute(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  return render(
-    <QueryClientProvider client={testQueryClient()}>
+interface RenderRouteOptions {
+  routes?: RouteObject[]
+  authRepository?: AuthRepository
+  queryClient?: QueryClient
+}
+
+/**
+ * Renders the application routes (or custom ones) with the real composition:
+ * the app's query client and, by default, the HTTP auth repository backed by MSW.
+ */
+export function renderRoute(path: string, options: RenderRouteOptions = {}) {
+  const router = createMemoryRouter(options.routes ?? routes, { initialEntries: [path] })
+  const queryClient = options.queryClient ?? createQueryClient()
+  const result = render(
+    <AppProviders
+      queryClient={queryClient}
+      authRepository={options.authRepository ?? new HttpAuthRepository()}
+    >
       <RouterProvider router={router} />
-    </QueryClientProvider>,
+    </AppProviders>,
   )
+  return { ...result, router, queryClient }
 }
