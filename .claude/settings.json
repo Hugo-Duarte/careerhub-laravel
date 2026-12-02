@@ -3,15 +3,12 @@
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.*)",
+      "Read(!**/.env.example)",
+      "Read(!**/.env.testing.example)",
       "Edit(**/.env)",
       "Edit(**/.env.*)",
-      "Write(**/.env)",
-      "Write(**/.env.*)",
-      "Grep(**/.env)",
-      "Grep(**/.env.*)"
+      "Edit(!**/.env.example)",
+      "Edit(!**/.env.testing.example)"
     ]
-  },
-  "sandbox": {
-    "enabled": true
   }
 }
