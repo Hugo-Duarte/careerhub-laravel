@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Application\Health;
 
 use App\Application\Health\CheckSystemHealth;
-use App\Application\Health\DatabaseHealthProbe;
+use App\Application\Health\DatabaseHealthProbeContract;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -29,9 +29,9 @@ final class CheckSystemHealthTest extends TestCase
         self::assertFalse($health->isHealthy());
     }
 
-    private function probe(bool $available): DatabaseHealthProbe
+    private function probe(bool $available): DatabaseHealthProbeContract
     {
-        return new readonly class($available) implements DatabaseHealthProbe
+        return new readonly class($available) implements DatabaseHealthProbeContract
         {
             public function __construct(private bool $available) {}
 

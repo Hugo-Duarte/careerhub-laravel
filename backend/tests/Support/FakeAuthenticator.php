@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Application\Auth\Contracts\Authenticator;
+use App\Application\Auth\Contracts\AuthenticatorContract;
 use App\Application\Auth\DTOs\AuthenticatedUser;
 use App\Application\Auth\DTOs\LoginCredentials;
 
-final class FakeAuthenticator implements Authenticator
+final class FakeAuthenticator implements AuthenticatorContract
 {
     /** @var list<LoginCredentials> */
     public array $attempts = [];

@@ -1,11 +1,11 @@
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import type { AuthRepository } from '../features/auth/contracts/AuthRepository'
+import type { AuthRepositoryContract } from '../features/auth/contracts/AuthRepositoryContract'
 import { AuthRepositoryContext } from '../features/auth/hooks/authRepositoryContext'
 
 interface AppProvidersProps {
   queryClient: QueryClient
-  authRepository: AuthRepository
+  authRepository: AuthRepositoryContract
   children: ReactNode
 }
 

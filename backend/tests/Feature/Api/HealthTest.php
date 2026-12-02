@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api;
 
-use App\Application\Health\DatabaseHealthProbe;
+use App\Application\Health\DatabaseHealthProbeContract;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -24,7 +24,7 @@ final class HealthTest extends TestCase
     #[Test]
     public function itReportsServiceUnavailableWithoutLeakingDetailsWhenTheDatabaseIsDown(): void
     {
-        $this->app->instance(DatabaseHealthProbe::class, new class implements DatabaseHealthProbe
+        $this->app->instance(DatabaseHealthProbeContract::class, new class implements DatabaseHealthProbeContract
         {
             public function isAvailable(): bool
             {

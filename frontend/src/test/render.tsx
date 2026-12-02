@@ -5,8 +5,8 @@ import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-rout
 import { AppProviders } from '../app/AppProviders'
 import { createQueryClient } from '../app/queryClient'
 import { routes } from '../app/router'
-import type { AuthRepository } from '../features/auth/contracts/AuthRepository'
-import { HttpAuthRepository } from '../features/auth/repositories/HttpAuthRepository'
+import type { AuthRepositoryContract } from '../features/auth/contracts/AuthRepositoryContract'
+import { AuthRepository } from '../features/auth/repositories/AuthRepository'
 
 function testQueryClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -18,7 +18,7 @@ export function renderWithQueryClient(ui: ReactElement) {
 
 interface RenderRouteOptions {
   routes?: RouteObject[]
-  authRepository?: AuthRepository
+  authRepository?: AuthRepositoryContract
   queryClient?: QueryClient
 }
 
@@ -32,7 +32,7 @@ export function renderRoute(path: string, options: RenderRouteOptions = {}) {
   const result = render(
     <AppProviders
       queryClient={queryClient}
-      authRepository={options.authRepository ?? new HttpAuthRepository()}
+      authRepository={options.authRepository ?? new AuthRepository()}
     >
       <RouterProvider router={router} />
     </AppProviders>,

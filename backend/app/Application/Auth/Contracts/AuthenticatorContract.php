@@ -7,7 +7,7 @@ namespace App\Application\Auth\Contracts;
 use App\Application\Auth\DTOs\AuthenticatedUser;
 use App\Application\Auth\DTOs\LoginCredentials;
 
-interface Authenticator
+interface AuthenticatorContract
 {
     /**
      * Authenticates the credentials and starts a fresh authenticated session.

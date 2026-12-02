@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence;
 
-use App\Application\Health\DatabaseHealthProbe;
+use App\Application\Health\DatabaseHealthProbeContract;
 use Illuminate\Database\ConnectionInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
-final readonly class ConnectionDatabaseHealthProbe implements DatabaseHealthProbe
+final readonly class DatabaseHealthProbe implements DatabaseHealthProbeContract
 {
     public function __construct(
         private ConnectionInterface $connection,

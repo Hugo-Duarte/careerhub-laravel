@@ -1,7 +1,7 @@
 import type { AuthenticatedUserDto } from '../dtos/AuthenticatedUserDto'
 import type { LoginRequestDto } from '../dtos/LoginRequestDto'
 
-export interface AuthRepository {
+export interface AuthRepositoryContract {
   /** Starts an authenticated session. Rejects with an ApiError (e.g. 422, 429). */
   login(request: LoginRequestDto): Promise<AuthenticatedUserDto>
 

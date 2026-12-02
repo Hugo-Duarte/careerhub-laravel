@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { demoUser, invalidCredentialsResponse } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { ApiError } from '../../../shared/api/client'
-import { HttpAuthRepository } from './HttpAuthRepository'
+import { AuthRepository } from './AuthRepository'
 
-const repository = new HttpAuthRepository()
+const repository = new AuthRepository()
 
-describe('HttpAuthRepository.login', () => {
+describe('AuthRepository.login', () => {
   it('fetches the CSRF cookie first, then posts the credentials with the XSRF token', async () => {
     const calls: string[] = []
     let loginRequest: Request | undefined
@@ -66,7 +66,7 @@ describe('HttpAuthRepository.login', () => {
   })
 })
 
-describe('HttpAuthRepository.getCurrentUser', () => {
+describe('AuthRepository.getCurrentUser', () => {
   it('returns the user from the data envelope', async () => {
     server.use(http.get('/api/user', () => HttpResponse.json({ data: demoUser })))
 
@@ -86,7 +86,7 @@ describe('HttpAuthRepository.getCurrentUser', () => {
   })
 })
 
-describe('HttpAuthRepository.logout', () => {
+describe('AuthRepository.logout', () => {
   it('posts to the logout endpoint', async () => {
     let called = false
     server.use(

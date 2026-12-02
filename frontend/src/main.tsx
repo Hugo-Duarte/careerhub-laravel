@@ -4,7 +4,7 @@ import { RouterProvider } from 'react-router/dom'
 import { AppProviders } from './app/AppProviders'
 import { createQueryClient } from './app/queryClient'
 import { router } from './app/router'
-import { HttpAuthRepository } from './features/auth/repositories/HttpAuthRepository'
+import { AuthRepository } from './features/auth/repositories/AuthRepository'
 import './index.css'
 
 const rootElement = document.getElementById('root')
@@ -14,7 +14,7 @@ if (rootElement === null) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <AppProviders queryClient={createQueryClient()} authRepository={new HttpAuthRepository()}>
+    <AppProviders queryClient={createQueryClient()} authRepository={new AuthRepository()}>
       <RouterProvider router={router} />
     </AppProviders>
   </StrictMode>,

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Infrastructure\Auth;
 
-use App\Application\Auth\Contracts\Authenticator;
+use App\Application\Auth\Contracts\AuthenticatorContract;
 use App\Application\Auth\DTOs\LoginCredentials;
-use App\Infrastructure\Auth\SessionAuthenticator;
+use App\Infrastructure\Auth\Authenticator;
 use App\Infrastructure\Persistence\Users\Models\User;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-final class SessionAuthenticatorTest extends TestCase
+final class AuthenticatorTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -36,9 +36,9 @@ final class SessionAuthenticatorTest extends TestCase
     }
 
     #[Test]
-    public function theContainerResolvesTheSessionAuthenticator(): void
+    public function theContainerResolvesTheAuthenticator(): void
     {
-        self::assertInstanceOf(SessionAuthenticator::class, $this->app->make(Authenticator::class));
+        self::assertInstanceOf(Authenticator::class, $this->app->make(AuthenticatorContract::class));
     }
 
     #[Test]
@@ -83,8 +83,8 @@ final class SessionAuthenticatorTest extends TestCase
         self::assertNotSame($tokenBefore, $this->session->token());
     }
 
-    private function authenticator(): Authenticator
+    private function authenticator(): AuthenticatorContract
     {
-        return $this->app->make(Authenticator::class);
+        return $this->app->make(AuthenticatorContract::class);
     }
 }

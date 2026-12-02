@@ -1,10 +1,10 @@
 import { createContext, useContext } from 'react'
-import type { AuthRepository } from '../contracts/AuthRepository'
+import type { AuthRepositoryContract } from '../contracts/AuthRepositoryContract'
 
 /** Dependency seam: the implementation is provided by the app composition root. */
-export const AuthRepositoryContext = createContext<AuthRepository | null>(null)
+export const AuthRepositoryContext = createContext<AuthRepositoryContract | null>(null)
 
-export function useAuthRepository(): AuthRepository {
+export function useAuthRepository(): AuthRepositoryContract {
   const repository = useContext(AuthRepositoryContext)
   if (repository === null) {
     throw new Error('useAuthRepository must be used inside an AuthRepositoryContext provider.')

@@ -7,7 +7,7 @@ namespace App\Application\Health;
 final readonly class CheckSystemHealth
 {
     public function __construct(
-        private DatabaseHealthProbe $database,
+        private DatabaseHealthProbeContract $database,
     ) {}
 
     public function execute(): SystemHealth

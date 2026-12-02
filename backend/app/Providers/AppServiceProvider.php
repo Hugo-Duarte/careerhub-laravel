@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Application\Auth\Contracts\Authenticator;
-use App\Application\Health\DatabaseHealthProbe;
-use App\Infrastructure\Auth\SessionAuthenticator;
+use App\Application\Auth\Contracts\AuthenticatorContract;
+use App\Application\Health\DatabaseHealthProbeContract;
+use App\Infrastructure\Auth\Authenticator;
 use App\Infrastructure\Configuration\ProductionConfigurationGuard;
 use App\Infrastructure\Configuration\UnsafeProductionConfigurationException;
-use App\Infrastructure\Persistence\ConnectionDatabaseHealthProbe;
+use App\Infrastructure\Persistence\DatabaseHealthProbe;
 use App\Infrastructure\Persistence\TestDatabaseGuard;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
@@ -43,9 +43,9 @@ class AppServiceProvider extends ServiceProvider
         $this->guardTestDatabase();
         $this->guardProductionConfiguration();
 
-        $this->app->bind(DatabaseHealthProbe::class, ConnectionDatabaseHealthProbe::class);
+        $this->app->bind(DatabaseHealthProbeContract::class, DatabaseHealthProbe::class);
 
-        $this->app->bind(Authenticator::class, function (Application $app): Authenticator {
+        $this->app->bind(AuthenticatorContract::class, function (Application $app): AuthenticatorContract {
             $guard = $app->make(AuthFactory::class)->guard('web');
 
             if (! $guard instanceof StatefulGuard) {
@@ -55,7 +55,7 @@ class AppServiceProvider extends ServiceProvider
             /** @var Session $session */
             $session = $app->make('session.store');
 
-            return new SessionAuthenticator($guard, $session);
+            return new Authenticator($guard, $session);
         });
     }
 

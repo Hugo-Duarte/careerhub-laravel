@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Auth;
 
-use App\Application\Auth\Contracts\Authenticator;
+use App\Application\Auth\Contracts\AuthenticatorContract;
 use App\Application\Auth\DTOs\AuthenticatedUser;
 use App\Application\Auth\DTOs\LoginCredentials;
 use App\Infrastructure\Persistence\Users\Mappers\UserMapper;
@@ -19,7 +19,7 @@ use LogicException;
  * authentication. Regenerates the session on login (session fixation) and
  * invalidates it, including the CSRF token, on logout.
  */
-final readonly class SessionAuthenticator implements Authenticator
+final readonly class Authenticator implements AuthenticatorContract
 {
     public function __construct(
         private StatefulGuard $guard,

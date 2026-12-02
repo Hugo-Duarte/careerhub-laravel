@@ -1,5 +1,5 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
-import type { AuthRepository } from '../contracts/AuthRepository'
+import type { AuthRepositoryContract } from '../contracts/AuthRepositoryContract'
 import type {
   AuthenticatedUserDto,
   AuthenticatedUserResponseDto,
@@ -28,7 +28,7 @@ function toUser(body: unknown, status: number): AuthenticatedUserDto {
 }
 
 /** Sanctum SPA cookie authentication over the same-origin /api and /sanctum proxy. */
-export class HttpAuthRepository implements AuthRepository {
+export class AuthRepository implements AuthRepositoryContract {
   async login(request: LoginRequestDto): Promise<AuthenticatedUserDto> {
     // Initialise the session and the XSRF-TOKEN cookie before the state-changing request.
     await apiRequest('/sanctum/csrf-cookie')

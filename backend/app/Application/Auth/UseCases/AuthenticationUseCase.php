@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Auth\UseCases;
 
-use App\Application\Auth\Contracts\Authenticator;
+use App\Application\Auth\Contracts\AuthenticatorContract;
 use App\Application\Auth\DTOs\AuthenticatedUser;
 use App\Application\Auth\DTOs\LoginCredentials;
 use App\Application\Auth\Exceptions\InvalidCredentials;
@@ -12,7 +12,7 @@ use App\Application\Auth\Exceptions\InvalidCredentials;
 final readonly class AuthenticationUseCase
 {
     public function __construct(
-        private Authenticator $authenticator,
+        private AuthenticatorContract $authenticator,
     ) {}
 
     /**

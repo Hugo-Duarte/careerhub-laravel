@@ -48,6 +48,8 @@ Both applications have independent dependencies, builds and tests. Preserve lock
 
 Source-code dependencies point inwards: Presentation → Application → Domain; Infrastructure implements inward-defined contracts. Runtime calls may reach infrastructure through those contracts. The domain never imports infrastructure.
 
+Naming: a contract is suffixed `Contract` and its production implementation takes the plain name, without a technology prefix (`ProfessionalProfileRepository implements ProfessionalProfileRepositoryContract`). The namespace shows the technology. Test doubles keep a descriptive prefix (`InMemory…`, `Fake…`). The same convention applies to frontend contracts and repositories. It supersedes the `ConnectionDatabaseHealthProbe` example in ADR 0003.
+
 ### Organisation
 
 Group related classes by business capability within each layer when useful. Example for a vacancy feature (illustrative names):
