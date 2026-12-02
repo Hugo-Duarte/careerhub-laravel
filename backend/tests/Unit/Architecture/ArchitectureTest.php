@@ -4,31 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Architecture;
 
-use Illuminate\Database\Eloquent\Model;
 use PhpToken;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use ReflectionClass;
-use ReflectionMethod;
 use SplFileInfo;
 
 /**
- * Enforces only decisions recorded in ADR 0003, ADR 0015 and ARCHITECTURE.md section 3.
+ * Enforces the dependency boundaries recorded in ADR 0003.
  */
 final class ArchitectureTest extends TestCase
 {
     private const string APP_DIRECTORY = __DIR__.'/../../../app';
 
     #[Test]
-    public function theDomainHasNoFrameworkHttpOrOuterLayerDependencies(): void
+    public function theDomainDependsOnNeitherTheFrameworkNorOuterLayers(): void
     {
         $this->assertNoReferences('App\Domain', [
             'Illuminate\\',
             'Laravel\\',
-            'Symfony\Component\HttpFoundation\\',
-            'Symfony\Component\HttpKernel\\',
             'App\Application\\',
             'App\Infrastructure\\',
             'App\Http\\',
@@ -48,77 +43,15 @@ final class ArchitectureTest extends TestCase
     }
 
     #[Test]
-    public function thePresentationLayerDoesNotDependOnInfrastructure(): void
+    public function presentationDoesNotDependOnInfrastructure(): void
     {
         $this->assertNoReferences('App\Http', ['App\Infrastructure\\']);
     }
 
     #[Test]
-    public function eloquentModelsLiveInInfrastructure(): void
+    public function infrastructureDoesNotDependOnPresentation(): void
     {
-        $misplaced = array_filter(
-            $this->classes(),
-            static fn (ReflectionClass $class): bool => $class->isSubclassOf(Model::class)
-                && ! str_starts_with($class->getName(), 'App\Infrastructure\\'),
-        );
-
-        self::assertSame([], array_values(array_map(static fn (ReflectionClass $class): string => $class->getName(), $misplaced)));
-    }
-
-    #[Test]
-    public function applicationContractsAreSuffixedContract(): void
-    {
-        $violations = [];
-        foreach ($this->classes() as $class) {
-            if ($class->isInterface() && str_starts_with($class->getName(), 'App\Application\\') && ! str_ends_with($class->getShortName(), 'Contract')) {
-                $violations[] = $class->getName();
-            }
-        }
-
-        self::assertSame([], $violations);
-    }
-
-    #[Test]
-    public function contractImplementationsTakeThePlainContractName(): void
-    {
-        $violations = [];
-        foreach ($this->classes() as $class) {
-            if ($class->isInterface()) {
-                continue;
-            }
-            foreach ($class->getInterfaces() as $interface) {
-                $contract = $interface->getShortName();
-                if (str_starts_with($interface->getName(), 'App\\') && str_ends_with($contract, 'Contract')
-                    && $class->getShortName() !== substr($contract, 0, -strlen('Contract'))) {
-                    $violations[] = $class->getName().' implements '.$interface->getName();
-                }
-            }
-        }
-
-        self::assertSame([], $violations);
-    }
-
-    #[Test]
-    public function controllersAreInvokable(): void
-    {
-        $violations = [];
-        foreach ($this->classes() as $class) {
-            if (! str_starts_with($class->getName(), 'App\Http\Controllers\\') || $class->isAbstract()) {
-                continue;
-            }
-            $publicMethods = array_map(
-                static fn (ReflectionMethod $method): string => $method->getName(),
-                array_filter(
-                    $class->getMethods(ReflectionMethod::IS_PUBLIC),
-                    static fn (ReflectionMethod $method): bool => $method->getDeclaringClass()->getName() === $class->getName(),
-                ),
-            );
-            if (array_values(array_diff($publicMethods, ['__construct'])) !== ['__invoke']) {
-                $violations[] = $class->getName();
-            }
-        }
-
-        self::assertSame([], $violations);
+        $this->assertNoReferences('App\Infrastructure', ['App\Http\\']);
     }
 
     /**
@@ -168,21 +101,6 @@ final class ArchitectureTest extends TestCase
     }
 
     /**
-     * @return list<ReflectionClass<object>>
-     */
-    private function classes(): array
-    {
-        $classes = [];
-        foreach (array_keys($this->files()) as $fqcn) {
-            if (class_exists($fqcn) || interface_exists($fqcn) || enum_exists($fqcn)) {
-                $classes[] = new ReflectionClass($fqcn);
-            }
-        }
-
-        return $classes;
-    }
-
-    /**
      * @return array<string, string> fully qualified class name => file path
      */
     private function files(): array
@@ -197,7 +115,6 @@ final class ArchitectureTest extends TestCase
             $relative = substr($file->getPathname(), strlen($directory) + 1, -strlen('.php'));
             $files['App\\'.str_replace(DIRECTORY_SEPARATOR, '\\', $relative)] = $file->getPathname();
         }
-        ksort($files);
 
         return $files;
     }

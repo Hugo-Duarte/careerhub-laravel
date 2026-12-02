@@ -65,12 +65,13 @@
 
 ## Agent workflow
 
-- The engineering owner is the final decision authority. Document authority, the ADR lifecycle and protected assets are defined in ADR 0016.
-- Read `docs/ARCHITECTURE.md` and the applicable ADRs before planning; name the applicable ADRs in every plan.
+- The engineering owner is the final decision authority. Document authority, the ADR lifecycle and when an ADR is needed are defined in ADR 0016.
+- Read `docs/ARCHITECTURE.md` before planning; name the applicable ADRs in plans where any apply.
 - Propose a concise implementation plan and acceptance criteria before making changes.
 - Obtain approval before implementation, architectural changes, new dependencies, security-sensitive configuration changes or scope expansion.
 - Never deviate from or reinterpret an accepted decision silently; raise the conflict and propose a new or superseding ADR.
-- Change protected assets only with explicit approval of the specific change. Never circumvent an approval requirement through shell commands, scripts, alternative tools or indirect changes.
+- Protected changes require explicit approval, whether or not a tool prompts for confirmation: accepted ADRs and architectural decisions, security controls (authentication, session, CSRF and CORS, rate limiting, configuration guards, cache control), CI workflows and quality-gate configuration, agent configuration (`CLAUDE.md`, `.claude/settings.json`) and new dependencies. Approval of a plan that identifies a protected change approves that change.
+- Never circumvent an approval requirement through shell commands, scripts, alternative tools or indirect changes.
 - Work on a `feature/…` or `fix/…` branch, never directly on `main`.
 - Preserve existing changes. Avoid unrelated refactoring.
 - Do not commit, push, merge, deploy, create external resources or perform destructive operations without approval.
@@ -78,7 +79,7 @@
 
 ## Definition of done
 
-- Acceptance criteria addressed; the actual changes checked against the applicable ADRs, with the result reported.
+- Acceptance criteria addressed; where ADRs apply, the actual changes checked against them, with the result reported.
 - Relevant tests and quality checks executed.
 - Documentation updated where necessary.
 - Changes, verification results, limitations and blockers reported.

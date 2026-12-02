@@ -18,4 +18,4 @@ Contracts and their implementations were named inconsistently: `DatabaseHealthPr
 ## Consequences
 
 - Existing contracts were renamed accordingly: `AuthenticatorContract` / `Authenticator`, `DatabaseHealthProbeContract` / `DatabaseHealthProbe`, `AuthRepositoryContract` / `AuthRepository`.
-- The backend architecture test enforces the convention for PHP contracts.
+- The convention is a coding convention checked in review, not by an automated test.

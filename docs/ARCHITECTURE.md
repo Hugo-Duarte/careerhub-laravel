@@ -165,8 +165,8 @@ Include relevant negative, authorisation and failure cases alongside each featur
 
 Keep credentials and real CV/personal data out of source control and logs. Use synthetic demo data; treat vacancy text and provider responses as untrusted input. No scraping, email sending, automated applications, multi-tenancy or scheduled jobs in the MVP.
 
-The engineering owner decides. Which changes need an ADR, the protected assets that need explicit approval, the handling of external content and the compliance checks are defined in ADR 0016. Do not refactor unrelated code merely to match an illustrative folder tree. This document does not authorise implementation, commits or changes to approved dependencies.
+The engineering owner decides. Which changes need an ADR, the handling of external content and the compliance checks are defined in ADR 0016; changes that need explicit approval are listed in `CLAUDE.md`. Do not refactor unrelated code merely to match an illustrative folder tree. This document does not authorise implementation, commits or changes to approved dependencies.
 
 ## 9. Decision references
 
-`docs/adr/README.md` lists every decision with its status, amendments and supersessions. Identify the ADRs that apply to a change before planning it, and raise any inconsistency with the owner before changing an accepted decision (ADR 0016).
+`docs/adr/README.md` lists every decision with its status, amendments and supersessions. Identify any ADRs that apply to a change before planning it, and raise any inconsistency with the owner before changing an accepted decision (ADR 0016).

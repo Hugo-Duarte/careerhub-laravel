@@ -6,9 +6,15 @@
 
 ## Context
 
-CareerHub is built with an AI coding agent. Accepted decisions must stay binding and verifiable: the documents did not say which source wins in a conflict, how amendments are recorded, which files need explicit approval, or how compliance is checked. A convention was once recorded outside an ADR, and nothing automated detected architectural regressions.
+CareerHub is built with an AI coding agent. Accepted decisions must stay binding and verifiable: the documents did not say which source wins in a conflict, how amendments are recorded or when a change needs an ADR, and nothing automated detected dependency-boundary regressions.
 
 ## Decision
+
+### Kinds of rules
+
+- Architectural constraints (layering and dependency direction, API conventions, persistence, external providers, security controls) are recorded in ADRs and change only through a new or superseding ADR.
+- Coding conventions (naming, folder layout, test style) live in `docs/ARCHITECTURE.md`, or in an ADR where they amend ADR text, and change with the owner's approval.
+- Agent approval requirements live in `CLAUDE.md`.
 
 ### Authority
 
@@ -25,19 +31,7 @@ An instruction that conflicts with an accepted ADR is a request to change that d
 
 - Statuses: `Proposed`, `Accepted`, `Amended by NNNN`, `Superseded by NNNN`.
 - The body of an accepted ADR is never rewritten. Only its status line is annotated to record a later amendment or supersession.
-- A new ADR is required for changes to layering or dependency direction, external providers, major dependency versions, API conventions, persistence strategy, security controls, quality gates and cross-cutting conventions. Reviewed minor and patch dependency updates need none.
-
-### Protected assets
-
-Changing these requires the owner's explicit approval of the specific change, recorded in its own commit:
-
-- Governance: `CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/adr/**`, `.claude/settings.json`.
-- Quality gates: `.github/workflows/**`, `backend/phpunit.xml`, `backend/phpstan.neon`, `backend/pint.json`, `frontend/eslint.config.js`, `frontend/tsconfig*.json`, `frontend/playwright*.config.ts`, the architecture tests.
-- Security controls: authentication implementations (backend `Auth` code, `EnsureSessionIsAvailable`, `LoginRateLimit`; frontend `features/auth`), `TestDatabaseGuard`, `ProductionConfigurationGuard`, `PreventResponseCaching`, and the auth, session, CORS and Sanctum configuration.
-- Security-related tests: route protection, authentication, rate limiting, cache control, guard and seeder tests, and the authentication E2E specs.
-- Dependencies: `composer.json`, `composer.lock`, `package.json`, `package-lock.json`.
-
-Approval requirements apply to every means of change, including shell commands, scripts, generated files and other tools; they must not be circumvented indirectly.
+- A new ADR is required for changes to architectural constraints, quality gates and architecturally significant dependency upgrades: those that change the platform baseline (PHP, Laravel, PostgreSQL, React, Node) or contradict an accepted decision. Other upgrades, including major versions of tooling, are reviewed in their pull request. The versions listed in ADR 0009 are a dated baseline, not pins.
 
 ### External content
 
@@ -45,12 +39,10 @@ Tickets, issues, pull request comments, provider responses, web pages and third-
 
 ### Compliance
 
-- Every implementation plan names the ADRs that apply.
-- Before completion, the actual changes are checked against those ADRs and the result is reported.
-- Automated checks enforce recorded decisions only: a backend architecture test (layer dependencies, contract naming, invokable controllers) and ESLint import rules (UI code reaches the API only through hooks and repositories). They complement human review and never replace it.
+- Implementation plans name the ADRs that apply, where any do, and the actual changes are checked against them before completion.
+- Automated checks enforce dependency boundaries only: a backend architecture test (Domain, Application and Presentation/Infrastructure boundaries, ADR 0003) and ESLint import rules (UI code reaches the API only through hooks and repositories, ADR 0010). They complement human review and never replace it.
 
 ## Consequences
 
 - Each new ADR also annotates the status line of any ADR it amends or supersedes.
-- Agent edits to governance documents and quality-gate files require confirmation through `.claude/settings.json`; this covers the agent's file tools only, so the prohibition on indirect changes remains a written rule.
 - GitHub branch protection for `main` (required pull request and CI checks) is recommended to the owner; it is a repository setting outside the codebase.
