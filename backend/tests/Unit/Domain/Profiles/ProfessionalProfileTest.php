@@ -11,8 +11,10 @@ use App\Domain\Profiles\ProfessionalProfile;
 use App\Domain\Profiles\SalaryExpectation;
 use App\Domain\Profiles\Skill;
 use App\Domain\Profiles\SkillCategory;
+use App\Domain\Profiles\WorkingArrangement;
 use App\Domain\Profiles\YearMonth;
 use App\Domain\Shared\ContractType;
+use App\Domain\Shared\WorkingHours;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -35,6 +37,26 @@ final class ProfessionalProfileTest extends TestCase
         $this->expectException(InvalidProfessionalProfileException::class);
 
         new ProfessionalProfile(1, '   ', null, null, [], [], new JobPreferences);
+    }
+
+    #[Test]
+    public function aZeroIsNotBlankText(): void
+    {
+        $profile = new ProfessionalProfile(1, '0', '0', null, [], [], new JobPreferences);
+
+        self::assertSame('0', $profile->headline);
+        self::assertSame('0', $profile->currentRole);
+    }
+
+    #[Test]
+    public function numericSkillNamesAreComparedAsText(): void
+    {
+        $profile = new ProfessionalProfile(1, 'Engineer', null, null, [
+            new Skill('1', SkillCategory::Tool),
+            new Skill('1.0', SkillCategory::Tool),
+        ], [], new JobPreferences);
+
+        self::assertCount(2, $profile->skills);
     }
 
     #[Test]
@@ -125,11 +147,44 @@ final class ProfessionalProfileTest extends TestCase
     }
 
     #[Test]
-    public function preferencesRejectDuplicateEnumValues(): void
+    #[DataProvider('duplicatePreferences')]
+    public function preferencesRejectDuplicateEnumValues(callable $makePreferences): void
     {
         $this->expectException(InvalidProfessionalProfileException::class);
 
-        new JobPreferences(contractTypes: [ContractType::Permanent, ContractType::Permanent]);
+        $makePreferences();
+    }
+
+    /**
+     * @return iterable<string, array{callable(): JobPreferences}>
+     */
+    public static function duplicatePreferences(): iterable
+    {
+        yield 'contract types' => [fn () => new JobPreferences(contractTypes: [ContractType::Permanent, ContractType::Permanent])];
+        yield 'working hours' => [fn () => new JobPreferences(workingHours: [WorkingHours::FullTime, WorkingHours::FullTime])];
+        yield 'working arrangements' => [fn () => new JobPreferences(workingArrangements: [WorkingArrangement::Remote, WorkingArrangement::Remote])];
+    }
+
+    #[Test]
+    public function preferencesKeepDistinctEnumValues(): void
+    {
+        $preferences = new JobPreferences(
+            contractTypes: [ContractType::Permanent, ContractType::Contract],
+            workingHours: [WorkingHours::FullTime, WorkingHours::PartTime],
+            workingArrangements: [WorkingArrangement::Remote, WorkingArrangement::Hybrid],
+        );
+
+        self::assertSame([ContractType::Permanent, ContractType::Contract], $preferences->contractTypes);
+        self::assertSame([WorkingHours::FullTime, WorkingHours::PartTime], $preferences->workingHours);
+        self::assertSame([WorkingArrangement::Remote, WorkingArrangement::Hybrid], $preferences->workingArrangements);
+    }
+
+    #[Test]
+    public function preferencesRejectABlankTargetRole(): void
+    {
+        $this->expectException(InvalidProfessionalProfileException::class);
+
+        new JobPreferences(targetRoles: ['Engineer', '  ']);
     }
 
     #[Test]
