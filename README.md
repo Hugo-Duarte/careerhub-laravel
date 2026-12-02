@@ -16,7 +16,8 @@ A personal job-search assistant built as a portfolio project: a Laravel REST API
 
 **Planned (current MVP):**
 
-- Job search via the Reed API
+- Professional profiles
+- Job search via the Reed API for MVP, additional APIs after
 - Saved and manually added vacancies
 - Deterministic suitability checks (pass / fail / unknown)
 - Application tracking
