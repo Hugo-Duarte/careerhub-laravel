@@ -1,6 +1,6 @@
 # 0003. Clean Architecture layering in the backend
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR 0015](0015-contract-and-implementation-naming.md) (contract and implementation names)
 - Date: 2026-12-01
 
 ## Context
