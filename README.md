@@ -1,11 +1,29 @@
 # CareerHub
 
-Personal job-search assistant (MVP). Laravel REST API in `backend/`, React + TypeScript SPA in `frontend/`, PostgreSQL 18 + pgvector in Docker. The application architecture is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); individual decisions are recorded in [`docs/adr/`](docs/adr/README.md).
+CareerHub is an independent, work-in-progress portfolio project: a personal job-search assistant built to demonstrate full-stack software engineering, responsible AI-assisted delivery and, in later iterations, AI application engineering.
+
+## Current status
+
+- Implemented: Laravel REST API and React SPA foundation, seeded-account Sanctum authentication, protected routes, PostgreSQL integration, automated tests and GitHub Actions.
+- Planned: professional profiles, Reed job search, saved and manual vacancies, deterministic suitability checks and application tracking.
+- Deferred: LLM assessments, embeddings, retrieval-augmented generation (RAG) and bounded tool calling. No AI-powered product features are implemented yet.
+
+## Architecture and engineering approach
+
+The backend follows Clean Architecture with invokable controllers, application use cases, DTOs, repository contracts and infrastructure adapters. The frontend uses React, TypeScript, Tailwind CSS, React Router and TanStack React Query, with feature-based organisation, typed API DTOs and repository interfaces. PostgreSQL 18 runs locally in Docker, with pgvector available for future retrieval work.
+
+Claude Code assists with planning, implementation and testing. Architectural decisions, acceptance criteria, code review and approval remain the engineering owner's responsibility.
+
+See [application architecture](docs/ARCHITECTURE.md) and [architecture decision records](docs/adr/README.md) for details.
+
+## Data and external services
+
+Use synthetic data for demonstrations and automated tests. Never commit personal CVs, credentials or real job-provider response fixtures. Reed integration is planned; use your own authorised API credentials and verify applicable storage, redistribution and service terms before using live data. CareerHub is independent of Reed and is not an official Reed product.
 
 ## Prerequisites
 
 - PHP 8.4 with `pdo_pgsql`, Composer 2
-- Node.js 24+ (developed on 26) and npm
+- Node.js 26 (development and CI baseline) and npm
 - Docker Desktop (for PostgreSQL)
 
 ## Setup
@@ -60,3 +78,7 @@ If a run reports cached configuration, run `php artisan config:clear`.
 ## CI
 
 GitHub Actions workflows in `.github/workflows/`: `backend.yml` (Pint, Larastan, PHPUnit on PostgreSQL), `frontend.yml` (lint, format, type check, Vitest, build, mocked Playwright) and `e2e.yml` (Playwright against real Laravel + PostgreSQL). No secrets are used and no external services are called.
+
+## Licence
+
+CareerHub's own source code is available under the [MIT licence](LICENSE). Third-party dependencies and external services retain their own licences and terms; this licence does not grant rights to third-party vacancy data or branding.
