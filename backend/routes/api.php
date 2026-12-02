@@ -4,10 +4,13 @@ use App\Http\Controllers\Auth\CurrentUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Jobs\SearchJobsController;
+use App\Http\Controllers\Jobs\ShowJobController;
 use App\Http\Controllers\Profiles\CreateProfessionalProfileController;
 use App\Http\Controllers\Profiles\ShowProfessionalProfileController;
 use App\Http\Controllers\Profiles\UpdateProfessionalProfileController;
 use App\Http\Middleware\EnsureSessionIsAvailable;
+use App\Http\RateLimiting\JobSearchRateLimit;
 use Illuminate\Support\Facades\Route;
 
 // Public endpoints. Keep this list in sync with the allowlist in
@@ -26,4 +29,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/profile', ShowProfessionalProfileController::class)->name('api.profile.show');
     Route::post('/profile', CreateProfessionalProfileController::class)->name('api.profile.create');
     Route::put('/profile', UpdateProfessionalProfileController::class)->name('api.profile.update');
+
+    Route::middleware('throttle:'.JobSearchRateLimit::NAME)->group(function (): void {
+        Route::get('/jobs', SearchJobsController::class)->name('api.jobs.search');
+        Route::get('/jobs/{jobId}', ShowJobController::class)
+            ->where('jobId', '[A-Za-z0-9-]{1,64}')
+            ->name('api.jobs.show');
+    });
 });

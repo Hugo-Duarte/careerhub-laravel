@@ -1,5 +1,8 @@
 <?php
 
+use App\Application\Jobs\Exceptions\InvalidJobProviderResponseException;
+use App\Application\Jobs\Exceptions\JobProviderException;
+use App\Application\Jobs\Exceptions\JobProviderRateLimitedException;
 use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Http\Middleware\PreventResponseCaching;
 use Illuminate\Foundation\Application;
@@ -36,4 +39,24 @@ return Application::configure(basePath: dirname(__DIR__))
             ['message' => $exception->getMessage()],
             Response::HTTP_UNPROCESSABLE_ENTITY,
         ));
+
+        // The provider adapter logs the failure without request details; the
+        // client only learns that job search is unavailable.
+        $exceptions->dontReport(JobProviderException::class);
+        $exceptions->render(function (JobProviderException $exception): JsonResponse {
+            if ($exception instanceof InvalidJobProviderResponseException) {
+                return new JsonResponse(
+                    ['message' => 'The job search provider returned an unexpected response.'],
+                    Response::HTTP_BAD_GATEWAY,
+                );
+            }
+
+            $retryAfter = $exception instanceof JobProviderRateLimitedException ? $exception->retryAfterSeconds : null;
+
+            return new JsonResponse(
+                ['message' => 'Job search is temporarily unavailable.'],
+                Response::HTTP_SERVICE_UNAVAILABLE,
+                $retryAfter === null ? [] : ['Retry-After' => (string) $retryAfter],
+            );
+        });
     })->create();

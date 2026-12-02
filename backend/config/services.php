@@ -28,6 +28,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'reed' => [
+        'key' => env('REED_API_KEY'),
+        // Honoured only in the testing environment, for a loopback stub server.
+        'base_url' => env('REED_API_BASE_URL'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
