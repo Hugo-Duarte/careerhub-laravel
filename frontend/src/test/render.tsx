@@ -7,6 +7,8 @@ import { createQueryClient } from '../app/queryClient'
 import { routes } from '../app/router'
 import type { AuthRepositoryContract } from '../features/auth/contracts/AuthRepositoryContract'
 import { AuthRepository } from '../features/auth/repositories/AuthRepository'
+import type { ProfileRepositoryContract } from '../features/profile/contracts/ProfileRepositoryContract'
+import { ProfileRepository } from '../features/profile/repositories/ProfileRepository'
 
 function testQueryClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -19,6 +21,7 @@ export function renderWithQueryClient(ui: ReactElement) {
 interface RenderRouteOptions {
   routes?: RouteObject[]
   authRepository?: AuthRepositoryContract
+  profileRepository?: ProfileRepositoryContract
   queryClient?: QueryClient
 }
 
@@ -33,6 +36,7 @@ export function renderRoute(path: string, options: RenderRouteOptions = {}) {
     <AppProviders
       queryClient={queryClient}
       authRepository={options.authRepository ?? new AuthRepository()}
+      profileRepository={options.profileRepository ?? new ProfileRepository()}
     >
       <RouterProvider router={router} />
     </AppProviders>,

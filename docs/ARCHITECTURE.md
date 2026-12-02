@@ -136,6 +136,7 @@ Use dedicated React Query hooks for server state and cache management; keep loca
 - All backend responses carry `Cache-Control: no-store, private`. The SPA clears cached queries and settled mutations on logout, on any 401 and before a new login, and does not retain the login password in the mutation cache (ADR 0012).
 - In production the backend refuses to boot unless debug is off, the session cookie is `Secure` and `HttpOnly` and `APP_URL` uses https (ADR 0012). This does not enforce HTTPS; redirection, HSTS and trusted proxies are deployment tasks.
 - Authorise protected operations and scope persistence queries to the authenticated owner. Do not trust client-provided ownership identifiers. Do not leak sensitive errors.
+- Professional profile (ADR 0013): `GET /api/profile` (404 when none exists), `POST /api/profile` (201, 409 when one exists) and `PUT /api/profile` (full replacement, 404 when none exists), all scoped to the authenticated user with no profile id in the URL.
 - Health probe: `GET /api/health` returns 200 when healthy and 503 when the database is unavailable, without internal error details.
 - Resource responses use Laravel's default `data` envelope and errors use Laravel's standard JSON error responses (ADR 0011). API versioning, pagination, money/date representations and registration policy must be settled when needed; do not invent requirements.
 
@@ -168,4 +169,4 @@ Significant architectural changes require engineering-owner approval and a new o
 
 ## 9. Decision references
 
-Consult `docs/adr/README.md` (or the existing ADR index) and relevant records: 0002 API-only backend, 0003 Clean Architecture, 0004 PostgreSQL/pgvector, 0005 test isolation, 0006 Sanctum, 0007 frontend stack, 0008 testing/CI, 0009 dependencies/lockfiles, 0010 frontend feature-based architecture (supersedes only the frontend directory conventions of 0007 and the API client location in 0006), 0011 MVP authentication, 0012 production configuration guard and private response handling. Reconcile any inconsistencies with the owner before changing an accepted decision.
+Consult `docs/adr/README.md` (or the existing ADR index) and relevant records: 0002 API-only backend, 0003 Clean Architecture, 0004 PostgreSQL/pgvector, 0005 test isolation, 0006 Sanctum, 0007 frontend stack, 0008 testing/CI, 0009 dependencies/lockfiles, 0010 frontend feature-based architecture (supersedes only the frontend directory conventions of 0007 and the API client location in 0006), 0011 MVP authentication, 0012 production configuration guard and private response handling, 0013 professional profile. Reconcile any inconsistencies with the owner before changing an accepted decision.

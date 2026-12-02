@@ -4,6 +4,9 @@ use App\Http\Controllers\Auth\CurrentUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Profiles\CreateProfessionalProfileController;
+use App\Http\Controllers\Profiles\ShowProfessionalProfileController;
+use App\Http\Controllers\Profiles\UpdateProfessionalProfileController;
 use App\Http\Middleware\EnsureSessionIsAvailable;
 use Illuminate\Support\Facades\Route;
 
@@ -19,4 +22,8 @@ Route::post('/auth/login', LoginController::class)
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/auth/logout', LogoutController::class)->name('api.auth.logout');
     Route::get('/user', CurrentUserController::class)->name('api.user');
+
+    Route::get('/profile', ShowProfessionalProfileController::class)->name('api.profile.show');
+    Route::post('/profile', CreateProfessionalProfileController::class)->name('api.profile.create');
+    Route::put('/profile', UpdateProfessionalProfileController::class)->name('api.profile.update');
 });

@@ -5,6 +5,7 @@ import { AppProviders } from './app/AppProviders'
 import { createQueryClient } from './app/queryClient'
 import { router } from './app/router'
 import { AuthRepository } from './features/auth/repositories/AuthRepository'
+import { ProfileRepository } from './features/profile/repositories/ProfileRepository'
 import './index.css'
 
 const rootElement = document.getElementById('root')
@@ -14,7 +15,11 @@ if (rootElement === null) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <AppProviders queryClient={createQueryClient()} authRepository={new AuthRepository()}>
+    <AppProviders
+      queryClient={createQueryClient()}
+      authRepository={new AuthRepository()}
+      profileRepository={new ProfileRepository()}
+    >
       <RouterProvider router={router} />
     </AppProviders>
   </StrictMode>,

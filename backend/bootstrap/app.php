@@ -1,10 +1,13 @@
 <?php
 
+use App\Domain\Profiles\InvalidProfessionalProfile;
 use App\Http\Middleware\PreventResponseCaching;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -28,4 +31,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(fn (InvalidProfessionalProfile $exception) => new JsonResponse(
+            ['message' => $exception->getMessage()],
+            Response::HTTP_UNPROCESSABLE_ENTITY,
+        ));
     })->create();

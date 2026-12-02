@@ -2,7 +2,7 @@
 
 A personal job-search assistant built as a portfolio project: a Laravel REST API and an independent React single-page application. It demonstrates full-stack engineering and a responsible, AI-assisted development workflow.
 
-> **Status:** work in progress. The foundation and authentication are complete; job-search features are next.
+> **Status:** work in progress. The foundation, authentication and professional profiles are complete; job-search features are next.
 
 ## Features
 
@@ -10,12 +10,12 @@ A personal job-search assistant built as a portfolio project: a Laravel REST API
 
 - Laravel REST API and React SPA foundation, with a health endpoint (`GET /api/health`)
 - Sanctum SPA cookie authentication for a seeded demo account: protected routes, login rate limiting, no public registration
+- Professional profiles: headline, skills, employment history and job preferences, created and edited in the SPA
 - PostgreSQL 18 in Docker, with an isolated and guarded test database
 - Automated tests (PHPUnit, Vitest, Playwright) and GitHub Actions CI
 
 **Planned (current MVP):**
 
-- Professional profiles
 - Job search via the Reed API
 - Saved and manually added vacancies
 - Deterministic suitability checks (pass / fail / unknown)
@@ -75,6 +75,7 @@ php artisan key:generate
 php artisan migrate
 # Set DEMO_USER_NAME, DEMO_USER_EMAIL and DEMO_USER_PASSWORD (12+ characters) in backend/.env, then:
 php artisan db:seed --class=DemoUserSeeder   # local/testing environments only
+php artisan db:seed --class=DemoProfileSeeder  # optional fictional profile for the demo user
 php artisan serve                 # http://127.0.0.1:8000
 
 # 3. Frontend (second terminal)
