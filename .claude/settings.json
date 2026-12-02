@@ -9,6 +9,22 @@
       "Edit(**/.env.*)",
       "Edit(!**/.env.example)",
       "Edit(!**/.env.testing.example)"
+    ],
+    "ask": [
+      "Edit(**/CLAUDE.md)",
+      "Edit(**/.claude/settings.json)",
+      "Edit(**/.github/workflows/**)",
+      "Edit(**/backend/phpunit.xml)",
+      "Edit(**/backend/phpstan.neon)",
+      "Edit(**/backend/app/Infrastructure/Auth/**)",
+      "Edit(**/backend/app/Http/Middleware/**)",
+      "Edit(**/backend/app/Http/RateLimiting/**)",
+      "Edit(**/backend/app/Infrastructure/Configuration/**)",
+      "Edit(**/backend/app/Infrastructure/Persistence/TestDatabaseGuard.php)",
+      "Edit(**/backend/config/auth.php)",
+      "Edit(**/backend/config/session.php)",
+      "Edit(**/backend/config/cors.php)",
+      "Edit(**/backend/config/sanctum.php)"
     ]
   }
 }

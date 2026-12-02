@@ -1,6 +1,6 @@
 # 0011. MVP authentication
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR 0014](0014-login-rate-limit-reset-on-success.md) (login rate-limit reset) and [ADR 0015](0015-contract-and-implementation-naming.md) (contract names)
 - Date: 2026-12-01
 - Related: ADR 0003, ADR 0005, ADR 0006, ADR 0010
 

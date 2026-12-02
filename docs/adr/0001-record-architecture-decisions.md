@@ -1,6 +1,6 @@
 # 0001. Record architecture decisions
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR 0016](0016-architecture-governance-and-agent-compliance.md) (ADR lifecycle)
 - Date: 2026-12-01
 
 ## Context

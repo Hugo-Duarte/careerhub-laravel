@@ -1,6 +1,6 @@
 # 0006. Sanctum SPA cookie authentication via a same-origin dev proxy
 
-- Status: Accepted. The API client location is superseded by [ADR 0010](0010-frontend-feature-based-architecture.md); all other decisions remain in force.
+- Status: Accepted. The API client location is superseded by [ADR 0010](0010-frontend-feature-based-architecture.md); all other decisions remain in force. The scope of login, registration and protected endpoints is superseded by [ADR 0011](0011-mvp-authentication.md).
 - Date: 2026-12-01
 
 ## Context

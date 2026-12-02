@@ -2,7 +2,7 @@
 
 **Baseline:** Laravel MVP | 1 December 2026
 
-This document describes the agreed architecture and intended conventions, not a verified inventory of implemented features. Individual decisions and their rationale live in `docs/adr/`. Setup and quality commands live in `README.md`. Agent workflow and approval rules live in `CLAUDE.md`.
+This document describes the agreed architecture and intended conventions, not a verified inventory of implemented features. Individual decisions and their rationale live in `docs/adr/`. Setup and quality commands live in `README.md`. Agent workflow and approval rules live in `CLAUDE.md`. Where this document and an ADR disagree, the ADR wins; document authority is defined in ADR 0016.
 
 ## 1. System overview
 
@@ -48,7 +48,7 @@ Both applications have independent dependencies, builds and tests. Preserve lock
 
 Source-code dependencies point inwards: Presentation → Application → Domain; Infrastructure implements inward-defined contracts. Runtime calls may reach infrastructure through those contracts. The domain never imports infrastructure.
 
-Naming: a contract is suffixed `Contract` and its production implementation takes the plain name, without a technology prefix (`ProfessionalProfileRepository implements ProfessionalProfileRepositoryContract`). The namespace shows the technology. Test doubles keep a descriptive prefix (`InMemory…`, `Fake…`). The same convention applies to frontend contracts and repositories. It supersedes the `ConnectionDatabaseHealthProbe` example in ADR 0003.
+Naming follows ADR 0015: contracts take a `Contract` suffix and their production implementations the plain name (`ProfessionalProfileRepository implements ProfessionalProfileRepositoryContract`), in the backend and the frontend.
 
 ### Organisation
 
@@ -81,7 +81,7 @@ backend/app/
 - Use typed PHP, explicit return types and focused DTOs. Use cases may depend on domain objects and application contracts, not concrete infrastructure.
 - Keep external integrations behind application contracts. Map Reed payloads to internal representations before exposing them to use cases.
 - Introduce cross-repository transaction abstractions only when an actual atomic workflow requires them.
-- Retain the scaffold's infrastructure health check as implemented: the `CheckSystemHealth` use case, the `DatabaseHealthProbe` contract and its probe. Do not add a speculative domain model or further use cases to this simple infrastructure check.
+- Retain the scaffold's infrastructure health check as implemented: the `CheckSystemHealth` use case, the `DatabaseHealthProbeContract` contract and its `DatabaseHealthProbe` implementation. Do not add a speculative domain model or further use cases to this simple infrastructure check.
 
 ## 4. Frontend — feature-based architecture
 
@@ -165,8 +165,8 @@ Include relevant negative, authorisation and failure cases alongside each featur
 
 Keep credentials and real CV/personal data out of source control and logs. Use synthetic demo data; treat vacancy text and provider responses as untrusted input. No scraping, email sending, automated applications, multi-tenancy or scheduled jobs in the MVP.
 
-Significant architectural changes require engineering-owner approval and a new or superseding ADR. Do not refactor unrelated code merely to match an illustrative folder tree. This document does not authorise implementation, commits or changes to approved dependencies.
+The engineering owner decides. Which changes need an ADR, the handling of external content and the compliance checks are defined in ADR 0016; changes that need explicit approval are listed in `CLAUDE.md`. Do not refactor unrelated code merely to match an illustrative folder tree. This document does not authorise implementation, commits or changes to approved dependencies.
 
 ## 9. Decision references
 
-Consult `docs/adr/README.md` (or the existing ADR index) and relevant records: 0002 API-only backend, 0003 Clean Architecture, 0004 PostgreSQL/pgvector, 0005 test isolation, 0006 Sanctum, 0007 frontend stack, 0008 testing/CI, 0009 dependencies/lockfiles, 0010 frontend feature-based architecture (supersedes only the frontend directory conventions of 0007 and the API client location in 0006), 0011 MVP authentication, 0012 production configuration guard and private response handling, 0013 professional profile, 0014 login rate-limit reset on success. Reconcile any inconsistencies with the owner before changing an accepted decision.
+`docs/adr/README.md` lists every decision with its status, amendments and supersessions. Identify any ADRs that apply to a change before planning it, and raise any inconsistency with the owner before changing an accepted decision (ADR 0016).
