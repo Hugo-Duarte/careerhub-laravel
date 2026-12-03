@@ -4,8 +4,14 @@ use App\Http\Controllers\Auth\CurrentUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Jobs\CreateManualJobController;
+use App\Http\Controllers\Jobs\DeleteSavedJobController;
+use App\Http\Controllers\Jobs\ListSavedJobsController;
+use App\Http\Controllers\Jobs\SaveProviderJobController;
 use App\Http\Controllers\Jobs\SearchJobsController;
 use App\Http\Controllers\Jobs\ShowJobController;
+use App\Http\Controllers\Jobs\ShowSavedJobController;
+use App\Http\Controllers\Jobs\UpdateManualJobController;
 use App\Http\Controllers\Profiles\CreateProfessionalProfileController;
 use App\Http\Controllers\Profiles\ShowProfessionalProfileController;
 use App\Http\Controllers\Profiles\UpdateProfessionalProfileController;
@@ -36,5 +42,16 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/jobs/{jobId}', ShowJobController::class)
             ->where('jobId', '[A-Za-z0-9-]{1,64}')
             ->name('api.jobs.show');
+
+        Route::post('/saved-jobs/imports', SaveProviderJobController::class)->name('api.saved-jobs.import');
+    });
+
+    Route::get('/saved-jobs', ListSavedJobsController::class)->name('api.saved-jobs.index');
+    Route::post('/saved-jobs', CreateManualJobController::class)->name('api.saved-jobs.create');
+
+    Route::where(['savedJobId' => '[0-9]{1,18}'])->group(function (): void {
+        Route::get('/saved-jobs/{savedJobId}', ShowSavedJobController::class)->name('api.saved-jobs.show');
+        Route::put('/saved-jobs/{savedJobId}', UpdateManualJobController::class)->name('api.saved-jobs.update');
+        Route::delete('/saved-jobs/{savedJobId}', DeleteSavedJobController::class)->name('api.saved-jobs.delete');
     });
 });

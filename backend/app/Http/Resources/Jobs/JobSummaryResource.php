@@ -35,6 +35,7 @@ final class JobSummaryResource extends JsonResource
             'expires_on' => $job->expiresOn?->format('Y-m-d'),
             'summary' => $job->summary,
             'listing_url' => $job->listingUrl,
+            'source' => $job->source->value,
         ];
     }
 }

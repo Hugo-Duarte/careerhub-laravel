@@ -38,6 +38,7 @@ final class JobDetailResource extends JsonResource
             'working_hours' => $job->workingHours?->value,
             'listing_url' => $job->listingUrl,
             'external_application_url' => $job->externalApplicationUrl,
+            'source' => $job->source->value,
             'source_name' => $job->sourceName,
         ];
     }
