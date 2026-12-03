@@ -4,16 +4,17 @@ Architecture decision records (ADRs) capture CareerHub's significant architectur
 
 ## Decisions
 
-| ADR                                                      | Title                                    | Status   |
-| -------------------------------------------------------- | ---------------------------------------- | -------- |
-| [0001](0001-application-architecture.md)                 | Application Architecture                 | Accepted |
-| [0002](0002-laravel-first-backend-architecture.md)       | Laravel-First Backend Architecture       | Accepted |
-| [0003](0003-frontend-architecture.md)                    | Frontend Architecture                    | Accepted |
-| [0004](0004-database-and-persistence-strategy.md)        | Database and Persistence Strategy        | Accepted |
-| [0005](0005-authentication-and-security-architecture.md) | Authentication and Security Architecture | Accepted |
-| [0006](0006-testing-and-continuous-integration.md)       | Testing and Continuous Integration       | Accepted |
-| [0007](0007-professional-profile-data-architecture.md)   | Professional Profile Data Architecture   | Accepted |
-| [0008](0008-external-job-provider-integration.md)        | External Job Provider Integration        | Accepted |
+| ADR                                                      | Title                                    | Status                    |
+| -------------------------------------------------------- | ---------------------------------------- | ------------------------- |
+| [0001](0001-application-architecture.md)                 | Application Architecture                 | Accepted                  |
+| [0002](0002-laravel-first-backend-architecture.md)       | Laravel-First Backend Architecture       | Accepted                  |
+| [0003](0003-frontend-architecture.md)                    | Frontend Architecture                    | Accepted                  |
+| [0004](0004-database-and-persistence-strategy.md)        | Database and Persistence Strategy        | Accepted                  |
+| [0005](0005-authentication-and-security-architecture.md) | Authentication and Security Architecture | Accepted                  |
+| [0006](0006-testing-and-continuous-integration.md)       | Testing and Continuous Integration       | Accepted                  |
+| [0007](0007-professional-profile-data-architecture.md)   | Professional Profile Data Architecture   | Accepted                  |
+| [0008](0008-external-job-provider-integration.md)        | External Job Provider Integration        | Accepted, amended by 0009 |
+| [0009](0009-saved-and-manual-jobs.md)                    | Saved and Manual Jobs                    | Accepted                  |
 
 ### Consolidated pre-MVP baseline
 

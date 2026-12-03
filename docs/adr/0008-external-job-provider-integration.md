@@ -1,6 +1,6 @@
 # 0008. External Job Provider Integration
 
-- Status: Accepted
+- Status: Accepted; amended by [0009](0009-saved-and-manual-jobs.md) ("Storage and caching restrictions": snapshots of saved jobs)
 - Date: 2026-12-02 (consolidated pre-MVP baseline)
 - Consolidates: former ADR 0018 (2026-12-02)
 
