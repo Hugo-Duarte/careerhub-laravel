@@ -15,6 +15,7 @@ CareerHub is a personal job-search assistant: a Laravel REST API (`backend/`) an
 - Never deviate from or reinterpret an accepted decision silently; raise the conflict and propose an amending or superseding ADR. Record decisions that require an ADR in `docs/adr/` and update the relevant documentation in the same change.
 - Never circumvent an approval requirement through shell commands, scripts, alternative tools or indirect changes.
 - Work on a `feature/…` or `fix/…` branch, never directly on `main`. Implement in incremental stages; where a plan defines stages, present each stage's changes and verification results for human review, and wait for approval before the next stage.
+- Choose the simplest solution that satisfies the ADRs; add an abstraction only for a present need (ADR 0010).
 - Preserve existing changes and avoid unrelated refactoring. Follow approved dependency versions and retain lockfiles.
 - Do not commit, push, merge, deploy, create external resources or perform destructive operations without approval.
 
