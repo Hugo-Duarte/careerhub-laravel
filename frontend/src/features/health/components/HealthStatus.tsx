@@ -17,18 +17,18 @@ export function HealthStatus() {
     )
   }
 
-  const healthy = data.status === 'ok'
+  const isHealthy = data.status === 'ok'
 
   return (
     <dl
       role="status"
       aria-label="API health"
       className={`grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded border p-4 ${
-        healthy ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50'
+        isHealthy ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50'
       }`}
     >
       <dt className="font-medium">API</dt>
-      <dd>{healthy ? 'ok' : 'degraded'}</dd>
+      <dd>{isHealthy ? 'ok' : 'degraded'}</dd>
       <dt className="font-medium">Database</dt>
       <dd>{data.database}</dd>
     </dl>

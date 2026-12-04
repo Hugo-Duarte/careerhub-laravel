@@ -30,7 +30,6 @@ export function oneOf<T extends string>(allowed: readonly T[]): Guard<T> {
 
 const calendarDatePattern = /^\d{4}-\d{2}-\d{2}$/
 
-/** A `YYYY-MM-DD` date string. */
 export function isCalendarDate(value: unknown): value is string {
   return isString(value) && calendarDatePattern.test(value)
 }

@@ -28,7 +28,7 @@ export function ProfileForm({
 }: ProfileFormProps) {
   const [form, setForm] = useState(initial)
 
-  const update = (changes: Partial<ProfileFormState>) => {
+  const handleChange = (changes: Partial<ProfileFormState>) => {
     setForm((current) => ({ ...current, ...changes }))
   }
 
@@ -56,7 +56,7 @@ export function ProfileForm({
           required
           errors={errorsFor('headline')}
           onChange={(headline) => {
-            update({ headline })
+            handleChange({ headline })
           }}
         />
         <TextField
@@ -64,7 +64,7 @@ export function ProfileForm({
           value={form.currentRole}
           errors={errorsFor('current_role')}
           onChange={(currentRole) => {
-            update({ currentRole })
+            handleChange({ currentRole })
           }}
         />
         <TextAreaField
@@ -73,7 +73,7 @@ export function ProfileForm({
           rows={4}
           errors={errorsFor('summary')}
           onChange={(summary) => {
-            update({ summary })
+            handleChange({ summary })
           }}
         />
       </section>
@@ -82,7 +82,7 @@ export function ProfileForm({
         skills={form.skills}
         errorsFor={errorsFor}
         onChange={(skills) => {
-          update({ skills })
+          handleChange({ skills })
         }}
       />
 
@@ -90,11 +90,11 @@ export function ProfileForm({
         employments={form.employments}
         errorsFor={errorsFor}
         onChange={(employments) => {
-          update({ employments })
+          handleChange({ employments })
         }}
       />
 
-      <PreferencesSection preferences={form} errorsFor={errorsFor} onChange={update} />
+      <PreferencesSection preferences={form} errorsFor={errorsFor} onChange={handleChange} />
 
       <div className="flex gap-3">
         <Button type="submit" disabled={isSubmitting} variant="primary">

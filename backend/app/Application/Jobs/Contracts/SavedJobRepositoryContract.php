@@ -22,8 +22,6 @@ interface SavedJobRepositoryContract
     public function hasProviderJob(int $userId, JobSource $source, string $providerJobId): bool;
 
     /**
-     * Returns the stored job with its id and save time.
-     *
      * @throws SavedJobAlreadyExistsException
      */
     public function add(SavedJob $job): SavedJob;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Jobs;
 
+use App\Domain\Jobs\JobSource;
 use App\Domain\Jobs\SavedJob;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,7 +29,7 @@ final class SavedJobSummaryResource extends JsonResource
         return [
             'id' => $job->id,
             'source' => $job->source->value,
-            'source_name' => JobSourceName::for($job->source),
+            'source_name' => self::sourceName($job->source),
             'provider_job_id' => $job->providerJobId,
             'title' => $job->title,
             'employer_name' => $job->employerName,
@@ -39,5 +40,13 @@ final class SavedJobSummaryResource extends JsonResource
             'working_hours' => $job->workingHours?->value,
             'saved_at' => $job->savedAt?->toIso8601ZuluString(),
         ];
+    }
+
+    private static function sourceName(JobSource $source): string
+    {
+        return match ($source) {
+            JobSource::Manual => 'Manual entry',
+            JobSource::Reed => 'Reed',
+        };
     }
 }

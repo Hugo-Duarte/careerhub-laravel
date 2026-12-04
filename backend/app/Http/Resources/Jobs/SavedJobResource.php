@@ -26,24 +26,13 @@ final class SavedJobResource extends JsonResource
         $job = $this->resource;
 
         return [
-            'id' => $job->id,
-            'source' => $job->source->value,
-            'source_name' => JobSourceName::for($job->source),
-            'provider_job_id' => $job->providerJobId,
-            'title' => $job->title,
-            'employer_name' => $job->employerName,
-            'location' => $job->location,
-            'salary' => $job->salary === null ? null : new SavedJobSalaryResource($job->salary),
+            ...(new SavedJobSummaryResource($job))->toArray($request),
             'posted_on' => $job->postedOn?->format('Y-m-d'),
-            'expires_on' => $job->expiresOn?->format('Y-m-d'),
             'description' => $job->description,
-            'contract_type' => $job->contractType?->value,
-            'working_hours' => $job->workingHours?->value,
             'listing_url' => $job->listingUrl,
             'external_application_url' => $job->externalApplicationUrl,
             'is_editable' => $job->isEditable(),
             'captured_at' => $job->capturedAt?->toIso8601ZuluString(),
-            'saved_at' => $job->savedAt?->toIso8601ZuluString(),
         ];
     }
 }

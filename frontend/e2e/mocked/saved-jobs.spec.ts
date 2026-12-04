@@ -37,7 +37,6 @@ function asSavedJobFields(request: Record<string, unknown>): Record<string, unkn
   }
 }
 
-/** An in-memory stand-in for the saved jobs API, enough to follow one user's journey. */
 async function mockSignedInApi(page: Page) {
   const savedJobs: SavedJob[] = []
   let nextId = 41

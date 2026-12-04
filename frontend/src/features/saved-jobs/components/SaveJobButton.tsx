@@ -30,7 +30,6 @@ function isAlreadySaved(error: unknown): boolean {
   return error instanceof ApiError && error.status === 409
 }
 
-/** Saves a search result to the user's saved jobs as a snapshot taken by the backend. */
 export function SaveJobButton({ source, jobId }: SaveJobButtonProps) {
   const importJob = useImportJob()
 
