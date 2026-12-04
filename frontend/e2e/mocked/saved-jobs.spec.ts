@@ -145,7 +145,7 @@ test('saving a job from search, adding a manual job, editing and removing it', a
   await page.getByRole('link', { name: 'View saved job' }).click()
   await expect(page).toHaveURL(/\/saved-jobs\/41$/)
   await expect(page.getByText(/A copy of this listing taken from Reed/)).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Edit' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Edit', exact: true })).toHaveCount(0)
   await expect(
     page
       .getByRole('region', { name: 'Suitability' })
@@ -165,7 +165,7 @@ test('saving a job from search, adding a manual job, editing and removing it', a
 
   await expect(page).toHaveURL(/\/saved-jobs\/42$/)
   await expect(page.getByRole('heading', { name: 'Fictional Data Engineer' })).toBeVisible()
-  await page.getByRole('link', { name: 'Edit' }).click()
+  await page.getByRole('link', { name: 'Edit', exact: true }).click()
   await page.getByLabel('Job title').fill('Fictional Senior Data Engineer')
   await page.getByRole('button', { name: 'Save changes' }).click()
   await expect(page.getByRole('heading', { name: 'Fictional Senior Data Engineer' })).toBeVisible()
