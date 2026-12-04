@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { resetBackendDatabase } from './backend.ts'
 import { signIn } from './support.ts'
 
 test('a signed-in user creates, reloads and edits their professional profile', async ({ page }) => {
+  // The demo user must start without a profile, whichever specs ran before.
+  resetBackendDatabase()
   await signIn(page)
 
   await page.getByRole('link', { name: 'Profile' }).click()
