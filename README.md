@@ -1,6 +1,6 @@
 # CareerHub
 
-A personal job-search assistant built as a portfolio project: a Laravel REST API and an independent React single-page application. It demonstrates full-stack engineering and a responsible, AI-assisted development workflow.
+A personal job-search assistant: a Laravel REST API and an independent React single-page application.
 
 > **Status:** MVP in progress. Authentication, professional profiles, job search through the Reed API, saved jobs and suitability assessment are complete; application tracking is next. AI features follow in phase 2.
 
