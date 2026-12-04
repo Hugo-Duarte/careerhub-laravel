@@ -16,8 +16,8 @@ flowchart LR
 
 **Status:** MVP in progress.
 
-- **Implemented:** authentication for a seeded account, professional profiles, and job search through Reed.
-- **Remaining MVP:** saved and manually entered jobs, deterministic suitability assessment (pass, fail or unknown for explicit criteria, with no invented weighted score) and application tracking.
+- **Implemented:** authentication for a seeded account, professional profiles, job search through Reed, and saved and manually entered jobs.
+- **Remaining MVP:** deterministic suitability assessment (pass, fail or unknown for explicit criteria, with no invented weighted score) and application tracking.
 - **Deferred:** LLM assessments, embeddings, retrieval-augmented generation and tool calling. The AI provider is undecided, and the AI architecture will be decided before implementation. pgvector is available in the database image but not enabled.
 
 Out of scope: separate services, scraping, automated applications, email sending, scheduled jobs and multi-tenancy.
@@ -70,7 +70,7 @@ Classes are grouped by business capability within each layer. Current layout:
 backend/app/
 ├── Domain/
 │   ├── Profiles/             # ProfessionalProfile aggregate, value objects, enums, exceptions
-│   ├── Jobs/                 # SalaryPeriod
+│   ├── Jobs/                 # SavedJob entity, Salary, JobSource, SalaryPeriod, exceptions
 │   └── Shared/               # Vocabulary used by several capabilities (ContractType, WorkingHours)
 ├── Application/
 │   └── {Auth,Health,Jobs,Profiles}/
@@ -84,6 +84,7 @@ backend/app/
 │   ├── Integrations/Reed/    # Reed adapter and Mappers/
 │   └── Persistence/
 │       ├── Health/
+│       ├── Jobs/             # Saved jobs: Repository, Models/, Mappers/
 │       ├── Profiles/         # Repository, Models/, Mappers/
 │       ├── Users/            # Models/, Mappers/
 │       └── TestDatabaseGuard.php
@@ -115,7 +116,7 @@ The SPA uses React, strict TypeScript, Tailwind CSS, React Router, TanStack Reac
 frontend/src/
 ├── app/                  # Router, providers and dependency composition
 ├── features/
-│   └── {auth,health,jobs,profile}/
+│   └── {auth,health,jobs,profile,saved-jobs}/
 │       ├── pages/ components/ hooks/
 │       ├── contracts/ repositories/ dtos/
 │       └── mappers/      # Where the UI representation differs from the DTO
@@ -123,7 +124,9 @@ frontend/src/
 │   ├── api/              # Shared Fetch client, HTTP errors and response type guards
 │   ├── session/          # Session-wide cache handling
 │   ├── employment/       # Vocabulary shared by profiles and jobs
-│   └── components/       # Shared UI: form fields, buttons, alerts, loading states, page titles
+│   ├── salary/           # Salary DTO, type guard and formatting shared by jobs and saved jobs
+│   ├── formatting/       # Date and safe external URL formatting
+│   └── components/       # Shared UI: form fields, buttons, alerts, loading states, page titles, pagination
 ├── pages/                # Remaining scaffold pages
 ├── mocks/                # MSW handlers (handlers.ts) and test fixtures (fixtures.ts)
 └── test/                 # Test setup and helpers
@@ -167,17 +170,20 @@ frontend/src/
 - The backend serves JSON only. Resource responses use Laravel's default `data` envelope; collections add a `meta` object where they are paginated.
 - Errors use Laravel's standard JSON error responses: `message`, plus `errors` keyed by field for validation (`422`), for example `skills.0.name`.
 - JSON keys are snake_case and enumerations are exposed as their string values.
-- Status codes in use: `401` unauthenticated, `403` login outside the SPA, `404` missing resource, `409` conflicting create, `419` CSRF failure, `422` validation or domain rule, `429` rate limit, `502` invalid provider response, `503` provider or database unavailable. API requests are never redirected.
+- Status codes in use: `401` unauthenticated, `403` login outside the SPA, `404` missing resource, `409` conflicting create or an edit the resource does not allow, `419` CSRF failure, `422` validation or domain rule, `429` rate limit, `502` invalid provider response, `503` provider or database unavailable. API requests are never redirected.
 - **Field-level rules** (fields, formats, lengths and ranges) are defined by the Form Requests and API Resources and pinned by the API tests; they are not repeated in the documentation.
 - The **public REST contract**, not the internal PHP DTOs, is the source of truth for TypeScript DTOs, which match names, types, nullability and envelopes (ADR 0003). Repository contracts are TypeScript interfaces; DTOs are interfaces or type aliases.
 - API versioning and registration policy are not defined yet; settle them when needed rather than inventing requirements.
 
-| Endpoint                                                         | Purpose                                             | Decision |
-| ---------------------------------------------------------------- | --------------------------------------------------- | -------- |
-| `GET /api/health`                                                | Public API and database health; `503` when degraded | ADR 0001 |
-| `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/user` | Session authentication for the seeded account       | ADR 0005 |
-| `GET`, `POST`, `PUT /api/profile`                                | The authenticated user's professional profile       | ADR 0007 |
-| `GET /api/jobs`, `GET /api/jobs/{jobId}`                         | Job search and details through the job provider     | ADR 0008 |
+| Endpoint                                                         | Purpose                                                   | Decision |
+| ---------------------------------------------------------------- | --------------------------------------------------------- | -------- |
+| `GET /api/health`                                                | Public API and database health; `503` when degraded       | ADR 0001 |
+| `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/user` | Session authentication for the seeded account             | ADR 0005 |
+| `GET`, `POST`, `PUT /api/profile`                                | The authenticated user's professional profile             | ADR 0007 |
+| `GET /api/jobs`, `GET /api/jobs/{jobId}`                         | Job search and details through the job provider           | ADR 0008 |
+| `GET`, `POST /api/saved-jobs`                                    | The user's saved jobs, newest first; create a manual job  | ADR 0009 |
+| `POST /api/saved-jobs/imports`                                   | Save a provider job as a snapshot; `409` if already saved | ADR 0009 |
+| `GET`, `PUT`, `DELETE /api/saved-jobs/{savedJobId}`              | View, edit (manual jobs only) or remove one saved job     | ADR 0009 |
 
 ## 7. Persistence
 
@@ -187,7 +193,7 @@ frontend/src/
 - Scope every query for private data to the authenticated owner; never trust a client-provided owner id.
 - Eloquent runs in strict mode outside production (lazy loading, missing and discarded attributes raise errors).
 - Profile child rows are recreated on update, so their ids are not stable (ADR 0007).
-- Provider data is not stored or cached server-side (ADR 0008).
+- Provider search results and job details are not stored or cached server-side (ADR 0008). The one exception is a job the user saves: its normalised fields are stored as a read-only snapshot with the time it was captured, never the raw provider payload (ADR 0009).
 
 ## 8. Error handling
 

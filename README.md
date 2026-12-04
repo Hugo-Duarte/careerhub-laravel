@@ -2,7 +2,7 @@
 
 A personal job-search assistant built as a portfolio project: a Laravel REST API and an independent React single-page application. It demonstrates full-stack engineering and a responsible, AI-assisted development workflow.
 
-> **Status:** MVP in progress. Authentication, professional profiles and job search through the Reed API are complete; saved jobs, suitability assessment and application tracking are next. AI features follow in phase 2.
+> **Status:** MVP in progress. Authentication, professional profiles, job search through the Reed API and saved jobs are complete; suitability assessment and application tracking are next. AI features follow in phase 2.
 
 ## Features
 
@@ -13,6 +13,7 @@ A personal job-search assistant built as a portfolio project: a Laravel REST API
 - Professional profile and job preferences: headline, skills, employment history and preferences, created and edited in the SPA
 - Job search through the Reed API, called only by the backend, with keyword, location, distance, salary, contract type and working hours filters
 - Paginated search results (25 per page) and detailed job listings with plain-text descriptions and a link to the original listing
+- Saved jobs: save a job from search results as a read-only snapshot fetched by the backend, or enter a job found elsewhere by hand and edit it later
 - Provider-independent integration: the application layer depends on a job provider contract, and Reed is one adapter behind it
 - Architectural governance through [architecture decision records](docs/adr/README.md), with automated dependency boundary checks: backend architecture tests for the layers and ESLint import rules in the SPA
 - PostgreSQL 18 in Docker, with an isolated and guarded test database
@@ -20,7 +21,6 @@ A personal job-search assistant built as a portfolio project: a Laravel REST API
 
 **Remaining MVP:**
 
-- Saved jobs and manual job entry
 - Deterministic job suitability assessment (pass / fail / unknown)
 - Application tracking
 - UI/UX refinement
