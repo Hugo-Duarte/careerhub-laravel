@@ -6,6 +6,12 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
+const apiRequestImport = {
+  group: ['**/shared/api/client'],
+  importNames: ['apiRequest'],
+  message: 'Only feature API modules call the API client (ADR 0010).',
+}
+
 export default defineConfig([
   globalIgnores(['dist', 'playwright-report', 'test-results', 'coverage']),
   {
@@ -26,22 +32,31 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/features/*/{pages,components,hooks}/**/*.{ts,tsx}'],
+    // Feature API modules are the only callers of the API client (ADR 0010).
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/features/*/api/**', 'src/shared/api/**', 'src/test/**', 'src/mocks/**'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [apiRequestImport] }],
+    },
+  },
+  {
+    // Pages, components and layouts reach data through hooks (ADR 0010).
+    files: [
+      'src/features/*/{pages,components}/**/*.{ts,tsx}',
+      'src/pages/**/*.{ts,tsx}',
+      'src/app/**/*.{ts,tsx}',
+      'src/shared/components/**/*.{ts,tsx}',
+    ],
     ignores: ['**/*.test.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
+            apiRequestImport,
             {
-              group: ['**/repositories', '**/repositories/*'],
-              message:
-                'UI code reaches repositories through hooks and repository contracts (ADR 0003).',
-            },
-            {
-              group: ['**/shared/api/client'],
-              importNames: ['apiRequest'],
-              message: 'Only repositories call the API (ADR 0003).',
+              group: ['**/api/*', '!**/shared/api/*'],
+              message: 'Pages and components reach feature API modules through hooks (ADR 0010).',
             },
           ],
         },

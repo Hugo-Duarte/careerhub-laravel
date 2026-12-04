@@ -3,11 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { jobSearchResponse, testJob, testJobDetail } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { InvalidResponseError } from '../../../shared/api/client'
-import { JobRepository, toQueryString } from './JobRepository'
+import { getJob, searchJobs, toQueryString } from './jobsApi'
 
-const repository = new JobRepository()
-
-describe('JobRepository.searchJobs', () => {
+describe('searchJobs', () => {
   it('sends every criterion as a query parameter and returns the page', async () => {
     let requestedUrl: URL | undefined
     server.use(
@@ -19,7 +17,7 @@ describe('JobRepository.searchJobs', () => {
       }),
     )
 
-    const page = await repository.searchJobs({
+    const page = await searchJobs({
       keywords: 'php & laravel',
       location: 'Testford',
       distance_miles: 15,
@@ -54,9 +52,7 @@ describe('JobRepository.searchJobs', () => {
       ),
     )
 
-    await expect(repository.searchJobs({ keywords: 'php' })).rejects.toBeInstanceOf(
-      InvalidResponseError,
-    )
+    await expect(searchJobs({ keywords: 'php' })).rejects.toBeInstanceOf(InvalidResponseError)
   })
 
   it('rejects a result whose listing URL is not a string', async () => {
@@ -66,9 +62,7 @@ describe('JobRepository.searchJobs', () => {
       ),
     )
 
-    await expect(repository.searchJobs({ keywords: 'php' })).rejects.toBeInstanceOf(
-      InvalidResponseError,
-    )
+    await expect(searchJobs({ keywords: 'php' })).rejects.toBeInstanceOf(InvalidResponseError)
   })
 
   it('passes provider failures through as API errors', async () => {
@@ -78,17 +72,17 @@ describe('JobRepository.searchJobs', () => {
       ),
     )
 
-    await expect(repository.searchJobs({ keywords: 'php' })).rejects.toMatchObject({ status: 503 })
+    await expect(searchJobs({ keywords: 'php' })).rejects.toMatchObject({ status: 503 })
   })
 })
 
-describe('JobRepository.getJob', () => {
+describe('getJob', () => {
   it('returns the job from the data envelope', async () => {
-    await expect(repository.getJob('1001')).resolves.toEqual(testJobDetail)
+    await expect(getJob('1001')).resolves.toEqual(testJobDetail)
   })
 
   it('returns null when the job is not available (404)', async () => {
-    await expect(repository.getJob('9999')).resolves.toBeNull()
+    await expect(getJob('9999')).resolves.toBeNull()
   })
 
   it('encodes the identifier into the path', async () => {
@@ -100,7 +94,7 @@ describe('JobRepository.getJob', () => {
       }),
     )
 
-    await repository.getJob('a/b?c')
+    await getJob('a/b?c')
 
     expect(requestedPath).toBe('/api/jobs/a%2Fb%3Fc')
   })
@@ -116,6 +110,6 @@ describe('JobRepository.getJob', () => {
   ])('rejects a job with %s', async (_case, job) => {
     server.use(http.get('/api/jobs/:jobId', () => HttpResponse.json({ data: job })))
 
-    await expect(repository.getJob('1001')).rejects.toBeInstanceOf(InvalidResponseError)
+    await expect(getJob('1001')).rejects.toBeInstanceOf(InvalidResponseError)
   })
 })

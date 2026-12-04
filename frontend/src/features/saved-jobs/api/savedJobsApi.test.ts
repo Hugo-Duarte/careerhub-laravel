@@ -9,9 +9,14 @@ import {
 import { server } from '../../../mocks/server'
 import { ApiError, InvalidResponseError } from '../../../shared/api/client'
 import type { ManualJobRequestDto } from '../dtos/SavedJobDto'
-import { SavedJobRepository } from './SavedJobRepository'
-
-const repository = new SavedJobRepository()
+import {
+  createManualJob,
+  deleteSavedJob,
+  getSavedJob,
+  importJob,
+  listSavedJobs,
+  updateManualJob,
+} from './savedJobsApi'
 
 const manualRequest: ManualJobRequestDto = {
   title: 'Platform Engineer',
@@ -26,7 +31,7 @@ const manualRequest: ManualJobRequestDto = {
   listing_url: null,
 }
 
-describe('SavedJobRepository', () => {
+describe('savedJobsApi', () => {
   it('lists a page of saved jobs', async () => {
     let requestedPage: string | null = null
     server.use(
@@ -38,7 +43,7 @@ describe('SavedJobRepository', () => {
       }),
     )
 
-    const page = await repository.listSavedJobs(2)
+    const page = await listSavedJobs(2)
 
     expect(requestedPage).toBe('2')
     expect(page.data).toEqual([toSavedJobSummary(testSavedJob)])
@@ -54,8 +59,8 @@ describe('SavedJobRepository', () => {
       ),
     )
 
-    expect(await repository.getSavedJob('41')).toEqual(testSavedJob)
-    expect(await repository.getSavedJob('99')).toBeNull()
+    expect(await getSavedJob('41')).toEqual(testSavedJob)
+    expect(await getSavedJob('99')).toBeNull()
   })
 
   it('encodes the id from the URL so it stays one path segment', async () => {
@@ -67,7 +72,7 @@ describe('SavedJobRepository', () => {
       }),
     )
 
-    expect(await repository.getSavedJob('41/../7?x=1')).toBeNull()
+    expect(await getSavedJob('41/../7?x=1')).toBeNull()
     expect(requestedPath).toBe('/api/saved-jobs/41%2F..%2F7%3Fx%3D1')
   })
 
@@ -83,8 +88,8 @@ describe('SavedJobRepository', () => {
     }
     server.use(http.post('/api/saved-jobs', record), http.put('/api/saved-jobs/:id', record))
 
-    expect(await repository.createManualJob(manualRequest)).toEqual(testManualJob)
-    expect(await repository.updateManualJob('42', manualRequest)).toEqual(testManualJob)
+    expect(await createManualJob(manualRequest)).toEqual(testManualJob)
+    expect(await updateManualJob('42', manualRequest)).toEqual(testManualJob)
 
     expect(bodies).toEqual([
       { method: 'POST', url: '/api/saved-jobs', body: manualRequest },
@@ -101,7 +106,7 @@ describe('SavedJobRepository', () => {
       }),
     )
 
-    expect(await repository.importJob({ source: 'reed', job_id: '1001' })).toEqual(testSavedJob)
+    expect(await importJob({ source: 'reed', job_id: '1001' })).toEqual(testSavedJob)
     expect(body).toEqual({ source: 'reed', job_id: '1001' })
   })
 
@@ -112,7 +117,7 @@ describe('SavedJobRepository', () => {
       ),
     )
 
-    await expect(repository.importJob({ source: 'reed', job_id: '1001' })).rejects.toMatchObject({
+    await expect(importJob({ source: 'reed', job_id: '1001' })).rejects.toMatchObject({
       status: 409,
     })
   })
@@ -129,9 +134,9 @@ describe('SavedJobRepository', () => {
       }),
     )
 
-    await repository.deleteSavedJob('41')
+    await deleteSavedJob('41')
     expect(deletedPath).toBe('/api/saved-jobs/41')
-    await expect(repository.deleteSavedJob('7')).rejects.toBeInstanceOf(ApiError)
+    await expect(deleteSavedJob('7')).rejects.toBeInstanceOf(ApiError)
   })
 
   it.each([
@@ -146,12 +151,12 @@ describe('SavedJobRepository', () => {
   ])('rejects a saved job response with %s', async (_case, job) => {
     server.use(http.get('/api/saved-jobs/:id', () => HttpResponse.json({ data: job })))
 
-    await expect(repository.getSavedJob('41')).rejects.toBeInstanceOf(InvalidResponseError)
+    await expect(getSavedJob('41')).rejects.toBeInstanceOf(InvalidResponseError)
   })
 
   it('rejects a list response without pagination metadata', async () => {
     server.use(http.get('/api/saved-jobs', () => HttpResponse.json({ data: [] })))
 
-    await expect(repository.listSavedJobs(1)).rejects.toBeInstanceOf(InvalidResponseError)
+    await expect(listSavedJobs(1)).rejects.toBeInstanceOf(InvalidResponseError)
   })
 })

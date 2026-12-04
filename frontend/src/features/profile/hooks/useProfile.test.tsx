@@ -6,10 +6,10 @@ import { createQueryClient } from '../../../app/queryClient'
 import { testProfile, testUser } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { currentUserQueryKey } from '../../../shared/session/sessionCache'
-import { appProvidersWrapper } from '../../../test/render'
+import { queryClientWrapper } from '../../../test/render'
 import { useLogin, useLogout } from '../../auth/hooks/useAuth'
 import type { AuthenticatedUserDto } from '../../auth/dtos/AuthenticatedUserDto'
-import { ProfileRepository } from '../repositories/ProfileRepository'
+import { getProfile } from '../api/profileApi'
 import { profileQueryKey, useCreateProfile, useUpdateProfile } from './useProfile'
 
 const otherUser: AuthenticatedUserDto = { id: 2, name: 'Other User', email: 'other@example.test' }
@@ -40,7 +40,7 @@ function renderSessionHooks() {
       login: useLogin(),
       logout: useLogout(),
     }),
-    { wrapper: appProvidersWrapper(queryClient) },
+    { wrapper: queryClientWrapper(queryClient) },
   )
   return { queryClient, result }
 }
@@ -121,10 +121,9 @@ describe('profile mutations across session changes', () => {
   it('cancels a profile request in flight at logout and does not cache its result', async () => {
     const response = deferredProfileResponse('get')
     const { queryClient, result } = renderSessionHooks()
-    const repository = new ProfileRepository()
 
     const outcome = queryClient
-      .query({ queryKey: profileQueryKey, queryFn: () => repository.getProfile() })
+      .query({ queryKey: profileQueryKey, queryFn: getProfile })
       .catch((error: unknown) => error)
     await waitFor(() => {
       expect(response.wasReceived()).toBe(true)

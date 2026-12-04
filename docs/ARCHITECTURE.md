@@ -57,11 +57,11 @@ The SPA uses React, strict TypeScript, Tailwind CSS, React Router, TanStack Reac
 
 ```text
 frontend/src/
-├── app/                  # Router, providers and dependency composition
+├── app/                  # Router, layout and query client
 ├── features/
 │   └── {auth,health,jobs,profile,saved-jobs}/
 │       ├── pages/ components/ hooks/
-│       ├── contracts/ repositories/ dtos/
+│       ├── api/ dtos/          # Feature API module with its response type guards; API DTOs
 │       └── mappers/      # Where the UI representation differs from the DTO
 ├── shared/
 │   ├── api/              # Shared Fetch client, HTTP errors and response type guards
@@ -73,9 +73,9 @@ frontend/src/
 └── test/                 # Test setup and helpers
 ```
 
-- Data flows component → hook → use case (if needed) → repository contract → repository implementation → shared client → Laravel API. ESLint import rules enforce that UI code does not import repositories or call the API client.
+- Data flows component → hook → use case (only for a genuinely complex workflow) → feature API module → shared client → Laravel API (ADR 0010). ESLint import rules enforce that pages, components and layouts do not import feature API modules, that only feature API modules import `apiRequest`, and that only the shared client calls `fetch`.
 - Server state uses dedicated React Query hooks; local UI state stays local. Each feature defines its queries once with `queryOptions`, and query keys start with the capability name (`['jobs', …]`).
-- Repositories check every response with the shared type guards. A success response in the wrong shape raises `InvalidResponseError`; `ApiError` is reserved for HTTP and network failures. Neither client errors nor invalid responses are retried.
+- Feature API modules check every response with the shared type guards. A success response in the wrong shape raises `InvalidResponseError`; `ApiError` is reserved for HTTP and network failures. Neither client errors nor invalid responses are retried.
 - Job queries, which reach Reed through the backend, are not cancelled with `AbortSignal`: the backend completes the provider call regardless, and a cancelled query would be sent again when the page returns, using more of the provider quota. This is a decision for provider-backed queries, not a general frontend rule.
 - Job queries set `staleTime` to five minutes, so a cached response is reused without a new provider request, for example when moving between results and a job. `staleTime` controls freshness only; how long an unused response stays cached is React Query's `gcTime`, which keeps its default of five minutes. Responses live only in memory and are cleared on sign-out.
 - Every data view handles loading, empty, error and success states with the shared `LoadingStatus` and `ErrorAlert` components; features reuse `shared/components` rather than duplicating form fields, buttons or alerts. Every page sets its title with `PageTitle`, the main navigation marks the current section with `NavLink`, and the root route has an error boundary with a recoverable error page.
@@ -87,7 +87,7 @@ frontend/src/
 - The backend serves JSON only. Resource responses use Laravel's default `data` envelope; paginated collections add a `meta` object. Errors use Laravel's standard JSON error responses: `message`, plus `errors` keyed by field for validation (`422`), for example `skills.0.name`.
 - JSON keys are snake_case and enumerations are exposed as their string values. Status codes in use: `401` unauthenticated, `403` login outside the SPA, `404` missing resource, `409` conflicting create or an edit the resource does not allow, `419` CSRF failure, `422` validation or domain rule, `429` rate limit, `502` invalid provider response, `503` provider or database unavailable. API requests are never redirected.
 - Field-level rules (fields, formats, lengths and ranges) are defined by the Form Requests and API Resources and pinned by the API tests; they are not repeated in the documentation.
-- The public REST contract, not the internal PHP DTOs, is the source of truth for TypeScript DTOs, which match names, types, nullability and envelopes (ADR 0003). Repository contracts are TypeScript interfaces; DTOs are interfaces or type aliases.
+- The public REST contract, not the internal PHP DTOs, is the source of truth for TypeScript DTOs, which match names, types, nullability and envelopes (ADR 0003). DTOs are interfaces or type aliases.
 - API versioning and registration policy are not defined yet; settle them when needed rather than inventing requirements.
 
 | Endpoint                                                         | Purpose                                                   | Decision |

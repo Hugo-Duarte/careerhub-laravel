@@ -3,11 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { invalidCredentialsResponse, testUser } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { ApiError, InvalidResponseError } from '../../../shared/api/client'
-import { AuthRepository } from './AuthRepository'
+import { getCurrentUser, login, logout } from './authApi'
 
-const repository = new AuthRepository()
-
-describe('AuthRepository.login', () => {
+describe('login', () => {
   it('fetches the CSRF cookie first, then posts the credentials with the XSRF token', async () => {
     const calls: string[] = []
     let loginRequest: Request | undefined
@@ -25,7 +23,7 @@ describe('AuthRepository.login', () => {
     )
 
     await expect(
-      repository.login({ email: 'test@example.test', password: 'correct-horse-battery' }),
+      login({ email: 'test@example.test', password: 'correct-horse-battery' }),
     ).resolves.toEqual(testUser)
 
     expect(calls).toEqual(['csrf-cookie', 'login'])
@@ -37,9 +35,9 @@ describe('AuthRepository.login', () => {
   })
 
   it('rejects with the 422 ApiError for invalid credentials', async () => {
-    const error = await repository
-      .login({ email: 'test@example.test', password: 'wrong' })
-      .catch((e: unknown) => e)
+    const error = await login({ email: 'test@example.test', password: 'wrong' }).catch(
+      (e: unknown) => e,
+    )
 
     expect(error).toBeInstanceOf(ApiError)
     expect(error).toMatchObject({ status: 422, body: invalidCredentialsResponse })
@@ -52,29 +50,29 @@ describe('AuthRepository.login', () => {
       ),
     )
 
-    await expect(
-      repository.login({ email: 'test@example.test', password: 'x' }),
-    ).rejects.toMatchObject({ status: 429 })
+    await expect(login({ email: 'test@example.test', password: 'x' })).rejects.toMatchObject({
+      status: 429,
+    })
   })
 
   it('rejects a success response that does not match the user contract', async () => {
     server.use(http.post('/api/auth/login', () => HttpResponse.json({ id: 1 })))
 
-    await expect(
-      repository.login({ email: 'test@example.test', password: 'x' }),
-    ).rejects.toBeInstanceOf(InvalidResponseError)
+    await expect(login({ email: 'test@example.test', password: 'x' })).rejects.toBeInstanceOf(
+      InvalidResponseError,
+    )
   })
 })
 
-describe('AuthRepository.getCurrentUser', () => {
+describe('getCurrentUser', () => {
   it('returns the user from the data envelope', async () => {
     server.use(http.get('/api/user', () => HttpResponse.json({ data: testUser })))
 
-    await expect(repository.getCurrentUser()).resolves.toEqual(testUser)
+    await expect(getCurrentUser()).resolves.toEqual(testUser)
   })
 
   it('returns null when there is no session (401)', async () => {
-    await expect(repository.getCurrentUser()).resolves.toBeNull()
+    await expect(getCurrentUser()).resolves.toBeNull()
   })
 
   it('rethrows other failures', async () => {
@@ -82,11 +80,11 @@ describe('AuthRepository.getCurrentUser', () => {
       http.get('/api/user', () => HttpResponse.json({ message: 'Server Error' }, { status: 500 })),
     )
 
-    await expect(repository.getCurrentUser()).rejects.toMatchObject({ status: 500 })
+    await expect(getCurrentUser()).rejects.toMatchObject({ status: 500 })
   })
 })
 
-describe('AuthRepository.logout', () => {
+describe('logout', () => {
   it('posts to the logout endpoint', async () => {
     let called = false
     server.use(
@@ -96,7 +94,7 @@ describe('AuthRepository.logout', () => {
       }),
     )
 
-    await expect(repository.logout()).resolves.toBeUndefined()
+    await expect(logout()).resolves.toBeUndefined()
     expect(called).toBe(true)
   })
 
@@ -107,12 +105,12 @@ describe('AuthRepository.logout', () => {
       ),
     )
 
-    await expect(repository.logout()).resolves.toBeUndefined()
+    await expect(logout()).resolves.toBeUndefined()
   })
 
   it('rethrows other failures', async () => {
     server.use(http.post('/api/auth/logout', () => HttpResponse.error()))
 
-    await expect(repository.logout()).rejects.toMatchObject({ status: 0 })
+    await expect(logout()).rejects.toMatchObject({ status: 0 })
   })
 })

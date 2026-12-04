@@ -3,25 +3,23 @@ import { describe, expect, it } from 'vitest'
 import { testProfile } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { InvalidResponseError } from '../../../shared/api/client'
-import { ProfileRepository } from './ProfileRepository'
+import { createProfile, getProfile, updateProfile } from './profileApi'
 
-const repository = new ProfileRepository()
-
-describe('ProfileRepository.getProfile', () => {
+describe('getProfile', () => {
   it('returns the profile from the data envelope', async () => {
     server.use(http.get('/api/profile', () => HttpResponse.json({ data: testProfile })))
 
-    await expect(repository.getProfile()).resolves.toEqual(testProfile)
+    await expect(getProfile()).resolves.toEqual(testProfile)
   })
 
   it('returns null when the user has no profile (404)', async () => {
-    await expect(repository.getProfile()).resolves.toBeNull()
+    await expect(getProfile()).resolves.toBeNull()
   })
 
   it('rejects a success response that does not match the profile contract', async () => {
     server.use(http.get('/api/profile', () => HttpResponse.json({ data: { headline: 1 } })))
 
-    await expect(repository.getProfile()).rejects.toBeInstanceOf(InvalidResponseError)
+    await expect(getProfile()).rejects.toBeInstanceOf(InvalidResponseError)
   })
 
   const employment = {
@@ -81,7 +79,7 @@ describe('ProfileRepository.getProfile', () => {
   ])('rejects a profile with %s', async (_, profile) => {
     server.use(http.get('/api/profile', () => HttpResponse.json({ data: profile })))
 
-    await expect(repository.getProfile()).rejects.toMatchObject({
+    await expect(getProfile()).rejects.toMatchObject({
       name: 'InvalidResponseError',
       message: 'Unexpected profile response.',
     })
@@ -90,11 +88,11 @@ describe('ProfileRepository.getProfile', () => {
   it('rethrows other failures', async () => {
     server.use(http.get('/api/profile', () => HttpResponse.json({}, { status: 500 })))
 
-    await expect(repository.getProfile()).rejects.toMatchObject({ status: 500 })
+    await expect(getProfile()).rejects.toMatchObject({ status: 500 })
   })
 })
 
-describe('ProfileRepository.createProfile', () => {
+describe('createProfile', () => {
   it('posts the profile and returns the created resource', async () => {
     let body: unknown
     server.use(
@@ -104,7 +102,7 @@ describe('ProfileRepository.createProfile', () => {
       }),
     )
 
-    await expect(repository.createProfile(testProfile)).resolves.toEqual(testProfile)
+    await expect(createProfile(testProfile)).resolves.toEqual(testProfile)
     expect(body).toEqual(testProfile)
   })
 
@@ -113,11 +111,11 @@ describe('ProfileRepository.createProfile', () => {
       http.post('/api/profile', () => HttpResponse.json({ message: 'Exists.' }, { status: 409 })),
     )
 
-    await expect(repository.createProfile(testProfile)).rejects.toMatchObject({ status: 409 })
+    await expect(createProfile(testProfile)).rejects.toMatchObject({ status: 409 })
   })
 })
 
-describe('ProfileRepository.updateProfile', () => {
+describe('updateProfile', () => {
   it('puts the whole profile and returns the updated resource', async () => {
     let body: unknown
     server.use(
@@ -127,7 +125,7 @@ describe('ProfileRepository.updateProfile', () => {
       }),
     )
 
-    await expect(repository.updateProfile(testProfile)).resolves.toEqual(testProfile)
+    await expect(updateProfile(testProfile)).resolves.toEqual(testProfile)
     expect(body).toEqual(testProfile)
   })
 
@@ -141,7 +139,7 @@ describe('ProfileRepository.updateProfile', () => {
       ),
     )
 
-    await expect(repository.updateProfile(testProfile)).rejects.toMatchObject({
+    await expect(updateProfile(testProfile)).rejects.toMatchObject({
       status: 422,
       body: { errors: { headline: ['The headline field is required.'] } },
     })

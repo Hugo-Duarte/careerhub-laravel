@@ -1,5 +1,5 @@
 /** Fictional API data for component tests; MSW handlers and tests import it from here. */
-import type { HealthDto } from '../features/health/dtos/HealthDto'
+import type { HealthDto } from '../features/health/api/healthApi'
 import type { AuthenticatedUserDto } from '../features/auth/dtos/AuthenticatedUserDto'
 import type {
   JobDetailDto,

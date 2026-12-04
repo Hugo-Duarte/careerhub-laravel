@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query'
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import {
@@ -7,14 +7,8 @@ import {
   type InitialEntry,
   type RouteObject,
 } from 'react-router'
-import { AppProviders } from '../app/AppProviders'
 import { createQueryClient } from '../app/queryClient'
 import { routes } from '../app/router'
-import { AuthRepository } from '../features/auth/repositories/AuthRepository'
-import { HealthRepository } from '../features/health/repositories/HealthRepository'
-import { JobRepository } from '../features/jobs/repositories/JobRepository'
-import { ProfileRepository } from '../features/profile/repositories/ProfileRepository'
-import { SavedJobRepository } from '../features/saved-jobs/repositories/SavedJobRepository'
 
 /** The application's query client with automatic retries switched off, to test error states directly. */
 export function queryClientWithoutRetries(): QueryClient {
@@ -24,21 +18,10 @@ export function queryClientWithoutRetries(): QueryClient {
   return queryClient
 }
 
-/** A wrapper with the real composition: the given query client and the HTTP repositories backed by MSW. */
-export function appProvidersWrapper(queryClient: QueryClient) {
+/** A wrapper providing the given query client; the feature API modules reach MSW through it. */
+export function queryClientWrapper(queryClient: QueryClient) {
   return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <AppProviders
-        queryClient={queryClient}
-        authRepository={new AuthRepository()}
-        healthRepository={new HealthRepository()}
-        jobRepository={new JobRepository()}
-        profileRepository={new ProfileRepository()}
-        savedJobRepository={new SavedJobRepository()}
-      >
-        {children}
-      </AppProviders>
-    )
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   }
 }
 
@@ -52,7 +35,7 @@ export function renderRoute(path: InitialEntry, options: RenderRouteOptions = {}
   const router = createMemoryRouter(options.routes ?? routes, { initialEntries: [path] })
   const queryClient = options.queryClient ?? createQueryClient()
   const result = render(<RouterProvider router={router} />, {
-    wrapper: appProvidersWrapper(queryClient),
+    wrapper: queryClientWrapper(queryClient),
   })
   return { ...result, router, queryClient }
 }

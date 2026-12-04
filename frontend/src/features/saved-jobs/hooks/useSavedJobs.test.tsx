@@ -5,7 +5,7 @@ import { createQueryClient } from '../../../app/queryClient'
 import { savedJobsResponse, testManualJob, testSavedJob, testUser } from '../../../mocks/fixtures'
 import { server } from '../../../mocks/server'
 import { currentUserQueryKey } from '../../../shared/session/sessionCache'
-import { appProvidersWrapper } from '../../../test/render'
+import { queryClientWrapper } from '../../../test/render'
 import { useLogout } from '../../auth/hooks/useAuth'
 import {
   savedJobsQueryKey,
@@ -55,7 +55,7 @@ function renderSavedJobHooks() {
       remove: useDeleteSavedJob(),
       logout: useLogout(),
     }),
-    { wrapper: appProvidersWrapper(queryClient) },
+    { wrapper: queryClientWrapper(queryClient) },
   )
   return { queryClient, result }
 }

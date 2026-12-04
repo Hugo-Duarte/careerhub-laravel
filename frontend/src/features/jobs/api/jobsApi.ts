@@ -1,5 +1,4 @@
 import { ApiError, apiRequest, InvalidResponseError } from '../../../shared/api/client'
-import type { JobRepositoryContract } from '../contracts/JobRepositoryContract'
 import type { JobDetailDto, JobSearchRequestDto, JobSearchResponseDto } from '../dtos/JobDto'
 import { isJobDetailResponse, isJobSearchResponse } from './isJobResponse'
 
@@ -27,28 +26,28 @@ export function toQueryString(request: JobSearchRequestDto): string {
   return params.toString()
 }
 
-export class JobRepository implements JobRepositoryContract {
-  async searchJobs(request: JobSearchRequestDto): Promise<JobSearchResponseDto> {
-    const body = await apiRequest(`/api/jobs?${toQueryString(request)}`)
-    if (!isJobSearchResponse(body)) {
-      throw new InvalidResponseError('Unexpected job search response.', body)
-    }
-    return body
+/** Rejects with an ApiError: 422 for invalid criteria, 429, 502 or 503 when search is unavailable. */
+export async function searchJobs(request: JobSearchRequestDto): Promise<JobSearchResponseDto> {
+  const body = await apiRequest(`/api/jobs?${toQueryString(request)}`)
+  if (!isJobSearchResponse(body)) {
+    throw new InvalidResponseError('Unexpected job search response.', body)
   }
+  return body
+}
 
-  async getJob(jobId: string): Promise<JobDetailDto | null> {
-    let body: unknown
-    try {
-      body = await apiRequest(`/api/jobs/${encodeURIComponent(jobId)}`)
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 404) {
-        return null
-      }
-      throw error
+/** Returns null when the job does not exist or is no longer available. */
+export async function getJob(jobId: string): Promise<JobDetailDto | null> {
+  let body: unknown
+  try {
+    body = await apiRequest(`/api/jobs/${encodeURIComponent(jobId)}`)
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null
     }
-    if (!isJobDetailResponse(body)) {
-      throw new InvalidResponseError('Unexpected job response.', body)
-    }
-    return body.data
+    throw error
   }
+  if (!isJobDetailResponse(body)) {
+    throw new InvalidResponseError('Unexpected job response.', body)
+  }
+  return body.data
 }
