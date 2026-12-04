@@ -47,7 +47,7 @@ Provider text is rendered as React text, never as HTML. External links are rende
 
 ### Storage and caching restrictions
 
-Reed data is not written to the database, the Laravel cache or browser storage. The SPA holds results only in the in-memory React Query cache, which is cleared on logout and on any `401` (ADR 0005). Responses keep `Cache-Control: no-store, private`.
+Reed data is not written to the database, the Laravel cache or browser storage. The one exception is the snapshot stored when a user saves a job, allowed by [ADR 0009](0009-saved-and-manual-jobs.md#provider-snapshots); search results and job details remain unstored. The SPA holds results only in the in-memory React Query cache, which is cleared on logout and on any `401` (ADR 0005). Responses keep `Cache-Control: no-store, private`.
 
 ### Provider attribution
 
@@ -68,6 +68,6 @@ Backend tests use `Http::fake()` with fictional Reed-shaped mock responses; the 
 - Search and details response formats were confirmed against owner-supplied samples, which are not stored in the repository. The `400` response for an unknown job was reported by the owner; its HTTP status is assumed. The blank job and the other provider error statuses remain assumptions until checked. If they differ, only the Reed mapper and its mock responses change.
 - Reed repeats the listing URL as `externalUrl` for jobs applied for on Reed, so that case is not shown as an external application.
 - Reed's application counts are not exposed: a sample details response reported `applicationCount: 0` for a job whose search result showed 28 applications. Showing a count needs a reliable source first.
-- **Outstanding:** Reed's terms of use, rate limits and data-handling rules are not published on the developer page and must be confirmed by the engineering owner before live use. Until then, the no-storage decision stands.
-- Saving jobs or caching results later needs a new decision covering storage permissions.
+- **Outstanding:** Reed's terms of use, rate limits and data-handling rules are not published on the developer page and must be confirmed by the engineering owner before live use. Until then, the no-storage decision stands, apart from the saved-job snapshots accepted in ADR 0009.
+- Saving jobs or caching results later needs a new decision covering storage permissions. ADR 0009 is that decision for saved jobs; caching results still needs one.
 - The per-user throttle and the page cap limit load on the shared provider key, at the cost of not exposing more than 2,500 results per search.

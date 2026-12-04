@@ -37,7 +37,8 @@ Manual jobs are created, edited and deleted by the user through the API and vali
 Reed is the only provider today, but the saved-jobs API and use cases do not assume it:
 
 - A provider job is identified by its source and its provider job id together, because ids from different providers can coincide.
-- Each `JobProviderContract` implementation reports its source. The application's `JobProviderRegistry` returns the provider for a source; adding a provider means adding its adapter and registering it, with no change to the use cases, routes or SPA.
+- Each `JobProviderContract` implementation reports its source. The application's `JobProviderRegistry` returns the provider for a source.
+- Adding a provider means adding its adapter and registering it, and also extending the closed source vocabulary: a new `JobSource` case, its display name in the saved-job resources, and a migration that replaces the `saved_jobs_source_valid` constraint. Registering an adapter alone is not enough. The use cases, routes and SPA do not change.
 - Request validation accepts only the sources of registered providers; `manual` and unknown sources are rejected with `422`.
 - Job search and job detail responses include the job's `source`, which the SPA sends back unchanged when saving. Search itself stays single-provider (ADR 0008); searching several providers at once needs its own decision.
 
