@@ -9,6 +9,7 @@ use App\Application\Jobs\Exceptions\SavedJobNotEditableException;
 use App\Application\Jobs\Exceptions\SavedJobNotFoundException;
 use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExistsException;
 use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
+use App\Application\Profiles\Exceptions\ProfessionalProfileRequiredException;
 use App\Domain\Jobs\InvalidSavedJobException;
 use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Http\Middleware\PreventResponseCaching;
@@ -51,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SavedJobAlreadyExistsException::class => [Response::HTTP_CONFLICT, 'This job is already saved.'],
             SavedJobNotEditableException::class => [Response::HTTP_CONFLICT, 'A job saved from a job provider cannot be edited.'],
             ProfessionalProfileAlreadyExistsException::class => [Response::HTTP_CONFLICT, 'A professional profile already exists; update it instead.'],
+            ProfessionalProfileRequiredException::class => [Response::HTTP_CONFLICT, 'Create a professional profile to assess job suitability.'],
         ];
         $exceptions->dontReport(array_keys($expected));
         $exceptions->render(function (Throwable $exception) use ($expected): ?JsonResponse {

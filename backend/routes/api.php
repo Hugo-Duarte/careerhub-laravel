@@ -15,6 +15,7 @@ use App\Http\Controllers\Jobs\UpdateManualJobController;
 use App\Http\Controllers\Profiles\CreateProfessionalProfileController;
 use App\Http\Controllers\Profiles\ShowProfessionalProfileController;
 use App\Http\Controllers\Profiles\UpdateProfessionalProfileController;
+use App\Http\Controllers\Suitability\ShowSavedJobSuitabilityController;
 use App\Http\Middleware\EnsureSessionIsAvailable;
 use App\Http\RateLimiting\JobSearchRateLimit;
 use App\Http\RateLimiting\LoginRateLimit;
@@ -58,4 +59,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::delete('/saved-jobs/{savedJobId}', DeleteSavedJobController::class)
         ->whereNumber('savedJobId')
         ->name('api.saved-jobs.delete');
+    Route::get('/saved-jobs/{savedJobId}/suitability', ShowSavedJobSuitabilityController::class)
+        ->whereNumber('savedJobId')
+        ->name('api.saved-jobs.suitability');
 });
