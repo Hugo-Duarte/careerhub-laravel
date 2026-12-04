@@ -27,3 +27,9 @@ export function listOf<T>(guard: Guard<T>): Guard<T[]> {
 export function oneOf<T extends string>(allowed: readonly T[]): Guard<T> {
   return (value: unknown): value is T => allowed.some((option) => option === value)
 }
+
+const calendarDatePattern = /^\d{4}-\d{2}-\d{2}$/
+
+export function isCalendarDate(value: unknown): value is string {
+  return isString(value) && calendarDatePattern.test(value)
+}

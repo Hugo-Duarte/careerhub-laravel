@@ -70,6 +70,7 @@ final class JobApiTest extends TestCase
                     'expires_on' => '2026-12-31',
                     'summary' => 'Build reliable APIs & services...',
                     'listing_url' => 'https://www.reed.co.uk/jobs/backend-engineer/1001',
+                    'source' => 'reed',
                 ]],
                 'meta' => ['page' => 2, 'per_page' => 25, 'total' => 312, 'total_pages' => 13],
             ]);
@@ -195,6 +196,7 @@ final class JobApiTest extends TestCase
                 'working_hours' => 'full_time',
                 'listing_url' => 'https://www.reed.co.uk/jobs/backend-engineer/1001',
                 'external_application_url' => 'https://careers.example.test/apply/1001',
+                'source' => 'reed',
                 'source_name' => 'Reed',
             ]]);
     }

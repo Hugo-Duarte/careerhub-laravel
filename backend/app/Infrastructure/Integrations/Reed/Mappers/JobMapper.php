@@ -9,6 +9,7 @@ use App\Application\Jobs\Dtos\JobSearchResultDto;
 use App\Application\Jobs\Dtos\JobSummaryDto;
 use App\Application\Jobs\Dtos\SalaryDto;
 use App\Application\Jobs\Exceptions\InvalidJobProviderResponseException;
+use App\Domain\Jobs\JobSource;
 use App\Domain\Jobs\SalaryPeriod;
 use App\Domain\Shared\ContractType;
 use App\Domain\Shared\WorkingHours;
@@ -81,6 +82,7 @@ final readonly class JobMapper
             // Reed repeats the listing URL here for jobs that are applied for on Reed.
             externalApplicationUrl: $externalUrl === $listingUrl ? null : $externalUrl,
             sourceName: self::SOURCE_NAME,
+            source: JobSource::Reed,
         );
     }
 
@@ -100,6 +102,7 @@ final readonly class JobMapper
             expiresOn: $this->date($item, 'expirationDate'),
             summary: $this->plainText($item['jobDescription'] ?? null),
             listingUrl: $this->httpsUrl($item, 'jobUrl'),
+            source: JobSource::Reed,
         );
     }
 

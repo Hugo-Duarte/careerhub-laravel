@@ -34,13 +34,15 @@ describe('routes', () => {
     })
   })
 
-  it('names each page in the document title', async () => {
+  it.each([
+    ['/', 'Home · CareerHub'],
+    ['/jobs', 'Find jobs · CareerHub'],
+  ])('names the page at %s in the document title', async (path, title) => {
     server.use(...signedInHandlers())
-    renderRoute('/jobs')
+    renderRoute(path)
 
-    expect(await screen.findByRole('heading', { name: 'Find jobs' })).toBeInTheDocument()
     await waitFor(() => {
-      expect(document.title).toBe('Find jobs · CareerHub')
+      expect(document.title).toBe(title)
     })
   })
 

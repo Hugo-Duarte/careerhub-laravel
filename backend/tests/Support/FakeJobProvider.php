@@ -8,6 +8,7 @@ use App\Application\Jobs\Contracts\JobProviderContract;
 use App\Application\Jobs\Dtos\JobDetailDto;
 use App\Application\Jobs\Dtos\JobSearchCriteriaDto;
 use App\Application\Jobs\Dtos\JobSearchResultDto;
+use App\Domain\Jobs\JobSource;
 
 final class FakeJobProvider implements JobProviderContract
 {
@@ -23,7 +24,13 @@ final class FakeJobProvider implements JobProviderContract
     public function __construct(
         private readonly JobSearchResultDto $searchResult = new JobSearchResultDto([], 0),
         private readonly array $jobs = [],
+        private readonly JobSource $source = JobSource::Reed,
     ) {}
+
+    public function source(): JobSource
+    {
+        return $this->source;
+    }
 
     public function search(JobSearchCriteriaDto $criteria, int $offset, int $limit): JobSearchResultDto
     {

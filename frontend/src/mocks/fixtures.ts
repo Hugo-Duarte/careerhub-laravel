@@ -7,6 +7,11 @@ import type {
   JobSummaryDto,
 } from '../features/jobs/dtos/JobDto'
 import type { ProfessionalProfileDto } from '../features/profile/dtos/ProfessionalProfileDto'
+import type {
+  SavedJobDto,
+  SavedJobsResponseDto,
+  SavedJobSummaryDto,
+} from '../features/saved-jobs/dtos/SavedJobDto'
 
 export const healthyResponse: HealthDto = { status: 'ok', database: 'ok' }
 
@@ -70,6 +75,7 @@ export const testJob: JobSummaryDto = {
   expires_on: '2026-12-31',
   summary: 'Build reliable APIs and services.',
   listing_url: 'https://www.reed.co.uk/jobs/backend-engineer/1001',
+  source: 'reed',
 }
 
 export const testJobDetail: JobDetailDto = {
@@ -92,6 +98,7 @@ export const testJobDetail: JobDetailDto = {
   working_hours: 'full_time',
   listing_url: 'https://www.reed.co.uk/jobs/backend-engineer/1001',
   external_application_url: 'https://careers.example.test/apply/1001',
+  source: 'reed',
   source_name: 'Reed',
 }
 
@@ -108,5 +115,88 @@ export function jobSearchResponse(
       total_pages: jobs.length === 0 ? 0 : 1,
       ...meta,
     },
+  }
+}
+
+export const testSavedJob: SavedJobDto = {
+  id: 41,
+  source: 'reed',
+  source_name: 'Reed',
+  provider_job_id: '1001',
+  title: 'Backend Engineer',
+  employer_name: 'Example Systems Ltd',
+  location: 'Testford',
+  salary: {
+    minimum: 45000,
+    maximum: 55000,
+    currency: 'GBP',
+    period: 'year',
+    annual_minimum: 45000,
+    annual_maximum: 55000,
+  },
+  posted_on: '2026-12-01',
+  expires_on: '2026-12-31',
+  description: 'Join a small team.\n\n• PHP & Laravel',
+  contract_type: 'permanent',
+  working_hours: 'full_time',
+  listing_url: 'https://www.reed.co.uk/jobs/backend-engineer/1001',
+  external_application_url: 'https://careers.example.test/apply/1001',
+  is_editable: false,
+  captured_at: '2026-12-03T10:15:00Z',
+  saved_at: '2026-12-03T10:15:00Z',
+}
+
+export const testManualJob: SavedJobDto = {
+  id: 42,
+  source: 'manual',
+  source_name: 'Manual entry',
+  provider_job_id: null,
+  title: 'Platform Engineer',
+  employer_name: 'Fictional Widgets plc',
+  location: 'Sampleton',
+  salary: {
+    minimum: 50000,
+    maximum: 60000,
+    currency: 'GBP',
+    period: 'year',
+    annual_minimum: null,
+    annual_maximum: null,
+  },
+  posted_on: null,
+  expires_on: '2026-12-20',
+  description: 'Run the platform.',
+  contract_type: 'contract',
+  working_hours: 'part_time',
+  listing_url: 'https://jobs.example.test/platform-engineer',
+  external_application_url: null,
+  is_editable: true,
+  captured_at: null,
+  saved_at: '2026-12-02T09:00:00Z',
+}
+
+export function toSavedJobSummary(job: SavedJobDto): SavedJobSummaryDto {
+  return {
+    id: job.id,
+    source: job.source,
+    source_name: job.source_name,
+    provider_job_id: job.provider_job_id,
+    title: job.title,
+    employer_name: job.employer_name,
+    location: job.location,
+    salary: job.salary,
+    expires_on: job.expires_on,
+    contract_type: job.contract_type,
+    working_hours: job.working_hours,
+    saved_at: job.saved_at,
+  }
+}
+
+export function savedJobsResponse(
+  jobs: SavedJobDto[] = [testSavedJob, testManualJob],
+  meta: Partial<SavedJobsResponseDto['meta']> = {},
+): SavedJobsResponseDto {
+  return {
+    data: jobs.map(toSavedJobSummary),
+    meta: { page: 1, per_page: 25, total: jobs.length, total_pages: 1, ...meta },
   }
 }

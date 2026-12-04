@@ -13,6 +13,7 @@ use App\Application\Jobs\Exceptions\JobProviderAuthenticationException;
 use App\Application\Jobs\Exceptions\JobProviderException;
 use App\Application\Jobs\Exceptions\JobProviderRateLimitedException;
 use App\Application\Jobs\Exceptions\JobProviderUnavailableException;
+use App\Domain\Jobs\JobSource;
 use App\Domain\Shared\ContractType;
 use App\Domain\Shared\WorkingHours;
 use App\Infrastructure\Integrations\Reed\Mappers\JobMapper;
@@ -58,6 +59,11 @@ final readonly class JobProvider implements JobProviderContract
         private ?string $configuredBaseUrl,
         private bool $allowsLocalBaseUrl,
     ) {}
+
+    public function source(): JobSource
+    {
+        return JobSource::Reed;
+    }
 
     public function search(JobSearchCriteriaDto $criteria, int $offset, int $limit): JobSearchResultDto
     {

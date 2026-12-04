@@ -5,6 +5,7 @@ import {
   invalidCredentialsResponse,
   jobSearchResponse,
   noProfileResponse,
+  savedJobsResponse,
   testJobDetail,
   testUser,
 } from './fixtures'
@@ -19,6 +20,7 @@ export const handlers = [
   ),
   http.post('/api/auth/logout', () => new HttpResponse(null, { status: 204 })),
   http.get('/api/profile', () => HttpResponse.json(noProfileResponse, { status: 404 })),
+  http.get('/api/saved-jobs', () => HttpResponse.json(savedJobsResponse([]))),
   http.get('/api/jobs', () => HttpResponse.json(jobSearchResponse())),
   http.get('/api/jobs/:jobId', ({ params }) =>
     params.jobId === testJobDetail.id

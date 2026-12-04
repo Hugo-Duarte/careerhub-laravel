@@ -10,6 +10,7 @@ use App\Application\Jobs\Dtos\JobSearchResultDto;
 use App\Application\Jobs\Dtos\JobSummaryDto;
 use App\Application\Jobs\UseCases\GetJobUseCase;
 use App\Application\Jobs\UseCases\SearchJobsUseCase;
+use App\Domain\Jobs\JobSource;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -91,11 +92,11 @@ final class JobUseCasesTest extends TestCase
 
     private function summary(): JobSummaryDto
     {
-        return new JobSummaryDto('1001', 'Software Engineer', null, null, null, null, null, null, null);
+        return new JobSummaryDto('1001', 'Software Engineer', null, null, null, null, null, null, null, JobSource::Reed);
     }
 
     private function detail(): JobDetailDto
     {
-        return new JobDetailDto('1001', 'Software Engineer', null, null, null, null, null, '', null, null, null, null, 'Test Source');
+        return new JobDetailDto('1001', 'Software Engineer', null, null, null, null, null, '', null, null, null, null, 'Test Source', JobSource::Reed);
     }
 }

@@ -1,5 +1,5 @@
 import {
-  isFiniteNumber,
+  isCalendarDate,
   isInteger,
   isRecord,
   isString,
@@ -8,32 +8,13 @@ import {
   oneOf,
 } from '../../../shared/api/typeGuards'
 import { contractTypes, workingHoursOptions } from '../../../shared/employment/employmentTerms'
+import { isSalary } from '../../../shared/salary/salary'
 import {
-  salaryPeriods,
   type JobDetailResponseDto,
   type JobSearchMetaDto,
   type JobSearchResponseDto,
   type JobSummaryDto,
-  type SalaryDto,
 } from '../dtos/JobDto'
-
-const datePattern = /^\d{4}-\d{2}-\d{2}$/
-
-function isDate(value: unknown): value is string {
-  return isString(value) && datePattern.test(value)
-}
-
-function isSalary(value: unknown): value is SalaryDto {
-  return (
-    isRecord(value) &&
-    nullable(isFiniteNumber)(value.minimum) &&
-    nullable(isFiniteNumber)(value.maximum) &&
-    nullable(isString)(value.currency) &&
-    nullable(oneOf(salaryPeriods))(value.period) &&
-    nullable(isFiniteNumber)(value.annual_minimum) &&
-    nullable(isFiniteNumber)(value.annual_maximum)
-  )
-}
 
 function hasJobBasics(value: Record<string, unknown>): boolean {
   return (
@@ -42,9 +23,10 @@ function hasJobBasics(value: Record<string, unknown>): boolean {
     nullable(isString)(value.employer_name) &&
     nullable(isString)(value.location) &&
     nullable(isSalary)(value.salary) &&
-    nullable(isDate)(value.posted_on) &&
-    nullable(isDate)(value.expires_on) &&
-    nullable(isString)(value.listing_url)
+    nullable(isCalendarDate)(value.posted_on) &&
+    nullable(isCalendarDate)(value.expires_on) &&
+    nullable(isString)(value.listing_url) &&
+    isString(value.source)
   )
 }
 

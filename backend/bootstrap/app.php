@@ -3,6 +3,7 @@
 use App\Application\Jobs\Exceptions\InvalidJobProviderResponseException;
 use App\Application\Jobs\Exceptions\JobProviderException;
 use App\Application\Jobs\Exceptions\JobProviderRateLimitedException;
+use App\Domain\Jobs\InvalidSavedJobException;
 use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Http\Middleware\PreventResponseCaching;
 use Illuminate\Foundation\Application;
@@ -35,7 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->render(fn (InvalidProfessionalProfileException $exception) => new JsonResponse(
+        $exceptions->render(fn (InvalidProfessionalProfileException|InvalidSavedJobException $exception) => new JsonResponse(
             ['message' => $exception->getMessage()],
             Response::HTTP_UNPROCESSABLE_ENTITY,
         ));

@@ -4,6 +4,10 @@ import { RequireAuth } from '../features/auth/components/RequireAuth'
 import { LoginPage } from '../features/auth/pages/LoginPage'
 import { JobDetailPage } from '../features/jobs/pages/JobDetailPage'
 import { JobSearchPage } from '../features/jobs/pages/JobSearchPage'
+import { EditManualJobPage } from '../features/saved-jobs/pages/EditManualJobPage'
+import { NewManualJobPage } from '../features/saved-jobs/pages/NewManualJobPage'
+import { SavedJobDetailPage } from '../features/saved-jobs/pages/SavedJobDetailPage'
+import { SavedJobsPage } from '../features/saved-jobs/pages/SavedJobsPage'
 import { EditProfilePage } from '../features/profile/pages/EditProfilePage'
 import { ProfilePage } from '../features/profile/pages/ProfilePage'
 import { HomePage } from '../pages/HomePage'
@@ -30,6 +34,10 @@ export const routes: RouteObject[] = [
               { path: '/profile/edit', element: <EditProfilePage /> },
               { path: '/jobs', element: <JobSearchPage /> },
               { path: '/jobs/:jobId', element: <JobDetailPage /> },
+              { path: '/saved-jobs', element: <SavedJobsPage /> },
+              { path: '/saved-jobs/new', element: <NewManualJobPage /> },
+              { path: '/saved-jobs/:savedJobId', element: <SavedJobDetailPage /> },
+              { path: '/saved-jobs/:savedJobId/edit', element: <EditManualJobPage /> },
             ],
           },
         ],

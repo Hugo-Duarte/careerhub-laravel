@@ -14,6 +14,7 @@ import { AuthRepository } from '../features/auth/repositories/AuthRepository'
 import { HealthRepository } from '../features/health/repositories/HealthRepository'
 import { JobRepository } from '../features/jobs/repositories/JobRepository'
 import { ProfileRepository } from '../features/profile/repositories/ProfileRepository'
+import { SavedJobRepository } from '../features/saved-jobs/repositories/SavedJobRepository'
 
 /** The application's query client with automatic retries switched off, to test error states directly. */
 export function queryClientWithoutRetries(): QueryClient {
@@ -33,6 +34,7 @@ export function appProvidersWrapper(queryClient: QueryClient) {
         healthRepository={new HealthRepository()}
         jobRepository={new JobRepository()}
         profileRepository={new ProfileRepository()}
+        savedJobRepository={new SavedJobRepository()}
       >
         {children}
       </AppProviders>

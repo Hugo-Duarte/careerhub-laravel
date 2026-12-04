@@ -16,8 +16,8 @@ flowchart LR
 
 **Status:** MVP in progress.
 
-- **Implemented:** authentication for a seeded account, professional profiles, and job search through Reed.
-- **Remaining MVP:** saved and manually entered jobs, deterministic suitability assessment (pass, fail or unknown for explicit criteria, with no invented weighted score) and application tracking.
+- **Implemented:** authentication for a seeded account, professional profiles, job search through Reed, and saved and manually entered jobs.
+- **Remaining MVP:** deterministic suitability assessment (pass, fail or unknown for explicit criteria, with no invented weighted score) and application tracking.
 - **Deferred:** LLM assessments, embeddings, retrieval-augmented generation and tool calling. The AI provider is undecided, and the AI architecture will be decided before implementation. pgvector is available in the database image but not enabled.
 
 Out of scope: separate services, scraping, automated applications, email sending, scheduled jobs and multi-tenancy.
@@ -70,7 +70,7 @@ Classes are grouped by business capability within each layer. Current layout:
 backend/app/
 ├── Domain/
 │   ├── Profiles/             # ProfessionalProfile aggregate, value objects, enums, exceptions
-│   ├── Jobs/                 # SalaryPeriod
+│   ├── Jobs/                 # SavedJob entity, Salary, JobSource, SalaryPeriod, exceptions
 │   └── Shared/               # Vocabulary used by several capabilities (ContractType, WorkingHours)
 ├── Application/
 │   └── {Auth,Health,Jobs,Profiles}/
@@ -84,6 +84,7 @@ backend/app/
 │   ├── Integrations/Reed/    # Reed adapter and Mappers/
 │   └── Persistence/
 │       ├── Health/
+│       ├── Jobs/             # Saved jobs: Repository, Models/, Mappers/
 │       ├── Profiles/         # Repository, Models/, Mappers/
 │       ├── Users/            # Models/, Mappers/
 │       └── TestDatabaseGuard.php
@@ -101,7 +102,8 @@ Add folders only when a feature needs them, and do not refactor unrelated code m
 ### Use cases and repositories
 
 - One invokable controller per endpoint: validate the request with a Form Request, build the input DTO, invoke the use case and return an API Resource. No business or persistence logic in controllers.
-- Use cases depend on domain objects, DTOs and application contracts, never on concrete infrastructure. Do not create pass-through use cases for operations that have no orchestration.
+- Use cases depend on domain objects, DTOs and application contracts, never on concrete infrastructure.
+- Controllers depend only on use cases, never on repository or provider contracts. A use case may therefore be a single call, such as `GetSavedJobUseCase`, when an endpoint has no orchestration.
 - Repository contracts express application needs, not generic CRUD operations. Implementations keep Eloquent models inside Infrastructure and map them to domain objects or DTOs.
 - Keep external integrations behind application contracts. Provider payloads are mapped to application DTOs inside the adapter, and provider terminology stays in its namespace (ADR 0008).
 - Introduce cross-repository transaction abstractions only when an actual atomic workflow requires them.
@@ -115,7 +117,7 @@ The SPA uses React, strict TypeScript, Tailwind CSS, React Router, TanStack Reac
 frontend/src/
 ├── app/                  # Router, providers and dependency composition
 ├── features/
-│   └── {auth,health,jobs,profile}/
+│   └── {auth,health,jobs,profile,saved-jobs}/
 │       ├── pages/ components/ hooks/
 │       ├── contracts/ repositories/ dtos/
 │       └── mappers/      # Where the UI representation differs from the DTO
@@ -123,7 +125,9 @@ frontend/src/
 │   ├── api/              # Shared Fetch client, HTTP errors and response type guards
 │   ├── session/          # Session-wide cache handling
 │   ├── employment/       # Vocabulary shared by profiles and jobs
-│   └── components/       # Shared UI: form fields, buttons, alerts, loading states, page titles
+│   ├── salary/           # Salary DTO, type guard and formatting shared by jobs and saved jobs
+│   ├── formatting/       # Date and safe external URL formatting
+│   └── components/       # Shared UI: form fields, buttons, alerts, loading states, page titles, pagination
 ├── pages/                # Remaining scaffold pages
 ├── mocks/                # MSW handlers (handlers.ts) and test fixtures (fixtures.ts)
 └── test/                 # Test setup and helpers
@@ -159,7 +163,7 @@ frontend/src/
 | PHPUnit test methods                  | camelCase with the `#[Test]` attribute and no `test_` prefix                                                                                                                                                                                                   |
 
 - Directories are named after the role they contain (`Contracts`, `Dtos`, `UseCases`, `Models`, `Mappers`) and capabilities after the business area, using the same business term in both applications (for example `Jobs`, not `Vacancies`). Each stack keeps its own casing and number: backend namespaces are PascalCase plurals (`Profiles`), while frontend feature folders are lower-case and named from the user's view (`profile`, because each user has one).
-- `ProfessionalProfileAssembler` keeps its name: it constructs a domain aggregate rather than orchestrating a workflow.
+- Assemblers (`ProfessionalProfileAssembler`, `SavedJobAssembler`) take the `Assembler` suffix: they construct domain objects from input DTOs rather than orchestrating a workflow, so they are not use cases.
 - Naming conventions are checked in review, not by automated tests, apart from Pint's camelCase rule for test methods.
 
 ## 6. API and DTO contracts
@@ -167,17 +171,20 @@ frontend/src/
 - The backend serves JSON only. Resource responses use Laravel's default `data` envelope; collections add a `meta` object where they are paginated.
 - Errors use Laravel's standard JSON error responses: `message`, plus `errors` keyed by field for validation (`422`), for example `skills.0.name`.
 - JSON keys are snake_case and enumerations are exposed as their string values.
-- Status codes in use: `401` unauthenticated, `403` login outside the SPA, `404` missing resource, `409` conflicting create, `419` CSRF failure, `422` validation or domain rule, `429` rate limit, `502` invalid provider response, `503` provider or database unavailable. API requests are never redirected.
+- Status codes in use: `401` unauthenticated, `403` login outside the SPA, `404` missing resource, `409` conflicting create or an edit the resource does not allow, `419` CSRF failure, `422` validation or domain rule, `429` rate limit, `502` invalid provider response, `503` provider or database unavailable. API requests are never redirected.
 - **Field-level rules** (fields, formats, lengths and ranges) are defined by the Form Requests and API Resources and pinned by the API tests; they are not repeated in the documentation.
 - The **public REST contract**, not the internal PHP DTOs, is the source of truth for TypeScript DTOs, which match names, types, nullability and envelopes (ADR 0003). Repository contracts are TypeScript interfaces; DTOs are interfaces or type aliases.
 - API versioning and registration policy are not defined yet; settle them when needed rather than inventing requirements.
 
-| Endpoint                                                         | Purpose                                             | Decision |
-| ---------------------------------------------------------------- | --------------------------------------------------- | -------- |
-| `GET /api/health`                                                | Public API and database health; `503` when degraded | ADR 0001 |
-| `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/user` | Session authentication for the seeded account       | ADR 0005 |
-| `GET`, `POST`, `PUT /api/profile`                                | The authenticated user's professional profile       | ADR 0007 |
-| `GET /api/jobs`, `GET /api/jobs/{jobId}`                         | Job search and details through the job provider     | ADR 0008 |
+| Endpoint                                                         | Purpose                                                   | Decision |
+| ---------------------------------------------------------------- | --------------------------------------------------------- | -------- |
+| `GET /api/health`                                                | Public API and database health; `503` when degraded       | ADR 0001 |
+| `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/user` | Session authentication for the seeded account             | ADR 0005 |
+| `GET`, `POST`, `PUT /api/profile`                                | The authenticated user's professional profile             | ADR 0007 |
+| `GET /api/jobs`, `GET /api/jobs/{jobId}`                         | Job search and details through the job provider           | ADR 0008 |
+| `GET`, `POST /api/saved-jobs`                                    | The user's saved jobs, newest first; create a manual job  | ADR 0009 |
+| `POST /api/saved-jobs/imports`                                   | Save a provider job as a snapshot; `409` if already saved | ADR 0009 |
+| `GET`, `PUT`, `DELETE /api/saved-jobs/{savedJobId}`              | View, edit (manual jobs only) or remove one saved job     | ADR 0009 |
 
 ## 7. Persistence
 
@@ -187,7 +194,7 @@ frontend/src/
 - Scope every query for private data to the authenticated owner; never trust a client-provided owner id.
 - Eloquent runs in strict mode outside production (lazy loading, missing and discarded attributes raise errors).
 - Profile child rows are recreated on update, so their ids are not stable (ADR 0007).
-- Provider data is not stored or cached server-side (ADR 0008).
+- Provider search results and job details are not stored or cached server-side (ADR 0008). The one exception is a job the user saves: its normalised fields are stored as a read-only snapshot with the time it was captured, never the raw provider payload (ADR 0009).
 
 ## 8. Error handling
 
@@ -205,7 +212,7 @@ frontend/src/
 
 ## 10. Coding standards
 
-- Strict typing throughout: `declare(strict_types=1)`, explicit parameter and return types in PHP, strict TypeScript with no explicit `any`.
+- Strict typing throughout: `declare(strict_types=1)` in every PHP file under `app/` and `tests/`, explicit parameter and return types in PHP, strict TypeScript with no explicit `any`. Files generated by Laravel (configuration, routes, migrations, bootstrap) keep the framework's form.
 - Avoid generic repositories and speculative abstractions.
 - Default to no comments: code should be self-documenting. Comment only to explain non-obvious constraints, complex reasoning or necessary workarounds. Do not describe class responsibilities, method behaviour or steps already evident from the code.
 - Keep PHPDoc and JSDoc where static analysis, type information or the API contract needs them.

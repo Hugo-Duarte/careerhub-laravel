@@ -6,7 +6,7 @@ test('a signed-in user searches, pages and opens a job through the real backend 
 }) => {
   await signIn(page)
 
-  await page.getByRole('link', { name: 'Jobs' }).click()
+  await page.getByRole('link', { name: 'Jobs', exact: true }).click()
   await page.getByLabel('Keywords').fill('integration')
   await page.getByLabel('Location').fill('Testford')
   await page.getByRole('button', { name: 'Search jobs' }).click()

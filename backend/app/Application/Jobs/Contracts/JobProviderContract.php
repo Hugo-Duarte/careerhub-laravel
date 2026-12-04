@@ -8,9 +8,12 @@ use App\Application\Jobs\Dtos\JobDetailDto;
 use App\Application\Jobs\Dtos\JobSearchCriteriaDto;
 use App\Application\Jobs\Dtos\JobSearchResultDto;
 use App\Application\Jobs\Exceptions\JobProviderException;
+use App\Domain\Jobs\JobSource;
 
 interface JobProviderContract
 {
+    public function source(): JobSource;
+
     /**
      * @throws JobProviderException
      */

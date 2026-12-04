@@ -58,7 +58,7 @@ interface TextFieldProps {
   onChange: (value: string) => void
   errors?: string[]
   hint?: string
-  type?: 'text' | 'number' | 'month'
+  type?: 'text' | 'number' | 'month' | 'date' | 'url'
   required?: boolean
   min?: number
   max?: number
