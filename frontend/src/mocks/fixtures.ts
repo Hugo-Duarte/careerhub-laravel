@@ -12,6 +12,7 @@ import type {
   SavedJobsResponseDto,
   SavedJobSummaryDto,
 } from '../features/saved-jobs/dtos/SavedJobDto'
+import type { SuitabilityAssessmentDto } from '../features/suitability/dtos/SuitabilityAssessmentDto'
 
 export const healthyResponse: HealthDto = { status: 'ok', database: 'ok' }
 
@@ -199,4 +200,43 @@ export function savedJobsResponse(
     data: jobs.map(toSavedJobSummary),
     meta: { page: 1, per_page: 25, total: jobs.length, total_pages: 1, ...meta },
   }
+}
+
+export const profileRequiredResponse = {
+  message: 'Create a professional profile to assess job suitability.',
+}
+
+export const testSuitability: SuitabilityAssessmentDto = {
+  outcome: 'fail',
+  criteria: [
+    {
+      criterion: 'contract_type',
+      outcome: 'fail',
+      reason: 'preference_not_matched',
+      evidence: { job: 'contract', preferences: ['permanent'] },
+      explanation:
+        "Your preferences (permanent) do not include the job's contract type (contract).",
+    },
+    {
+      criterion: 'salary',
+      outcome: 'pass',
+      reason: 'salary_meets_minimum',
+      evidence: {
+        annual_minimum: 50000,
+        annual_maximum: 60000,
+        currency: 'GBP',
+        period: 'year',
+        expected_minimum: 50000,
+      },
+      explanation: 'The advertised annual maximum of £60,000 meets your minimum of £50,000.',
+    },
+    {
+      criterion: 'target_role',
+      outcome: 'unknown',
+      reason: 'no_phrase_matched',
+      evidence: { job: 'Platform Engineer', preferences: ['Data Scientist'], matched: null },
+      explanation:
+        'The job\'s title does not contain any of "Data Scientist", so a match is not confirmed.',
+    },
+  ],
 }

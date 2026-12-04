@@ -16,6 +16,7 @@ Architecture decision records (ADRs) capture CareerHub's significant architectur
 | [0008](0008-external-job-provider-integration.md)        | External Job Provider Integration        | Accepted, amended by 0009 |
 | [0009](0009-saved-and-manual-jobs.md)                    | Saved and Manual Jobs                    | Accepted                  |
 | [0010](0010-proportionate-abstractions.md)               | Proportionate Abstractions               | Accepted                  |
+| [0011](0011-deterministic-job-suitability.md)            | Deterministic Job Suitability            | Accepted                  |
 
 ### Consolidated pre-MVP baseline
 

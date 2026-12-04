@@ -17,7 +17,7 @@ test('a signed-in user saves a job from search and manages a manual job through 
   const description = page.getByRole('region', { name: 'Job description' })
   await expect(description).toContainText('• PostgreSQL')
   await expect(description).not.toContainText('alert')
-  await expect(page.getByRole('link', { name: 'Edit' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Edit', exact: true })).toHaveCount(0)
 
   await page.goto('/jobs/5003')
   await page.getByRole('button', { name: 'Save job' }).click()
@@ -39,7 +39,7 @@ test('a signed-in user saves a job from search and manages a manual job through 
   await expect(page.getByText('£60,000 – £70,000 per year')).toBeVisible()
 
   await page.reload()
-  await page.getByRole('link', { name: 'Edit' }).click()
+  await page.getByRole('link', { name: 'Edit', exact: true }).click()
   await page.getByLabel('Job title').fill('E2E Senior Data Engineer (fictional)')
   await page.getByRole('button', { name: 'Save changes' }).click()
   await expect(

@@ -14,8 +14,8 @@ flowchart LR
     API -. planned .-> AI[AI provider, undecided]
 ```
 
-- **Implemented:** authentication for a seeded account, professional profiles, job search through Reed, and saved and manually entered jobs.
-- **Remaining MVP:** deterministic suitability assessment (pass, fail or unknown for explicit criteria, with no invented weighted score) and application tracking.
+- **Implemented:** authentication for a seeded account, professional profiles, job search through Reed, saved and manually entered jobs, and deterministic suitability assessment of saved jobs (pass, fail or unknown for explicit criteria, with no invented weighted score; ADR 0011).
+- **Remaining MVP:** application tracking.
 - **Deferred:** LLM assessments, embeddings, retrieval-augmented generation and tool calling. The AI provider is undecided, and the AI architecture will be decided before implementation. pgvector is available in the database image but not enabled.
 - **Out of scope:** separate services, scraping, automated applications, email sending, scheduled jobs and multi-tenancy.
 
@@ -30,8 +30,9 @@ backend/app/
 ├── Domain/                   # Entities, value objects, enums, invariants and business rules
 │   ├── Profiles/             # ProfessionalProfile aggregate
 │   ├── Jobs/                 # SavedJob entity, Salary, JobSource, SalaryPeriod
+│   ├── Suitability/          # Deterministic suitability rules, reason codes and evidence (ADR 0011)
 │   └── Shared/               # Vocabulary used by several capabilities (ContractType, WorkingHours)
-├── Application/{Auth,Health,Jobs,Profiles}/  # Use cases, DTOs, contracts, application exceptions
+├── Application/{Auth,Health,Jobs,Profiles,Suitability}/  # Use cases, DTOs, contracts, application exceptions
 │   └── Contracts/ Dtos/ Exceptions/ UseCases/
 ├── Infrastructure/           # Contract implementations
 │   ├── Persistence/{Health,Jobs,Profiles,Users}/  # Repositories, Models/, Mappers/; TestDatabaseGuard
@@ -59,7 +60,7 @@ The SPA uses React, strict TypeScript, Tailwind CSS, React Router, TanStack Reac
 frontend/src/
 ├── app/                  # Router, layout and query client
 ├── features/
-│   └── {auth,health,jobs,profile,saved-jobs}/
+│   └── {auth,health,jobs,profile,saved-jobs,suitability}/
 │       ├── pages/ components/ hooks/
 │       ├── api/ dtos/          # Feature API module with its response type guards; API DTOs
 │       └── mappers/      # Where the UI representation differs from the DTO
@@ -90,15 +91,16 @@ frontend/src/
 - The public REST contract, not the internal PHP DTOs, is the source of truth for TypeScript DTOs, which match names, types, nullability and envelopes (ADR 0003). DTOs are interfaces or type aliases.
 - API versioning and registration policy are not defined yet; settle them when needed rather than inventing requirements.
 
-| Endpoint                                                         | Purpose                                                   | Decision |
-| ---------------------------------------------------------------- | --------------------------------------------------------- | -------- |
-| `GET /api/health`                                                | Public API and database health; `503` when degraded       | ADR 0001 |
-| `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/user` | Session authentication for the seeded account             | ADR 0005 |
-| `GET`, `POST`, `PUT /api/profile`                                | The authenticated user's professional profile             | ADR 0007 |
-| `GET /api/jobs`, `GET /api/jobs/{jobId}`                         | Job search and details through the job provider           | ADR 0008 |
-| `GET`, `POST /api/saved-jobs`                                    | The user's saved jobs, newest first; create a manual job  | ADR 0009 |
-| `POST /api/saved-jobs/imports`                                   | Save a provider job as a snapshot; `409` if already saved | ADR 0009 |
-| `GET`, `PUT`, `DELETE /api/saved-jobs/{savedJobId}`              | View, edit (manual jobs only) or remove one saved job     | ADR 0009 |
+| Endpoint                                                         | Purpose                                                                                    | Decision |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------- |
+| `GET /api/health`                                                | Public API and database health; `503` when degraded                                        | ADR 0001 |
+| `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/user` | Session authentication for the seeded account                                              | ADR 0005 |
+| `GET`, `POST`, `PUT /api/profile`                                | The authenticated user's professional profile                                              | ADR 0007 |
+| `GET /api/jobs`, `GET /api/jobs/{jobId}`                         | Job search and details through the job provider                                            | ADR 0008 |
+| `GET`, `POST /api/saved-jobs`                                    | The user's saved jobs, newest first; create a manual job                                   | ADR 0009 |
+| `POST /api/saved-jobs/imports`                                   | Save a provider job as a snapshot; `409` if already saved                                  | ADR 0009 |
+| `GET`, `PUT`, `DELETE /api/saved-jobs/{savedJobId}`              | View, edit (manual jobs only) or remove one saved job                                      | ADR 0009 |
+| `GET /api/saved-jobs/{savedJobId}/suitability`                   | Assess a saved job against the profile's preferences; `404` before `409` without a profile | ADR 0011 |
 
 **Persistence** (ADR 0004):
 

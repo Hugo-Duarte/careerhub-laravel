@@ -11,6 +11,7 @@ use App\Application\Jobs\Exceptions\SavedJobNotFoundException;
 use App\Application\Jobs\Exceptions\UnsupportedJobSourceException;
 use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExistsException;
 use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
+use App\Application\Profiles\Exceptions\ProfessionalProfileRequiredException;
 use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,6 +47,7 @@ final class ApplicationExceptionReportingTest extends TestCase
         yield 'saved job already exists' => [new SavedJobAlreadyExistsException];
         yield 'saved job not editable' => [new SavedJobNotEditableException];
         yield 'profile already exists' => [new ProfessionalProfileAlreadyExistsException];
+        yield 'profile required' => [new ProfessionalProfileRequiredException];
     }
 
     #[Test]

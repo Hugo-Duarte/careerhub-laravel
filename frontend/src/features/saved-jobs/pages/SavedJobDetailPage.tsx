@@ -8,6 +8,7 @@ import { PageTitle } from '../../../shared/components/PageTitle'
 import { contractTypeLabels, workingHoursLabels } from '../../../shared/employment/employmentTerms'
 import { formatDate, safeExternalUrl } from '../../../shared/formatting/formatters'
 import { formatSalary } from '../../../shared/salary/salary'
+import { SuitabilityPanel } from '../../suitability/components/SuitabilityPanel'
 import { formatTimestamp } from '../components/savedJobLabels'
 import type { SavedJobDto } from '../dtos/SavedJobDto'
 import { useDeleteSavedJob, useSavedJob } from '../hooks/useSavedJobs'
@@ -94,6 +95,7 @@ function SavedJobDetails({ job }: { job: SavedJobDto }) {
           The listing may have changed since; check the original before applying.
         </p>
       )}
+      <SuitabilityPanel savedJobId={String(job.id)} />
       <section aria-label="Job description" className="grid gap-2">
         <h2 className="text-lg font-semibold">Description</h2>
         {job.description === null ? (

@@ -2,7 +2,7 @@
 
 A personal job-search assistant built as a portfolio project: a Laravel REST API and an independent React single-page application. It demonstrates full-stack engineering and a responsible, AI-assisted development workflow.
 
-> **Status:** MVP in progress. Authentication, professional profiles, job search through the Reed API and saved jobs are complete; suitability assessment and application tracking are next. AI features follow in phase 2.
+> **Status:** MVP in progress. Authentication, professional profiles, job search through the Reed API, saved jobs and suitability assessment are complete; application tracking is next. AI features follow in phase 2.
 
 ## Features
 
@@ -14,6 +14,7 @@ A personal job-search assistant built as a portfolio project: a Laravel REST API
 - Job search through the Reed API, called only by the backend, with keyword, location, distance, salary, contract type and working hours filters
 - Paginated search results (25 per page) and detailed job listings with plain-text descriptions and a link to the original listing
 - Saved jobs: save a job from search results as a read-only snapshot fetched by the backend, or enter a job found elsewhere by hand and edit it later
+- Deterministic suitability of saved jobs: pass, fail or unknown for each configured job preference, with the reason and evidence, calculated on request and never as a weighted score
 - Provider-independent integration: the application layer depends on a job provider contract, and Reed is one adapter behind it
 - Architectural governance through [architecture decision records](docs/adr/README.md), with automated dependency boundary checks: backend architecture tests for the layers and ESLint import rules in the SPA
 - PostgreSQL 18 in Docker, with an isolated and guarded test database
@@ -21,7 +22,6 @@ A personal job-search assistant built as a portfolio project: a Laravel REST API
 
 **Remaining MVP:**
 
-- Deterministic job suitability assessment (pass / fail / unknown)
 - Application tracking
 - UI/UX refinement
 - Final verification and release
