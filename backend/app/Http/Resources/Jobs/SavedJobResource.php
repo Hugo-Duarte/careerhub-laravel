@@ -28,6 +28,7 @@ final class SavedJobResource extends JsonResource
         return [
             'id' => $job->id,
             'source' => $job->source->value,
+            'source_name' => JobSourceName::for($job->source),
             'provider_job_id' => $job->providerJobId,
             'title' => $job->title,
             'employer_name' => $job->employerName,

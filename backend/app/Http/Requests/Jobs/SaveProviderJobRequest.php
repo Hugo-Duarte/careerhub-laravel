@@ -9,6 +9,7 @@ use App\Domain\Jobs\JobSource;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use LogicException;
 
 final class SaveProviderJobRequest extends FormRequest
 {
@@ -23,14 +24,14 @@ final class SaveProviderJobRequest extends FormRequest
     public function rules(JobProviderRegistry $providers): array
     {
         return [
-            'source' => ['required', 'string', Rule::in(array_map(static fn (JobSource $source): string => $source->value, $providers->sources()))],
+            'source' => ['required', 'string', Rule::enum(JobSource::class)->only($providers->sources())],
             'job_id' => ['required', 'string', 'regex:/^[A-Za-z0-9-]{1,64}$/'],
         ];
     }
 
     public function source(): JobSource
     {
-        return JobSource::from($this->string('source')->toString());
+        return $this->enum('source', JobSource::class) ?? throw new LogicException('The source is validated before use.');
     }
 
     public function jobId(): string

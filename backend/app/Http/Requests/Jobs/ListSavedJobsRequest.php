@@ -27,8 +27,6 @@ final class ListSavedJobsRequest extends FormRequest
 
     public function page(): int
     {
-        $value = $this->input('page');
-
-        return is_string($value) && ctype_digit($value) ? (int) $value : 1;
+        return $this->filled('page') ? $this->integer('page') : 1;
     }
 }

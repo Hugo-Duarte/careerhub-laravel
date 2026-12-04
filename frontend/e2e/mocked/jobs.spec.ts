@@ -20,6 +20,7 @@ function mockJob(id: number) {
     expires_on: '2026-12-31',
     summary: 'Build reliable services.',
     listing_url: `https://www.reed.co.uk/jobs/engineering-role/${String(id)}`,
+    source: 'reed',
   }
 }
 
@@ -59,9 +60,12 @@ test('searching, paging and opening a job', async ({ page }) => {
   await mockSignedInApi(page)
   await page.goto('/')
 
-  await page.getByRole('link', { name: 'Jobs' }).click()
+  await page.getByRole('link', { name: 'Jobs', exact: true }).click()
   await expect(page).toHaveTitle('Find jobs · CareerHub')
-  await expect(page.getByRole('link', { name: 'Jobs' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('link', { name: 'Jobs', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
   await page.getByLabel('Keywords').fill('engineer')
   await page.getByRole('checkbox', { name: 'Permanent' }).check()
   await page.getByRole('button', { name: 'Search jobs' }).click()

@@ -23,11 +23,13 @@ final class SavedJobApiTest extends TestCase
 
     private const string DETAIL_URL = 'https://www.reed.co.uk/api/1.0/jobs/*';
 
+    private const string TEST_API_KEY = 'test-reed-api-key';
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['services.reed.key' => 'test-reed-api-key', 'services.reed.base_url' => null]);
+        config(['services.reed.key' => self::TEST_API_KEY, 'services.reed.base_url' => null]);
         $this->travelTo(CarbonImmutable::parse('2026-12-03 10:15:00'));
     }
 
@@ -60,6 +62,7 @@ final class SavedJobApiTest extends TestCase
         $response->assertExactJson(['data' => [
             'id' => $response->json('data.id'),
             'source' => 'reed',
+            'source_name' => 'Reed',
             'provider_job_id' => '1001',
             'title' => 'Backend Engineer',
             'employer_name' => 'Example Systems Ltd',
@@ -144,12 +147,13 @@ final class SavedJobApiTest extends TestCase
     #[DataProvider('providerFailures')]
     public function providerFailuresAreReportedGenericallyAndNothingIsStored(int $providerStatus, int $status): void
     {
-        Http::fake([self::DETAIL_URL => Http::response(['secret' => 'provider body'], $providerStatus)]);
+        Http::fake([self::DETAIL_URL => Http::response(['message' => 'provider body', 'key' => self::TEST_API_KEY], $providerStatus)]);
         $this->signIn();
 
         $response = $this->postJson('/api/saved-jobs/imports', ['source' => 'reed', 'job_id' => '1001'])->assertStatus($status);
 
         self::assertStringNotContainsString('provider body', (string) $response->getContent());
+        self::assertStringNotContainsString(self::TEST_API_KEY, (string) $response->getContent());
         self::assertSame(0, DB::table('saved_jobs')->count());
     }
 
@@ -251,6 +255,7 @@ final class SavedJobApiTest extends TestCase
         $response->assertExactJson(['data' => [
             'id' => $response->json('data.id'),
             'source' => 'manual',
+            'source_name' => 'Manual entry',
             'provider_job_id' => null,
             'title' => 'Platform Engineer',
             'employer_name' => 'Fictional Widgets plc',
@@ -353,7 +358,7 @@ final class SavedJobApiTest extends TestCase
             ->assertJsonPath('data.*.title', ['Second', 'First'])
             ->assertJsonPath('meta', ['page' => 1, 'per_page' => 25, 'total' => 2, 'total_pages' => 1])
             ->assertJsonStructure(['data' => [[
-                'id', 'source', 'provider_job_id', 'title', 'employer_name', 'location', 'salary',
+                'id', 'source', 'source_name', 'provider_job_id', 'title', 'employer_name', 'location', 'salary',
                 'expires_on', 'contract_type', 'working_hours', 'saved_at',
             ]]])
             ->assertJsonMissingPath('data.0.description');
@@ -442,9 +447,15 @@ final class SavedJobApiTest extends TestCase
     public function aNonNumericOrOversizedIdIsNotFound(): void
     {
         $this->signIn();
+        $id = $this->postJson('/api/saved-jobs', ['title' => 'Backend Engineer'])->json('data.id');
 
-        $this->getJson('/api/saved-jobs/abc')->assertNotFound();
-        $this->getJson('/api/saved-jobs/'.str_repeat('9', 19))->assertNotFound();
+        foreach (['abc', '-1', '1.5', str_repeat('9', 25)] as $invalidId) {
+            $this->getJson("/api/saved-jobs/{$invalidId}")->assertNotFound();
+            $this->putJson("/api/saved-jobs/{$invalidId}", ['title' => 'Changed'])->assertNotFound();
+            $this->deleteJson("/api/saved-jobs/{$invalidId}")->assertNotFound();
+        }
+
+        $this->assertDatabaseHas('saved_jobs', ['id' => $id, 'title' => 'Backend Engineer']);
     }
 
     private function signIn(): UserModel

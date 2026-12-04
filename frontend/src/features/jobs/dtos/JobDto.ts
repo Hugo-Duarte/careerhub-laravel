@@ -1,17 +1,5 @@
 import type { ContractType, WorkingHours } from '../../../shared/employment/employmentTerms'
-
-export const salaryPeriods = ['hour', 'day', 'week', 'month', 'year'] as const
-export type SalaryPeriod = (typeof salaryPeriods)[number]
-
-/** Amounts are exactly as the provider published them; unknown values are null. */
-export interface SalaryDto {
-  minimum: number | null
-  maximum: number | null
-  currency: string | null
-  period: SalaryPeriod | null
-  annual_minimum: number | null
-  annual_maximum: number | null
-}
+import type { SalaryDto } from '../../../shared/salary/salary'
 
 /** Dates are `YYYY-MM-DD`. Text fields are plain text from an external provider. */
 export interface JobSummaryDto {
@@ -24,6 +12,8 @@ export interface JobSummaryDto {
   expires_on: string | null
   summary: string | null
   listing_url: string | null
+  /** Opaque provider identifier; sent back unchanged when saving the job. */
+  source: string
 }
 
 export interface JobDetailDto {
@@ -39,6 +29,7 @@ export interface JobDetailDto {
   working_hours: WorkingHours | null
   listing_url: string | null
   external_application_url: string | null
+  source: string
   source_name: string
 }
 

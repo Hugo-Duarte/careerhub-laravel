@@ -10,14 +10,14 @@ use App\Domain\Jobs\SalaryPeriod;
 use App\Domain\Jobs\SavedJob;
 use App\Domain\Shared\ContractType;
 use App\Domain\Shared\WorkingHours;
-use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 final class ManualJobRequest extends FormRequest
 {
+    private const string DATE_FORMAT = 'Y-m-d';
+
     public function authorize(): bool
     {
         return true;
@@ -35,12 +35,22 @@ final class ManualJobRequest extends FormRequest
             'employer_name' => ['nullable', 'string', 'max:'.SavedJob::MAXIMUM_TEXT_LENGTH],
             'location' => ['nullable', 'string', 'max:'.SavedJob::MAXIMUM_TEXT_LENGTH],
             'salary' => ['nullable', 'array:minimum,maximum,currency,period'],
-            'salary.minimum' => $amount,
-            'salary.maximum' => $amount,
+            'salary.minimum' => [
+                ...$amount,
+                Rule::requiredIf(fn (): bool => is_array($this->input('salary')) && $this->input('salary.maximum') === null),
+            ],
+            'salary.maximum' => [
+                ...$amount,
+                Rule::when(is_int($this->input('salary.minimum')) || is_float($this->input('salary.minimum')), 'gte:salary.minimum'),
+            ],
             'salary.currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'],
             'salary.period' => ['nullable', Rule::enum(SalaryPeriod::class)],
-            'posted_on' => ['nullable', 'date_format:Y-m-d'],
-            'expires_on' => ['nullable', 'date_format:Y-m-d'],
+            'posted_on' => ['nullable', 'date_format:'.self::DATE_FORMAT],
+            'expires_on' => [
+                'nullable',
+                'date_format:'.self::DATE_FORMAT,
+                Rule::when($this->filled('posted_on'), 'after_or_equal:posted_on'),
+            ],
             'description' => ['nullable', 'string', 'max:'.SavedJob::MAXIMUM_DESCRIPTION_LENGTH],
             'contract_type' => ['nullable', Rule::enum(ContractType::class)],
             'working_hours' => ['nullable', Rule::enum(WorkingHours::class)],
@@ -49,76 +59,38 @@ final class ManualJobRequest extends FormRequest
     }
 
     /**
-     * @return list<callable(Validator): void>
+     * @return array<string, string>
      */
-    public function after(): array
+    public function messages(): array
     {
         return [
-            function (Validator $validator): void {
-                if ($validator->errors()->isNotEmpty()) {
-                    return;
-                }
-
-                $minimum = $this->amount('salary.minimum');
-                $maximum = $this->amount('salary.maximum');
-
-                if (is_array($this->input('salary')) && $minimum === null && $maximum === null) {
-                    $validator->errors()->add('salary.minimum', 'A salary needs a minimum or a maximum.');
-                }
-
-                if ($minimum !== null && $maximum !== null && $minimum > $maximum) {
-                    $validator->errors()->add('salary.maximum', 'The maximum salary must be at least the minimum salary.');
-                }
-
-                $postedOn = $this->calendarDate('posted_on');
-                $expiresOn = $this->calendarDate('expires_on');
-
-                if ($postedOn !== null && $expiresOn !== null && $expiresOn->lessThan($postedOn)) {
-                    $validator->errors()->add('expires_on', 'The closing date cannot be before the posting date.');
-                }
-            },
+            'salary.minimum.required' => 'A salary needs a minimum or a maximum.',
+            'salary.maximum.gte' => 'The maximum salary must be at least the minimum salary.',
+            'expires_on.after_or_equal' => 'The closing date cannot be before the posting date.',
         ];
     }
 
     public function toData(): ManualJobDto
     {
-        $period = $this->input('salary.period');
-
         return new ManualJobDto(
             title: $this->string('title')->toString(),
-            employerName: $this->nullableString('employer_name'),
-            location: $this->nullableString('location'),
-            salaryMinimum: $this->amount('salary.minimum'),
-            salaryMaximum: $this->amount('salary.maximum'),
-            salaryCurrency: $this->nullableString('salary.currency'),
-            salaryPeriod: is_string($period) ? SalaryPeriod::from($period) : null,
-            postedOn: $this->calendarDate('posted_on'),
-            expiresOn: $this->calendarDate('expires_on'),
-            description: $this->nullableString('description'),
+            employerName: $this->optionalString('employer_name'),
+            location: $this->optionalString('location'),
+            salaryMinimum: $this->filled('salary.minimum') ? $this->float('salary.minimum') : null,
+            salaryMaximum: $this->filled('salary.maximum') ? $this->float('salary.maximum') : null,
+            salaryCurrency: $this->optionalString('salary.currency'),
+            salaryPeriod: $this->enum('salary.period', SalaryPeriod::class),
+            postedOn: $this->date('posted_on', self::DATE_FORMAT)?->startOfDay()->toImmutable(),
+            expiresOn: $this->date('expires_on', self::DATE_FORMAT)?->startOfDay()->toImmutable(),
+            description: $this->optionalString('description'),
             contractType: $this->enum('contract_type', ContractType::class),
             workingHours: $this->enum('working_hours', WorkingHours::class),
-            listingUrl: $this->nullableString('listing_url'),
+            listingUrl: $this->optionalString('listing_url'),
         );
     }
 
-    private function nullableString(string $key): ?string
+    private function optionalString(string $key): ?string
     {
-        $value = $this->input($key);
-
-        return is_string($value) ? $value : null;
-    }
-
-    private function amount(string $key): ?float
-    {
-        $value = $this->input($key);
-
-        return is_int($value) || is_float($value) ? (float) $value : null;
-    }
-
-    private function calendarDate(string $key): ?CarbonImmutable
-    {
-        $value = $this->input($key);
-
-        return is_string($value) ? CarbonImmutable::createFromFormat('!Y-m-d', $value) ?: null : null;
+        return $this->filled($key) ? $this->string($key)->toString() : null;
     }
 }

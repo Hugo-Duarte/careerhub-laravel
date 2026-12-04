@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { jobSearchResponse, testJob, testJobDetail } from '../../../mocks/fixtures'
+import { jobSearchResponse, testJob, testJobDetail, testSavedJob } from '../../../mocks/fixtures'
 import { signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
@@ -201,5 +201,65 @@ describe('JobDetailPage', () => {
 
     expect(searches).toBe(1)
     expect(detailRequests).toBe(1)
+  })
+
+  describe('saving the job', () => {
+    it('saves the job by sending its source and id, then links to the saved job', async () => {
+      const user = userEvent.setup()
+      let body: unknown
+      server.use(
+        http.post('/api/saved-jobs/imports', async ({ request }) => {
+          body = await request.json()
+          return HttpResponse.json({ data: testSavedJob }, { status: 201 })
+        }),
+      )
+      renderRoute('/jobs/1001')
+
+      await user.click(await screen.findByRole('button', { name: 'Save job' }))
+
+      expect(await screen.findByRole('link', { name: 'View saved job' })).toHaveAttribute(
+        'href',
+        '/saved-jobs/41',
+      )
+      expect(body).toEqual({ source: 'reed', job_id: '1001' })
+    })
+
+    it('says when the job is already saved', async () => {
+      const user = userEvent.setup()
+      server.use(
+        http.post('/api/saved-jobs/imports', () =>
+          HttpResponse.json({ message: 'This job is already saved.' }, { status: 409 }),
+        ),
+      )
+      renderRoute('/jobs/1001')
+
+      await user.click(await screen.findByRole('button', { name: 'Save job' }))
+
+      expect(await screen.findByText(/This job is already in your/)).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'saved jobs' })).toHaveAttribute(
+        'href',
+        '/saved-jobs',
+      )
+    })
+
+    it.each([
+      [404, 'This job is no longer available, so it could not be saved.'],
+      [429, 'Too many job requests in a short time. Please wait a minute and try again.'],
+      [503, 'The job could not be fetched from the job site. Please try again shortly.'],
+      [500, 'The job could not be saved. Please try again.'],
+    ])('explains a %i response and lets the user try again', async (status, message) => {
+      const user = userEvent.setup()
+      server.use(
+        http.post('/api/saved-jobs/imports', () =>
+          HttpResponse.json({ message: 'Error.' }, { status }),
+        ),
+      )
+      renderRoute('/jobs/1001')
+
+      await user.click(await screen.findByRole('button', { name: 'Save job' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(message)
+      expect(screen.getByRole('button', { name: 'Save job' })).toBeEnabled()
+    })
   })
 })

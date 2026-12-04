@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import type { JobSummaryDto } from '../dtos/JobDto'
-import { formatDate, formatSalary } from './jobFormatters'
+import { formatDate } from '../../../shared/formatting/formatters'
+import { formatSalary } from '../../../shared/salary/salary'
 
 interface JobCardProps {
   job: JobSummaryDto

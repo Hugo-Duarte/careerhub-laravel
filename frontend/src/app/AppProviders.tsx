@@ -8,6 +8,8 @@ import type { JobRepositoryContract } from '../features/jobs/contracts/JobReposi
 import { JobRepositoryContext } from '../features/jobs/hooks/jobRepositoryContext'
 import type { ProfileRepositoryContract } from '../features/profile/contracts/ProfileRepositoryContract'
 import { ProfileRepositoryContext } from '../features/profile/hooks/profileRepositoryContext'
+import type { SavedJobRepositoryContract } from '../features/saved-jobs/contracts/SavedJobRepositoryContract'
+import { SavedJobRepositoryContext } from '../features/saved-jobs/hooks/savedJobRepositoryContext'
 
 interface AppProvidersProps {
   queryClient: QueryClient
@@ -15,6 +17,7 @@ interface AppProvidersProps {
   healthRepository: HealthRepositoryContract
   jobRepository: JobRepositoryContract
   profileRepository: ProfileRepositoryContract
+  savedJobRepository: SavedJobRepositoryContract
   children: ReactNode
 }
 
@@ -25,6 +28,7 @@ export function AppProviders({
   healthRepository,
   jobRepository,
   profileRepository,
+  savedJobRepository,
   children,
 }: AppProvidersProps) {
   return (
@@ -33,7 +37,9 @@ export function AppProviders({
         <HealthRepositoryContext.Provider value={healthRepository}>
           <JobRepositoryContext.Provider value={jobRepository}>
             <ProfileRepositoryContext.Provider value={profileRepository}>
-              {children}
+              <SavedJobRepositoryContext.Provider value={savedJobRepository}>
+                {children}
+              </SavedJobRepositoryContext.Provider>
             </ProfileRepositoryContext.Provider>
           </JobRepositoryContext.Provider>
         </HealthRepositoryContext.Provider>

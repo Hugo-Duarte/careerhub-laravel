@@ -4,12 +4,10 @@ import { ErrorAlert } from '../../../shared/components/ErrorAlert'
 import { LoadingStatus } from '../../../shared/components/LoadingStatus'
 import { PageTitle } from '../../../shared/components/PageTitle'
 import { contractTypeLabels, workingHoursLabels } from '../../../shared/employment/employmentTerms'
-import {
-  formatDate,
-  formatSalary,
-  jobErrorMessage,
-  safeExternalUrl,
-} from '../components/jobFormatters'
+import { formatDate, safeExternalUrl } from '../../../shared/formatting/formatters'
+import { formatSalary } from '../../../shared/salary/salary'
+import { jobErrorMessage } from '../components/jobErrorMessage'
+import { SaveJobButton } from '../../saved-jobs/components/SaveJobButton'
 import type { JobDetailDto } from '../dtos/JobDto'
 import { useJob } from '../hooks/useJobs'
 import { useRetryCountdown } from '../hooks/useRetryCountdown'
@@ -79,6 +77,7 @@ function JobDetails({ job }: { job: JobDetailDto }) {
           <p className="text-lg text-slate-700">{job.employer_name}</p>
         )}
       </header>
+      <SaveJobButton key={`${job.source}:${job.id}`} source={job.source} jobId={job.id} />
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         <Detail term="Location">{job.location ?? 'Not specified'}</Detail>
         <Detail term="Salary">{formatSalary(job.salary)}</Detail>

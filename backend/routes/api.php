@@ -49,9 +49,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/saved-jobs', ListSavedJobsController::class)->name('api.saved-jobs.index');
     Route::post('/saved-jobs', CreateManualJobController::class)->name('api.saved-jobs.create');
 
-    Route::where(['savedJobId' => '[0-9]{1,18}'])->group(function (): void {
-        Route::get('/saved-jobs/{savedJobId}', ShowSavedJobController::class)->name('api.saved-jobs.show');
-        Route::put('/saved-jobs/{savedJobId}', UpdateManualJobController::class)->name('api.saved-jobs.update');
-        Route::delete('/saved-jobs/{savedJobId}', DeleteSavedJobController::class)->name('api.saved-jobs.delete');
-    });
+    Route::get('/saved-jobs/{savedJobId}', ShowSavedJobController::class)
+        ->whereNumber('savedJobId')
+        ->name('api.saved-jobs.show');
+    Route::put('/saved-jobs/{savedJobId}', UpdateManualJobController::class)
+        ->whereNumber('savedJobId')
+        ->name('api.saved-jobs.update');
+    Route::delete('/saved-jobs/{savedJobId}', DeleteSavedJobController::class)
+        ->whereNumber('savedJobId')
+        ->name('api.saved-jobs.delete');
 });
