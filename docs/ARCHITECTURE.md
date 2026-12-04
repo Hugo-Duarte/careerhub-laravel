@@ -46,9 +46,10 @@ Source-code dependencies point inwards: Presentation → Application → Domain.
 - Laravel functionality (helpers, collections, `Str`, `Arr`, Carbon and other support classes) is used in every layer. Prefer established Laravel functionality over custom implementations, and do not add abstractions only to hide Laravel.
 - Framework availability does not move responsibilities: Eloquent models, database queries and outbound HTTP stay in Infrastructure; HTTP requests and responses stay in Presentation.
 - Use collections freely, but keep `array_map` or `array_values` where a `list<…>` type must be preserved for static analysis: a collection's `all()` is typed as a keyed array.
-- One invokable controller per endpoint: validate the request with a Form Request, build the input DTO, invoke the use case and return an API Resource. Controllers contain no business or persistence logic and depend only on use cases, so a use case may be a single call, such as `GetSavedJobUseCase`, when an endpoint has no orchestration.
+- One invokable controller per endpoint: validate the request with a Form Request, build the input DTO, invoke the use case and return an API Resource. Controllers contain no business or persistence logic. A simple operation with no business rule or orchestration, such as showing a saved job, calls the application contract directly instead of a forwarding use case (ADR 0010).
+- Protected controllers extend the base `Controller` and read the user id with `userId($request)`. Expected application exceptions (not found, conflict) are mapped to fixed responses in `bootstrap/app.php` and not reported; controllers do not catch them.
 - Use cases depend on domain objects, DTOs and application contracts, never on concrete infrastructure. Repository contracts express application needs, not generic CRUD operations; implementations keep Eloquent models inside Infrastructure and map them to domain objects or DTOs.
-- External integrations sit behind application contracts. Provider payloads are mapped to application DTOs inside the adapter, and provider terminology stays in its namespace (ADR 0008). The health check follows the same layout with no speculative domain model.
+- External integrations sit behind application contracts. Provider payloads are mapped to application DTOs inside the adapter, and provider terminology stays in its namespace (ADR 0008). The health check is a controller over `DatabaseHealthProbeContract`, with no use case or domain model.
 
 ## 3. Frontend architecture
 

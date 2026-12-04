@@ -12,7 +12,6 @@ use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExistsExceptio
 use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
 use App\Application\Profiles\ProfessionalProfileAssembler;
 use App\Application\Profiles\UseCases\CreateProfessionalProfileUseCase;
-use App\Application\Profiles\UseCases\GetProfessionalProfileUseCase;
 use App\Application\Profiles\UseCases\UpdateProfessionalProfileUseCase;
 use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Domain\Profiles\SkillCategory;
@@ -41,7 +40,7 @@ final class ProfessionalProfileUseCasesTest extends TestCase
         self::assertSame('2021-06', $profile->employments[0]->startMonth->toString());
         self::assertSame([ContractType::Permanent], $profile->preferences->contractTypes);
         self::assertSame(45_000, $profile->preferences->salary?->minimumAnnual);
-        self::assertSame($profile, $this->get()->execute(7));
+        self::assertSame($profile, $this->profiles->findByUserId(7));
     }
 
     #[Test]
@@ -62,7 +61,7 @@ final class ProfessionalProfileUseCasesTest extends TestCase
         $updated = (new UpdateProfessionalProfileUseCase($this->profiles, new ProfessionalProfileAssembler))->execute(7, $this->data('Second'));
 
         self::assertSame('Second', $updated->headline);
-        self::assertSame('Second', $this->get()->execute(7)?->headline);
+        self::assertSame('Second', $this->profiles->findByUserId(7)?->headline);
     }
 
     #[Test]
@@ -74,19 +73,13 @@ final class ProfessionalProfileUseCasesTest extends TestCase
     }
 
     #[Test]
-    public function itReturnsNullWhenTheUserHasNoProfile(): void
-    {
-        self::assertNull($this->get()->execute(7));
-    }
-
-    #[Test]
     public function itRejectsDataThatBreaksDomainRulesWithoutPersistingIt(): void
     {
         try {
             $this->create()->execute(7, $this->data('Engineer', salaryMinimum: 90_000, salaryMaximum: 50_000));
             self::fail('An invalid salary range was accepted.');
         } catch (InvalidProfessionalProfileException) {
-            self::assertNull($this->get()->execute(7));
+            self::assertNull($this->profiles->findByUserId(7));
         }
     }
 
@@ -101,11 +94,6 @@ final class ProfessionalProfileUseCasesTest extends TestCase
     private function create(): CreateProfessionalProfileUseCase
     {
         return new CreateProfessionalProfileUseCase($this->profiles, new ProfessionalProfileAssembler);
-    }
-
-    private function get(): GetProfessionalProfileUseCase
-    {
-        return new GetProfessionalProfileUseCase($this->profiles);
     }
 
     private function data(string $headline, ?int $salaryMinimum = 45_000, ?int $salaryMaximum = 60_000): ProfessionalProfileDto

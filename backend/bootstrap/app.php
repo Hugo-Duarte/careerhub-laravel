@@ -3,6 +3,12 @@
 use App\Application\Jobs\Exceptions\InvalidJobProviderResponseException;
 use App\Application\Jobs\Exceptions\JobProviderException;
 use App\Application\Jobs\Exceptions\JobProviderRateLimitedException;
+use App\Application\Jobs\Exceptions\ProviderJobNotFoundException;
+use App\Application\Jobs\Exceptions\SavedJobAlreadyExistsException;
+use App\Application\Jobs\Exceptions\SavedJobNotEditableException;
+use App\Application\Jobs\Exceptions\SavedJobNotFoundException;
+use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExistsException;
+use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
 use App\Domain\Jobs\InvalidSavedJobException;
 use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Http\Middleware\PreventResponseCaching;
@@ -35,6 +41,23 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Expected outcomes of application rules (ADR 0010): a fixed message each,
+        // and not reported. Any other exception is reported as usual.
+        $expected = [
+            SavedJobNotFoundException::class => [Response::HTTP_NOT_FOUND, 'Saved job not found.'],
+            ProviderJobNotFoundException::class => [Response::HTTP_NOT_FOUND, 'This job is no longer available.'],
+            ProfessionalProfileNotFoundException::class => [Response::HTTP_NOT_FOUND, 'No professional profile has been created yet.'],
+            SavedJobAlreadyExistsException::class => [Response::HTTP_CONFLICT, 'This job is already saved.'],
+            SavedJobNotEditableException::class => [Response::HTTP_CONFLICT, 'A job saved from a job provider cannot be edited.'],
+            ProfessionalProfileAlreadyExistsException::class => [Response::HTTP_CONFLICT, 'A professional profile already exists; update it instead.'],
+        ];
+        $exceptions->dontReport(array_keys($expected));
+        $exceptions->render(function (Throwable $exception) use ($expected): ?JsonResponse {
+            [$status, $message] = $expected[$exception::class] ?? [null, null];
+
+            return $status === null ? null : new JsonResponse(['message' => $message], $status);
+        });
 
         $exceptions->render(fn (InvalidProfessionalProfileException|InvalidSavedJobException $exception) => new JsonResponse(
             ['message' => $exception->getMessage()],

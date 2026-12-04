@@ -4,26 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Profiles;
 
-use App\Application\Auth\UseCases\AuthenticationUseCase;
-use App\Application\Profiles\UseCases\GetProfessionalProfileUseCase;
+use App\Application\Profiles\Contracts\ProfessionalProfileRepositoryContract;
+use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\Profiles\ProfessionalProfileResource;
-use Illuminate\Auth\AuthenticationException;
-use Illuminate\Http\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Http\Request;
 
-final class ShowProfessionalProfileController
+final class ShowProfessionalProfileController extends Controller
 {
     public function __invoke(
-        AuthenticationUseCase $authentication,
-        GetProfessionalProfileUseCase $getProfile,
-    ): ProfessionalProfileResource|JsonResponse {
-        $user = $authentication->currentUser() ?? throw new AuthenticationException;
-
-        $profile = $getProfile->execute($user->id);
-
-        if ($profile === null) {
-            return new JsonResponse(['message' => 'No professional profile has been created yet.'], Response::HTTP_NOT_FOUND);
-        }
+        Request $request,
+        ProfessionalProfileRepositoryContract $profiles,
+    ): ProfessionalProfileResource {
+        $profile = $profiles->findByUserId($this->userId($request))
+            ?? throw new ProfessionalProfileNotFoundException;
 
         return new ProfessionalProfileResource($profile);
     }

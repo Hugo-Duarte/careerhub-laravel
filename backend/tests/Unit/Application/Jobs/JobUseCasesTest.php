@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Application\Jobs;
 
-use App\Application\Jobs\Dtos\JobDetailDto;
 use App\Application\Jobs\Dtos\JobSearchCriteriaDto;
 use App\Application\Jobs\Dtos\JobSearchResultDto;
 use App\Application\Jobs\Dtos\JobSummaryDto;
-use App\Application\Jobs\UseCases\GetJobUseCase;
 use App\Application\Jobs\UseCases\SearchJobsUseCase;
 use App\Domain\Jobs\JobSource;
 use InvalidArgumentException;
@@ -78,25 +76,8 @@ final class JobUseCasesTest extends TestCase
         yield 'beyond the maximum' => [SearchJobsUseCase::MAXIMUM_PAGE + 1];
     }
 
-    #[Test]
-    public function getJobReturnsTheProviderJobOrNull(): void
-    {
-        $job = $this->detail();
-        $provider = new FakeJobProvider(jobs: ['1001' => $job]);
-        $useCase = new GetJobUseCase($provider);
-
-        self::assertSame($job, $useCase->execute('1001'));
-        self::assertNull($useCase->execute('2002'));
-        self::assertSame(['1001', '2002'], $provider->lookups);
-    }
-
     private function summary(): JobSummaryDto
     {
         return new JobSummaryDto('1001', 'Software Engineer', null, null, null, null, null, null, null, JobSource::Reed);
-    }
-
-    private function detail(): JobDetailDto
-    {
-        return new JobDetailDto('1001', 'Software Engineer', null, null, null, null, null, '', null, null, null, null, 'Test Source', JobSource::Reed);
     }
 }

@@ -7,7 +7,6 @@ namespace App\Infrastructure\Auth;
 use App\Application\Auth\Contracts\AuthenticatorContract;
 use App\Application\Auth\Dtos\AuthenticatedUserDto;
 use App\Application\Auth\Dtos\LoginCredentialsDto;
-use App\Infrastructure\Persistence\Users\Mappers\UserMapper;
 use App\Infrastructure\Persistence\Users\Models\UserModel;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\StatefulGuard;
@@ -62,6 +61,10 @@ final readonly class Authenticator implements AuthenticatorContract
             throw new LogicException('The session guard returned an unexpected user type.');
         }
 
-        return UserMapper::toAuthenticatedUser($user);
+        return new AuthenticatedUserDto(
+            id: (int) $user->getKey(),
+            name: (string) $user->getAttribute('name'),
+            email: (string) $user->getAttribute('email'),
+        );
     }
 }

@@ -34,7 +34,7 @@ final class SavedJobSummaryResource extends JsonResource
             'title' => $job->title,
             'employer_name' => $job->employerName,
             'location' => $job->location,
-            'salary' => $job->salary === null ? null : new SavedJobSalaryResource($job->salary),
+            'salary' => $job->salary === null ? null : new SalaryResource($job->salary),
             'expires_on' => $job->expiresOn?->format('Y-m-d'),
             'contract_type' => $job->contractType?->value,
             'working_hours' => $job->workingHours?->value,

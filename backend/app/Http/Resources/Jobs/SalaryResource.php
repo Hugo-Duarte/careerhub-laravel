@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Resources\Jobs;
 
 use App\Application\Jobs\Dtos\SalaryDto;
+use App\Domain\Jobs\Salary;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @property SalaryDto $resource
+ * A provider salary or a saved job's salary; both have the same shape.
+ *
+ * @property SalaryDto|Salary $resource
  */
 final class SalaryResource extends JsonResource
 {
-    public function __construct(SalaryDto $resource)
+    public function __construct(SalaryDto|Salary $resource)
     {
         parent::__construct($resource);
     }

@@ -1,6 +1,6 @@
 # 0003. Frontend Architecture
 
-- Status: Accepted
+- Status: Accepted; amended by [0010](0010-proportionate-abstractions.md) ("Organisation by business capability": feature API modules replace repository contracts, implementations and contexts)
 - Date: 2026-12-02 (consolidated pre-MVP baseline)
 - Consolidates: former ADRs 0007 (2026-12-01, frontend stack) and 0010 (2026-12-01, feature-based architecture)
 
@@ -56,6 +56,8 @@ Directories are created when a feature needs them, not in advance.
 Dependency flow: component → hook → use case (if needed) → repository contract → repository implementation → shared HTTP client → Laravel API. Implementations are composed in `src/app/`; no dependency-injection framework is used.
 
 ESLint import rules enforce the boundary: UI code (pages, components, hooks) does not import repository implementations or the API client, and only the shared client calls `fetch`.
+
+_Amended by [ADR 0010](0010-proportionate-abstractions.md#frontend-amends-adr-0003): features reach the API through typed feature API modules (`api/`) in place of `contracts/` and `repositories/`. The dependency flow becomes component → hook → use case (if needed) → feature API module → shared HTTP client → Laravel API. ESLint stops pages and components from importing feature API modules, and only those modules import `apiRequest`. Use cases, models and mappers remain available when justified._
 
 ### API data contracts
 

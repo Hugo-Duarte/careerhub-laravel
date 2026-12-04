@@ -17,7 +17,6 @@ use App\Application\Jobs\JobProviderRegistry;
 use App\Application\Jobs\SavedJobAssembler;
 use App\Application\Jobs\UseCases\CreateManualJobUseCase;
 use App\Application\Jobs\UseCases\DeleteSavedJobUseCase;
-use App\Application\Jobs\UseCases\GetSavedJobUseCase;
 use App\Application\Jobs\UseCases\ListSavedJobsUseCase;
 use App\Application\Jobs\UseCases\SaveProviderJobUseCase;
 use App\Application\Jobs\UseCases\UpdateManualJobUseCase;
@@ -245,12 +244,10 @@ final class SavedJobUseCasesTest extends TestCase
     }
 
     #[Test]
-    public function anotherUsersJobCannotBeReadUpdatedOrDeleted(): void
+    public function anotherUsersJobCannotBeUpdatedOrDeleted(): void
     {
         $created = (new CreateManualJobUseCase($this->repository, new SavedJobAssembler))->execute(self::USER_ID, $this->manualJob());
         $id = (int) $created->id;
-
-        self::assertNull((new GetSavedJobUseCase($this->repository))->execute(self::OTHER_USER_ID, $id));
 
         try {
             $this->updateManualJob()->execute(self::OTHER_USER_ID, $id, $this->manualJob());

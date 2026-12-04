@@ -1,6 +1,6 @@
 # 0002. Laravel-First Backend Architecture
 
-- Status: Accepted
+- Status: Accepted; amended by [0010](0010-proportionate-abstractions.md) ("Decision": direct contract calls for simple operations, current-user resolution and central exception mapping)
 - Date: 2026-12-02 (consolidated pre-MVP baseline)
 - Consolidates: former ADRs 0003 (2026-12-01, Clean Architecture layering) and 0019 (2026-12-02, Laravel-first Clean Architecture)
 
@@ -23,7 +23,7 @@ The backend must stay testable and keep persistence and external providers (Reed
 - Framework availability never moves a responsibility between layers. Eloquent models, database queries and outbound HTTP requests stay in Infrastructure; HTTP requests, routing and responses stay in Presentation.
 - **Source-code dependencies point inwards**: Presentation → Application → Domain. Infrastructure implements contracts defined in Application (**dependency inversion**); runtime calls reach it only through those contracts.
 - Use cases depend on domain objects, DTOs and application **contracts**, never on concrete infrastructure. Persistence goes through explicit **repository contracts** that express application needs, not generic CRUD abstractions.
-- Controllers validate input through Form Requests, build an input DTO, invoke a use case and return an API Resource. They contain no business or persistence logic.
+- Controllers validate input through Form Requests, build an input DTO, invoke a use case and return an API Resource. They contain no business or persistence logic. _Amended by [ADR 0010](0010-proportionate-abstractions.md#backend-amends-adr-0002): for a simple operation without business rules or orchestration, a controller may call an application contract directly._
 - **Laravel service providers are the composition root**: they bind contracts to implementations, and Laravel's container injects them.
 - **Boundary enforcement:** a backend architecture test checks that Domain and Application reference no outer layer and none of Laravel's database, HTTP or routing components, and that Presentation and Infrastructure do not reference each other. It does not restrict Laravel's global helper functions.
 
