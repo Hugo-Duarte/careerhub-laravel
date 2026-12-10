@@ -1,5 +1,8 @@
 <?php
 
+use App\Application\JobApplications\Exceptions\JobApplicationAlreadyExistsException;
+use App\Application\JobApplications\Exceptions\JobApplicationChangedException;
+use App\Application\JobApplications\Exceptions\JobApplicationNotFoundException;
 use App\Application\Jobs\Exceptions\InvalidJobProviderResponseException;
 use App\Application\Jobs\Exceptions\JobProviderException;
 use App\Application\Jobs\Exceptions\JobProviderRateLimitedException;
@@ -10,6 +13,7 @@ use App\Application\Jobs\Exceptions\SavedJobNotFoundException;
 use App\Application\Profiles\Exceptions\ProfessionalProfileAlreadyExistsException;
 use App\Application\Profiles\Exceptions\ProfessionalProfileNotFoundException;
 use App\Application\Profiles\Exceptions\ProfessionalProfileRequiredException;
+use App\Domain\JobApplications\InvalidJobApplicationException;
 use App\Domain\Jobs\InvalidSavedJobException;
 use App\Domain\Profiles\InvalidProfessionalProfileException;
 use App\Http\Middleware\PreventResponseCaching;
@@ -53,6 +57,9 @@ return Application::configure(basePath: dirname(__DIR__))
             SavedJobNotEditableException::class => [Response::HTTP_CONFLICT, 'A job saved from a job provider cannot be edited.'],
             ProfessionalProfileAlreadyExistsException::class => [Response::HTTP_CONFLICT, 'A professional profile already exists; update it instead.'],
             ProfessionalProfileRequiredException::class => [Response::HTTP_CONFLICT, 'Create a professional profile to assess job suitability.'],
+            JobApplicationNotFoundException::class => [Response::HTTP_NOT_FOUND, 'No application is being tracked for this job.'],
+            JobApplicationAlreadyExistsException::class => [Response::HTTP_CONFLICT, 'An application is already being tracked for this job.'],
+            JobApplicationChangedException::class => [Response::HTTP_CONFLICT, 'This application changed since you opened it. Reload to see the latest version.'],
         ];
         $exceptions->dontReport(array_keys($expected));
         $exceptions->render(function (Throwable $exception) use ($expected): ?JsonResponse {
@@ -61,7 +68,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return $status === null ? null : new JsonResponse(['message' => $message], $status);
         });
 
-        $exceptions->render(fn (InvalidProfessionalProfileException|InvalidSavedJobException $exception) => new JsonResponse(
+        $exceptions->render(fn (InvalidProfessionalProfileException|InvalidSavedJobException|InvalidJobApplicationException $exception) => new JsonResponse(
             ['message' => $exception->getMessage()],
             Response::HTTP_UNPROCESSABLE_ENTITY,
         ));

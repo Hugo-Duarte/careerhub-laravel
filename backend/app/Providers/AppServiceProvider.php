@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Application\Auth\Contracts\AuthenticatorContract;
 use App\Application\Health\Contracts\DatabaseHealthProbeContract;
+use App\Application\JobApplications\Contracts\JobApplicationRepositoryContract;
 use App\Application\Jobs\Contracts\JobProviderContract;
 use App\Application\Jobs\Contracts\SavedJobRepositoryContract;
 use App\Application\Jobs\JobProviderRegistry;
@@ -18,6 +19,7 @@ use App\Infrastructure\Configuration\UnsafeProductionConfigurationException;
 use App\Infrastructure\Integrations\Reed\JobProvider as ReedJobProvider;
 use App\Infrastructure\Integrations\Reed\Mappers\JobMapper as ReedJobMapper;
 use App\Infrastructure\Persistence\Health\DatabaseHealthProbe;
+use App\Infrastructure\Persistence\JobApplications\JobApplicationRepository;
 use App\Infrastructure\Persistence\Jobs\SavedJobRepository;
 use App\Infrastructure\Persistence\Profiles\ProfessionalProfileRepository;
 use App\Infrastructure\Persistence\TestDatabaseGuard;
@@ -46,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(DatabaseHealthProbeContract::class, DatabaseHealthProbe::class);
         $this->app->bind(ProfessionalProfileRepositoryContract::class, ProfessionalProfileRepository::class);
         $this->app->bind(SavedJobRepositoryContract::class, SavedJobRepository::class);
+        $this->app->bind(JobApplicationRepositoryContract::class, JobApplicationRepository::class);
 
         $this->app->bind(AuthenticatorContract::class, function (Application $app): AuthenticatorContract {
             $guard = $app->make(AuthFactory::class)->guard('web');
