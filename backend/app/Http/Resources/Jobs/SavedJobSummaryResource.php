@@ -42,7 +42,7 @@ final class SavedJobSummaryResource extends JsonResource
         ];
     }
 
-    private static function sourceName(JobSource $source): string
+    public static function sourceName(JobSource $source): string
     {
         return match ($source) {
             JobSource::Manual => 'Manual entry',

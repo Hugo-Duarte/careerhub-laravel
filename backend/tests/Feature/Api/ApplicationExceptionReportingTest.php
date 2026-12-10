@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api;
 
+use App\Application\JobApplications\Exceptions\JobApplicationAlreadyExistsException;
+use App\Application\JobApplications\Exceptions\JobApplicationChangedException;
+use App\Application\JobApplications\Exceptions\JobApplicationNotFoundException;
 use App\Application\Jobs\Exceptions\ProviderJobNotFoundException;
 use App\Application\Jobs\Exceptions\SavedJobAlreadyExistsException;
 use App\Application\Jobs\Exceptions\SavedJobNotEditableException;
@@ -48,6 +51,9 @@ final class ApplicationExceptionReportingTest extends TestCase
         yield 'saved job not editable' => [new SavedJobNotEditableException];
         yield 'profile already exists' => [new ProfessionalProfileAlreadyExistsException];
         yield 'profile required' => [new ProfessionalProfileRequiredException];
+        yield 'job application not found' => [new JobApplicationNotFoundException];
+        yield 'job application already exists' => [new JobApplicationAlreadyExistsException];
+        yield 'job application changed' => [new JobApplicationChangedException];
     }
 
     #[Test]

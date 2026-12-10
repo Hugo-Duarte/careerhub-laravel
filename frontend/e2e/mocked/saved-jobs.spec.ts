@@ -87,6 +87,12 @@ async function mockSignedInApi(page: Page) {
   )
   await page.route('**/api/user', (route) => route.fulfill({ json: { data: testUser } }))
   await page.route('**/api/jobs/*', (route) => route.fulfill({ json: { data: providerJob } }))
+  await page.route('**/api/saved-jobs/*/application', (route) =>
+    route.fulfill({
+      status: 404,
+      json: { message: 'No application is being tracked for this job.' },
+    }),
+  )
   await page.route('**/api/saved-jobs/*/suitability', (route) =>
     route.fulfill({
       status: 409,

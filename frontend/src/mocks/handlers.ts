@@ -4,6 +4,8 @@ import {
   healthyResponse,
   invalidCredentialsResponse,
   jobSearchResponse,
+  jobApplicationsResponse,
+  noApplicationResponse,
   noProfileResponse,
   profileRequiredResponse,
   savedJobsResponse,
@@ -22,6 +24,10 @@ export const handlers = [
   http.post('/api/auth/logout', () => new HttpResponse(null, { status: 204 })),
   http.get('/api/profile', () => HttpResponse.json(noProfileResponse, { status: 404 })),
   http.get('/api/saved-jobs', () => HttpResponse.json(savedJobsResponse([]))),
+  http.get('/api/saved-jobs/:savedJobId/application', () =>
+    HttpResponse.json(noApplicationResponse, { status: 404 }),
+  ),
+  http.get('/api/job-applications', () => HttpResponse.json(jobApplicationsResponse([]))),
   http.get('/api/saved-jobs/:savedJobId/suitability', () =>
     HttpResponse.json(profileRequiredResponse, { status: 409 }),
   ),

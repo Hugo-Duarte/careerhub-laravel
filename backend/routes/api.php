@@ -4,6 +4,11 @@ use App\Http\Controllers\Auth\CurrentUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\JobApplications\DeleteJobApplicationController;
+use App\Http\Controllers\JobApplications\ListJobApplicationsController;
+use App\Http\Controllers\JobApplications\ShowJobApplicationController;
+use App\Http\Controllers\JobApplications\TrackJobApplicationController;
+use App\Http\Controllers\JobApplications\UpdateJobApplicationController;
 use App\Http\Controllers\Jobs\CreateManualJobController;
 use App\Http\Controllers\Jobs\DeleteSavedJobController;
 use App\Http\Controllers\Jobs\ListSavedJobsController;
@@ -62,4 +67,18 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/saved-jobs/{savedJobId}/suitability', ShowSavedJobSuitabilityController::class)
         ->whereNumber('savedJobId')
         ->name('api.saved-jobs.suitability');
+
+    Route::get('/job-applications', ListJobApplicationsController::class)->name('api.job-applications.index');
+    Route::get('/saved-jobs/{savedJobId}/application', ShowJobApplicationController::class)
+        ->whereNumber('savedJobId')
+        ->name('api.saved-jobs.application.show');
+    Route::post('/saved-jobs/{savedJobId}/application', TrackJobApplicationController::class)
+        ->whereNumber('savedJobId')
+        ->name('api.saved-jobs.application.store');
+    Route::put('/saved-jobs/{savedJobId}/application', UpdateJobApplicationController::class)
+        ->whereNumber('savedJobId')
+        ->name('api.saved-jobs.application.update');
+    Route::delete('/saved-jobs/{savedJobId}/application', DeleteJobApplicationController::class)
+        ->whereNumber('savedJobId')
+        ->name('api.saved-jobs.application.delete');
 });
