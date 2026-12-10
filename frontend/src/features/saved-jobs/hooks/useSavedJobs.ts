@@ -7,6 +7,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query'
 import { isCurrentSession, sessionGeneration } from '../../../shared/session/sessionCache'
+import { invalidateJobApplications } from '../../job-applications/hooks/useJobApplications'
 import {
   createManualJob,
   deleteSavedJob,
@@ -87,5 +88,6 @@ export function useImportJob() {
 export function useDeleteSavedJob() {
   return useSavedJobMutation(deleteSavedJob, (queryClient, _result, id: string) => {
     queryClient.removeQueries({ queryKey: savedJobQuery(id).queryKey })
+    invalidateJobApplications(queryClient)
   })
 }

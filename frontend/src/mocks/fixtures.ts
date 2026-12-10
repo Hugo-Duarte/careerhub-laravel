@@ -1,5 +1,9 @@
 /** Fictional API data for component tests; MSW handlers and tests import it from here. */
 import type { HealthDto } from '../features/health/api/healthApi'
+import type {
+  JobApplicationDto,
+  JobApplicationsResponseDto,
+} from '../features/job-applications/dtos/JobApplicationDto'
 import type { AuthenticatedUserDto } from '../features/auth/dtos/AuthenticatedUserDto'
 import type {
   JobDetailDto,
@@ -239,4 +243,46 @@ export const testSuitability: SuitabilityAssessmentDto = {
         'The job\'s title does not contain any of "Data Scientist", so a match is not confirmed.',
     },
   ],
+}
+
+export const noApplicationResponse = { message: 'No application is being tracked for this job.' }
+
+export const applicationChangedResponse = {
+  message: 'This application changed since you opened it. Reload to see the latest version.',
+}
+
+/** The application tracked for testManualJob. */
+export const testApplication: JobApplicationDto = {
+  saved_job_id: 42,
+  status: 'interviewing',
+  applied_on: '2026-12-01',
+  follow_up_on: '2026-12-15',
+  notes: 'First interview booked.',
+  version: 2,
+  created_at: '2026-12-01T09:00:00Z',
+  updated_at: '2026-12-05T14:30:00Z',
+}
+
+export function jobApplicationsResponse(
+  applications: JobApplicationDto[] = [testApplication],
+  meta: Partial<JobApplicationsResponseDto['meta']> = {},
+): JobApplicationsResponseDto {
+  const jobs = [testSavedJob, testManualJob]
+  return {
+    data: applications.map((application) => {
+      const job =
+        jobs.find((candidate) => candidate.id === application.saved_job_id) ?? testManualJob
+      return {
+        ...application,
+        job: {
+          id: job.id,
+          title: job.title,
+          employer_name: job.employer_name,
+          location: job.location,
+          source_name: job.source_name,
+        },
+      }
+    }),
+    meta: { page: 1, per_page: 25, total: applications.length, total_pages: 1, ...meta },
+  }
 }

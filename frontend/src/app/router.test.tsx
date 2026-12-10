@@ -37,6 +37,7 @@ describe('routes', () => {
   it.each([
     ['/', 'Home · CareerHub'],
     ['/jobs', 'Find jobs · CareerHub'],
+    ['/applications', 'Applications · CareerHub'],
   ])('names the page at %s in the document title', async (path, title) => {
     server.use(...signedInHandlers())
     renderRoute(path)

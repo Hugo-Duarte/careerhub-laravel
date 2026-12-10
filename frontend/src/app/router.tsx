@@ -3,6 +3,7 @@ import { RedirectIfAuthenticated } from '../features/auth/components/RedirectIfA
 import { RequireAuth } from '../features/auth/components/RequireAuth'
 import { LoginPage } from '../features/auth/pages/LoginPage'
 import { JobDetailPage } from '../features/jobs/pages/JobDetailPage'
+import { JobApplicationsPage } from '../features/job-applications/pages/JobApplicationsPage'
 import { JobSearchPage } from '../features/jobs/pages/JobSearchPage'
 import { EditManualJobPage } from '../features/saved-jobs/pages/EditManualJobPage'
 import { NewManualJobPage } from '../features/saved-jobs/pages/NewManualJobPage'
@@ -38,6 +39,7 @@ export const routes: RouteObject[] = [
               { path: '/saved-jobs/new', element: <NewManualJobPage /> },
               { path: '/saved-jobs/:savedJobId', element: <SavedJobDetailPage /> },
               { path: '/saved-jobs/:savedJobId/edit', element: <EditManualJobPage /> },
+              { path: '/applications', element: <JobApplicationsPage /> },
             ],
           },
         ],

@@ -8,6 +8,8 @@ import { PageTitle } from '../../../shared/components/PageTitle'
 import { contractTypeLabels, workingHoursLabels } from '../../../shared/employment/employmentTerms'
 import { formatDate, safeExternalUrl } from '../../../shared/formatting/formatters'
 import { formatSalary } from '../../../shared/salary/salary'
+import { ApplicationPanel } from '../../job-applications/components/ApplicationPanel'
+import { useJobApplication } from '../../job-applications/hooks/useJobApplications'
 import { SuitabilityPanel } from '../../suitability/components/SuitabilityPanel'
 import { formatTimestamp } from '../components/savedJobLabels'
 import type { SavedJobDto } from '../dtos/SavedJobDto'
@@ -95,6 +97,7 @@ function SavedJobDetails({ job }: { job: SavedJobDto }) {
           The listing may have changed since; check the original before applying.
         </p>
       )}
+      <ApplicationPanel savedJobId={String(job.id)} />
       <SuitabilityPanel savedJobId={String(job.id)} />
       <section aria-label="Job description" className="grid gap-2">
         <h2 className="text-lg font-semibold">Description</h2>
@@ -129,6 +132,7 @@ function SavedJobDetails({ job }: { job: SavedJobDto }) {
 function DeleteSavedJob({ id }: { id: string }) {
   const navigate = useNavigate()
   const deleteSavedJob = useDeleteSavedJob()
+  const { data: application } = useJobApplication(id)
   const [isConfirming, setIsConfirming] = useState(false)
 
   if (!isConfirming) {
@@ -146,6 +150,12 @@ function DeleteSavedJob({ id }: { id: string }) {
   return (
     <div className="grid gap-2">
       <p>Remove this job from your saved jobs?</p>
+      {application && (
+        <p className="font-medium text-red-800">
+          The application you are tracking for this job, with its status, dates and notes, will be
+          deleted too.
+        </p>
+      )}
       <div className="flex gap-3">
         <Button
           variant="danger"

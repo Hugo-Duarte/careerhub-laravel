@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { testManualJob, testSavedJob } from '../../../mocks/fixtures'
+import { testApplication, testManualJob, testSavedJob } from '../../../mocks/fixtures'
 import { signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { renderRoute } from '../../../test/render'
@@ -95,6 +95,26 @@ describe('SavedJobDetailPage', () => {
       expect(router.state.location.pathname).toBe('/saved-jobs')
     })
     expect(deleted).toBe(true)
+  })
+
+  it('warns that removing the job also deletes its tracked application', async () => {
+    const user = userEvent.setup()
+    serveSavedJobs(testManualJob)
+    server.use(
+      http.get('/api/saved-jobs/42/application', () =>
+        HttpResponse.json({ data: testApplication }),
+      ),
+    )
+    renderRoute('/saved-jobs/42')
+
+    await screen.findByText('Interviewing')
+    await user.click(screen.getByRole('button', { name: 'Remove from saved jobs' }))
+
+    expect(
+      screen.getByText(
+        'The application you are tracking for this job, with its status, dates and notes, will be deleted too.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('keeps the job when removal is cancelled', async () => {
