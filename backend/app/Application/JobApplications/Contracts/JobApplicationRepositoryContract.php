@@ -26,7 +26,7 @@ interface JobApplicationRepositoryContract
     public function add(JobApplication $application): JobApplication;
 
     /**
-     * Writes only if the stored version is still $expectedVersion, and increments it.
+     * Writes only if the stored record is still $application->id at $expectedVersion, and increments the version.
      *
      * @throws JobApplicationNotFoundException
      * @throws JobApplicationChangedException

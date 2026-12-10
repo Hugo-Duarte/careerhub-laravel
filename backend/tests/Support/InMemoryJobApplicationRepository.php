@@ -49,7 +49,7 @@ final class InMemoryJobApplicationRepository implements JobApplicationRepository
         $existing = $this->findForSavedJob($application->userId, $application->savedJobId)
             ?? throw new JobApplicationNotFoundException;
 
-        if ($existing->version !== $expectedVersion) {
+        if ($existing->id !== $application->id || $existing->version !== $expectedVersion) {
             throw new JobApplicationChangedException;
         }
 

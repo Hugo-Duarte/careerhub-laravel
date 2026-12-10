@@ -17,7 +17,7 @@ final class UpdateJobApplicationController extends Controller
         UpdateJobApplicationUseCase $updateApplication,
     ): JobApplicationResource {
         return new JobApplicationResource(
-            $updateApplication->execute($this->userId($request), (int) $savedJobId, $request->toData(), $request->version()),
+            $updateApplication->execute($this->userId($request), (int) $savedJobId, $request->toData(), $request->applicationId(), $request->version()),
         );
     }
 }

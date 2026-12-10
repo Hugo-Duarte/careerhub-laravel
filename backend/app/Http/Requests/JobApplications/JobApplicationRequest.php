@@ -39,6 +39,7 @@ final class JobApplicationRequest extends FormRequest
                 Rule::when($this->filled('applied_on'), 'after_or_equal:applied_on'),
             ],
             'notes' => ['nullable', 'string', 'max:'.JobApplication::MAXIMUM_NOTES_LENGTH],
+            'id' => [Rule::requiredIf($this->isMethod('PUT')), 'integer:strict', 'min:1'],
             'version' => [Rule::requiredIf($this->isMethod('PUT')), 'integer:strict', 'min:1'],
         ];
     }
@@ -65,6 +66,11 @@ final class JobApplicationRequest extends FormRequest
             followUpOn: $this->date('follow_up_on', self::DATE_FORMAT)?->startOfDay()->toImmutable(),
             notes: is_string($notes) ? $notes : null,
         );
+    }
+
+    public function applicationId(): int
+    {
+        return $this->integer('id');
     }
 
     public function version(): int

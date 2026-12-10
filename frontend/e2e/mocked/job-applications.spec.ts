@@ -23,11 +23,12 @@ const savedJob = {
   saved_at: '2026-12-03T10:15:00Z',
 }
 
-type Application = Record<string, unknown> & { version: number; status: string }
+type Application = Record<string, unknown> & { id: number; version: number; status: string }
 
 /** A stateful mock of the application endpoints for the one saved job. */
 async function mockSignedInApi(page: Page) {
   let application: Application | null = null
+  let nextId = 1
 
   await page.route('**/api/health', (route) =>
     route.fulfill({ json: { status: 'ok', database: 'ok' } }),
@@ -48,13 +49,14 @@ async function mockSignedInApi(page: Page) {
       return
     }
     if (method === 'POST' || method === 'PUT') {
-      const { version, ...fields } = route.request().postDataJSON() as Record<string, unknown>
-      if (method === 'PUT' && version !== application?.version) {
+      const { id, version, ...fields } = route.request().postDataJSON() as Record<string, unknown>
+      if (method === 'PUT' && (id !== application?.id || version !== application?.version)) {
         await route.fulfill({ status: 409, json: { message: 'Changed.' } })
         return
       }
       application = {
         ...fields,
+        id: application?.id ?? nextId++,
         saved_job_id: 42,
         status: String(fields.status),
         version: application === null ? 1 : application.version + 1,

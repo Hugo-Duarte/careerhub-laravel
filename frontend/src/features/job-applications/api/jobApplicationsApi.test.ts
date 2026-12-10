@@ -97,11 +97,13 @@ describe('jobApplicationsApi', () => {
       }),
     )
 
-    const error: unknown = await updateJobApplication('42', { ...request, version: 2 }).catch(
-      (caught: unknown) => caught,
-    )
+    const error: unknown = await updateJobApplication('42', {
+      ...request,
+      id: 7,
+      version: 2,
+    }).catch((caught: unknown) => caught)
 
-    expect(body).toEqual({ ...request, version: 2 })
+    expect(body).toEqual({ ...request, id: 7, version: 2 })
     expect(error).toBeInstanceOf(ApiError)
     expect((error as ApiError).status).toBe(409)
   })

@@ -26,17 +26,21 @@ final readonly class UpdateJobApplicationUseCase
      * @throws JobApplicationChangedException
      * @throws InvalidJobApplicationException
      */
-    public function execute(int $userId, int $savedJobId, JobApplicationDto $data, int $expectedVersion): JobApplication
+    /**
+     * The application must still be the record the client read ($expectedId) at the
+     * version it read: one deleted and tracked again is a different record.
+     */
+    public function execute(int $userId, int $savedJobId, JobApplicationDto $data, int $expectedId, int $expectedVersion): JobApplication
     {
         $this->savedJobs->findForUser($userId, $savedJobId) ?? throw new SavedJobNotFoundException;
         $existing = $this->applications->findForSavedJob($userId, $savedJobId) ?? throw new JobApplicationNotFoundException;
 
-        if ($existing->version !== $expectedVersion) {
+        if ($existing->id !== $expectedId || $existing->version !== $expectedVersion) {
             throw new JobApplicationChangedException;
         }
 
         return $this->applications->update(new JobApplication(
-            id: $existing->id,
+            id: $expectedId,
             userId: $userId,
             savedJobId: $savedJobId,
             status: $data->status,

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -7,6 +7,7 @@ import { signedInHandlers } from '../../../mocks/handlers'
 import { server } from '../../../mocks/server'
 import { queryClientWithoutRetries, renderRoute } from '../../../test/render'
 import type { JobApplicationDto } from '../dtos/JobApplicationDto'
+import { jobApplicationsQueryKey } from '../hooks/useJobApplications'
 
 const path = '/api/saved-jobs/42/application'
 
@@ -138,6 +139,7 @@ describe('ApplicationPanel', () => {
       applied_on: '2026-12-01',
       follow_up_on: '2026-12-15',
       notes: 'First interview booked.',
+      id: 7,
       version: 2,
     })
   })
@@ -197,6 +199,115 @@ describe('ApplicationPanel', () => {
 
     expect(await within(panel).findByText('Rejected')).toBeInTheDocument()
     expect(within(panel).queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('keeps the version and record it opened when the application refreshes during editing', async () => {
+    const user = userEvent.setup()
+    let stored: JobApplicationDto = testApplication
+    let body: unknown = null
+    server.use(
+      http.get(path, () => HttpResponse.json({ data: stored })),
+      http.put(path, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(applicationChangedResponse, { status: 409 })
+      }),
+    )
+    const { queryClient } = renderRoute('/saved-jobs/42')
+
+    const panel = await findPanel()
+    await user.click(await within(panel).findByRole('button', { name: 'Edit application' }))
+    stored = { ...testApplication, id: 8, status: 'rejected', version: 1 }
+    await act(() => queryClient.refetchQueries({ queryKey: jobApplicationsQueryKey }))
+    await user.selectOptions(within(panel).getByLabelText('Status'), 'Withdrawn')
+    await user.click(within(panel).getByRole('button', { name: 'Save application' }))
+
+    expect(await within(panel).findByRole('alert')).toHaveTextContent(
+      applicationChangedResponse.message,
+    )
+    expect(body).toMatchObject({ status: 'withdrawn', id: 7, version: 2 })
+  })
+
+  it('still updates, not creates, when the application disappears during editing', async () => {
+    const user = userEvent.setup()
+    let stored: JobApplicationDto | null = testApplication
+    const methods: string[] = []
+    server.use(
+      http.get(path, () =>
+        stored === null
+          ? HttpResponse.json(
+              { message: 'No application is being tracked for this job.' },
+              { status: 404 },
+            )
+          : HttpResponse.json({ data: stored }),
+      ),
+      http.post(path, () => {
+        methods.push('POST')
+        return HttpResponse.json({ data: testApplication }, { status: 201 })
+      }),
+      http.put(path, () => {
+        methods.push('PUT')
+        return HttpResponse.json(
+          { message: 'No application is being tracked for this job.' },
+          { status: 404 },
+        )
+      }),
+    )
+    const { queryClient } = renderRoute('/saved-jobs/42')
+
+    const panel = await findPanel()
+    await user.click(await within(panel).findByRole('button', { name: 'Edit application' }))
+    stored = null
+    await act(() => queryClient.refetchQueries({ queryKey: jobApplicationsQueryKey }))
+    await user.click(within(panel).getByRole('button', { name: 'Save application' }))
+
+    expect(await within(panel).findByRole('alert')).toHaveTextContent(
+      'No application is being tracked for this job.',
+    )
+    expect(methods).toEqual(['PUT'])
+    expect(within(panel).getByRole('button', { name: 'Reload' })).toBeInTheDocument()
+  })
+
+  it('still creates, not updates, when an application appears while tracking a new one', async () => {
+    const user = userEvent.setup()
+    let stored: JobApplicationDto | null = null
+    const methods: string[] = []
+    server.use(
+      http.get(path, () =>
+        stored === null
+          ? HttpResponse.json(
+              { message: 'No application is being tracked for this job.' },
+              { status: 404 },
+            )
+          : HttpResponse.json({ data: stored }),
+      ),
+      http.post(path, () => {
+        methods.push('POST')
+        return HttpResponse.json(
+          { message: 'An application is already being tracked for this job.' },
+          { status: 409 },
+        )
+      }),
+      http.put(path, () => {
+        methods.push('PUT')
+        return HttpResponse.json({ data: testApplication })
+      }),
+    )
+    const { queryClient } = renderRoute('/saved-jobs/42')
+
+    const panel = await findPanel()
+    await user.click(await within(panel).findByRole('button', { name: 'Track application' }))
+    stored = testApplication
+    await act(() => queryClient.refetchQueries({ queryKey: jobApplicationsQueryKey }))
+    expect(within(panel).getByRole('button', { name: 'Track application' })).toBeInTheDocument()
+    await user.type(within(panel).getByLabelText('Date applied'), '2026-12-01')
+    await user.click(within(panel).getByRole('button', { name: 'Track application' }))
+
+    expect(await within(panel).findByRole('alert')).toHaveTextContent(
+      'An application is already being tracked for this job.',
+    )
+    expect(methods).toEqual(['POST'])
+    await user.click(within(panel).getByRole('button', { name: 'Reload' }))
+    expect(await within(panel).findByText('Interviewing')).toBeInTheDocument()
   })
 
   it('stops tracking after confirmation', async () => {

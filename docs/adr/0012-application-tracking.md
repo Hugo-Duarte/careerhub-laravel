@@ -22,11 +22,12 @@ The feature adds a new table and capability, depends on saved-job ownership and 
 
 - Statuses: `preparing`, `applied`, `interviewing`, `offer`, `accepted`, `rejected` and `withdrawn`. `accepted`, `rejected` and `withdrawn` are final outcomes. The list is stored as strings with a named `CHECK` constraint (ADR 0004).
 - Transitions are not enforced: any status may follow any other, so users can correct mistakes and record reopened processes. The order of the list is for display only.
-- Invariants, enforced by request validation (`422` per field), the domain entity and `CHECK` constraints:
+- Invariants, enforced by request validation (`422` per field) and the domain entity:
     - `applied_on` is required for every status except `preparing`;
     - `applied_on` is not in the future, judged by the application clock (UTC), as for profile months (ADR 0007);
     - when both dates are present, `follow_up_on` is not before `applied_on`; a future follow-up date is allowed;
     - notes are at most 5,000 characters.
+- Named `CHECK` constraints also enforce the status list, the `applied_on` requirement, the date order and the notes length. The future-date rule is not a database constraint: it depends on the current date, so it is checked only by request validation and the domain when an application is written.
 
 ### One application per saved job
 
@@ -39,7 +40,7 @@ Deleting a saved job deletes its application (`ON DELETE CASCADE`). The SPA's ex
 
 ### Concurrency protection
 
-Updates use optimistic concurrency. Every application has an integer `version`, starting at 1, returned in responses. `PUT` must send the `version` it read; the repository updates the row only where the id, owner and version match, and increments the version. If no row matches, the application changed since it was read: the response is `409`, nothing is written, and the SPA offers to reload. Deletion does not check the version.
+Updates use optimistic concurrency. Every application has an `id` and an integer `version`, starting at 1, both returned in responses. `PUT` must send the `id` and `version` it read: the version alone cannot tell records apart, because an application that is deleted and tracked again starts at version 1. The repository updates the row only where the id, owner, saved job and version match, and increments the version. If no row matches, the application was replaced or changed since it was read: the response is `409` (or `404` if none is tracked), nothing is written, and the SPA offers to reload. The SPA captures the application when editing begins, so a background refresh never changes the record or version an open form submits, or turns a create into an update. Deletion does not check the version.
 
 ### API
 
@@ -50,10 +51,10 @@ All endpoints require authentication; saved-job ownership is checked before the 
 | `GET /api/job-applications`                       | The user's applications, paginated (25 per page), most recently updated first; optional `status` filter (`422` if unknown). Each item embeds its job's `id`, `title`, `employer_name`, `location` and `source_name` |
 | `GET /api/saved-jobs/{savedJobId}/application`    | `200`, or `404` when the saved job or its application does not exist                                                                                                                                                |
 | `POST /api/saved-jobs/{savedJobId}/application`   | `201`; `404` for a missing job; `409` if an application exists; `422` for invalid input                                                                                                                             |
-| `PUT /api/saved-jobs/{savedJobId}/application`    | Replaces status, dates and notes; requires `version`. `200`; `404`; `409` if the version is stale; `422`                                                                                                            |
+| `PUT /api/saved-jobs/{savedJobId}/application`    | Replaces status, dates and notes; requires the `id` and `version` read. `200`; `404`; `409` if the application was replaced or its version is stale; `422`                                                          |
 | `DELETE /api/saved-jobs/{savedJobId}/application` | `204`; `404`                                                                                                                                                                                                        |
 
-- An application is returned as `saved_job_id`, `status`, `applied_on`, `follow_up_on` (`YYYY-MM-DD` or `null`), `notes`, `version`, `created_at` and `updated_at`, in the `data` envelope; lists add `meta` (ADR 0002 conventions).
+- An application is returned as `id`, `saved_job_id`, `status`, `applied_on`, `follow_up_on` (`YYYY-MM-DD` or `null`), `notes`, `version`, `created_at` and `updated_at`, in the `data` envelope; lists add `meta` (ADR 0002 conventions).
 - Not-found and conflict outcomes are application exceptions with fixed messages, mapped centrally and not reported (ADR 0010).
 
 ### Placement
@@ -87,6 +88,6 @@ Only the current status and dates are stored. No requirement reads past statuses
 
 - Deleting a saved job loses its application record; users are warned first.
 - The `saved_jobs (id, user_id)` unique index is redundant with the primary key for uniqueness, but required as the target of the composite foreign key.
-- Clients must send `version` on update and handle `409` by reloading.
+- Clients must send `id` and `version` on update and handle `409` by reloading.
 - The UTC clock rejects an `applied_on` of today during the first hour of the day in British Summer Time, as for profile months.
 - Status history, reminders and notifications are not provided; reminders would also need scheduled jobs, which are out of scope.

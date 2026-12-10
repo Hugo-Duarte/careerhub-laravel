@@ -18,6 +18,7 @@ use App\Infrastructure\Persistence\JobApplications\Models\JobApplicationModel;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use LogicException;
 
 final readonly class JobApplicationRepository implements JobApplicationRepositoryContract
 {
@@ -87,6 +88,7 @@ final readonly class JobApplicationRepository implements JobApplicationRepositor
     {
         $attributes = JobApplicationMapper::toAttributes($application);
         $updated = $this->forSavedJob($application->userId, $application->savedJobId)
+            ->whereKey($application->id ?? throw new LogicException('Only a stored application can be updated.'))
             ->where('version', $expectedVersion)
             ->update([
                 'status' => $attributes['status'],

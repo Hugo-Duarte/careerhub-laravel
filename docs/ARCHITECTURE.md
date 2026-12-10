@@ -111,7 +111,7 @@ frontend/src/
 - Enforce integrity in the database as well as the domain: foreign keys, unique indexes and named `CHECK` constraints for enum values. Use transactions where a write spans several rows or tables.
 - Scope every query for private data to the authenticated owner; never trust a client-provided owner id. Eloquent runs in strict mode outside production (lazy loading, missing and discarded attributes raise errors).
 - Profile child rows are recreated on update, so their ids are not stable (ADR 0007).
-- Job applications use optimistic concurrency: an update applies only to the `version` the client read and increments it (ADR 0012). Deleting a saved job deletes its application.
+- Job applications use optimistic concurrency: an update applies only to the application `id` and `version` the client read, and increments the version (ADR 0012). Deleting a saved job deletes its application.
 - Provider search results and job details are not stored or cached server-side (ADR 0008). The one exception is a job the user saves: its normalised fields are stored as a read-only snapshot with the time it was captured, never the raw provider payload (ADR 0009).
 
 **Error handling:**

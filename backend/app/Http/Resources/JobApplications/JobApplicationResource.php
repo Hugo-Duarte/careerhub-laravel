@@ -26,6 +26,7 @@ final class JobApplicationResource extends JsonResource
         $application = $this->resource;
 
         return [
+            'id' => $application->id,
             'saved_job_id' => $application->savedJobId,
             'status' => $application->status->value,
             'applied_on' => $application->appliedOn?->format('Y-m-d'),

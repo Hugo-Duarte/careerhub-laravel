@@ -60,7 +60,7 @@ export async function trackJobApplication(
   return toApplication(body)
 }
 
-/** Rejects with an ApiError: 404 if missing, 409 if it changed since it was read, 422 for invalid fields. */
+/** Rejects with an ApiError: 404 if missing, 409 if it was replaced or changed since it was read, 422 for invalid fields. */
 export async function updateJobApplication(
   savedJobId: string,
   request: JobApplicationUpdateDto,

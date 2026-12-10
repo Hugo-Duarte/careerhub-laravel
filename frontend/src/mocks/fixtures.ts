@@ -253,6 +253,7 @@ export const applicationChangedResponse = {
 
 /** The application tracked for testManualJob. */
 export const testApplication: JobApplicationDto = {
+  id: 7,
   saved_job_id: 42,
   status: 'interviewing',
   applied_on: '2026-12-01',

@@ -85,7 +85,7 @@ final class JobApplicationRepositoryTest extends TestCase
         $stored = $this->repository->add($this->application($job, notes: 'First note.'));
         $this->travel(1)->hour();
 
-        $updated = $this->repository->update($this->application($job, ApplicationStatus::Offer, '2026-12-02'), 1);
+        $updated = $this->repository->update($this->application($job, ApplicationStatus::Offer, '2026-12-02', id: $stored->id), 1);
 
         self::assertSame([ApplicationStatus::Offer, '2026-12-02', null, 2], [$updated->status, $updated->appliedOn?->toDateString(), $updated->notes, $updated->version]);
         self::assertEquals($stored->createdAt, $updated->createdAt);
@@ -96,11 +96,11 @@ final class JobApplicationRepositoryTest extends TestCase
     public function anUpdateWithAStaleVersionIsRejectedAndWritesNothing(): void
     {
         $job = $this->savedJob($this->userId());
-        $this->repository->add($this->application($job));
-        $current = $this->repository->update($this->application($job, ApplicationStatus::Interviewing), 1);
+        $stored = $this->repository->add($this->application($job));
+        $current = $this->repository->update($this->application($job, ApplicationStatus::Interviewing, id: $stored->id), 1);
 
         try {
-            $this->repository->update($this->application($job, ApplicationStatus::Withdrawn), 1);
+            $this->repository->update($this->application($job, ApplicationStatus::Withdrawn, id: $stored->id), 1);
             self::fail('Expected a stale version to be rejected.');
         } catch (JobApplicationChangedException) {
         }
@@ -115,7 +115,25 @@ final class JobApplicationRepositoryTest extends TestCase
 
         $this->expectException(JobApplicationNotFoundException::class);
 
-        $this->repository->update($this->application($job), 1);
+        $this->repository->update($this->application($job, id: 1), 1);
+    }
+
+    #[Test]
+    public function anUpdateForAnApplicationThatWasDeletedAndTrackedAgainIsRejectedAndWritesNothing(): void
+    {
+        $job = $this->savedJob($this->userId());
+        $original = $this->repository->add($this->application($job));
+        $this->repository->deleteForSavedJob($job->userId, (int) $job->id);
+        $current = $this->repository->add($this->application($job, ApplicationStatus::Preparing, null));
+        self::assertSame(1, $current->version);
+
+        try {
+            $this->repository->update($this->application($job, ApplicationStatus::Withdrawn, id: $original->id), 1);
+            self::fail('Expected an update of the deleted application to be rejected.');
+        } catch (JobApplicationChangedException) {
+        }
+
+        self::assertEquals($current, $this->repository->findForSavedJob($job->userId, (int) $job->id));
     }
 
     #[Test]
@@ -158,13 +176,13 @@ final class JobApplicationRepositoryTest extends TestCase
         $first = $this->savedJob($userId, 'First Job');
         $second = $this->savedJob($userId, 'Second Job');
         $third = $this->savedJob($userId, 'Third Job');
-        $this->repository->add($this->application($first));
+        $firstApplication = $this->repository->add($this->application($first));
         $this->travel(1)->minute();
         $this->repository->add($this->application($second, ApplicationStatus::Preparing, null));
         $this->travel(1)->minute();
         $this->repository->add($this->application($third, ApplicationStatus::Rejected));
         $this->travel(1)->minute();
-        $this->repository->update($this->application($first, ApplicationStatus::Interviewing), 1);
+        $this->repository->update($this->application($first, ApplicationStatus::Interviewing, id: $firstApplication->id), 1);
         $this->repository->add($this->application($this->savedJob($this->userId(), 'Not Mine')));
 
         $page = $this->repository->pageForUser($userId, null, 1, 2);
@@ -232,9 +250,10 @@ final class JobApplicationRepositoryTest extends TestCase
         ?string $appliedOn = '2026-12-01',
         ?string $followUpOn = null,
         ?string $notes = null,
+        ?int $id = null,
     ): JobApplication {
         return new JobApplication(
-            id: null,
+            id: $id,
             userId: $job->userId,
             savedJobId: (int) $job->id,
             status: $status,

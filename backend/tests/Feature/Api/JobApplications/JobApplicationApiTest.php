@@ -50,6 +50,7 @@ final class JobApplicationApiTest extends TestCase
         ]))
             ->assertCreated()
             ->assertExactJson(['data' => [
+                'id' => DB::table('job_applications')->value('id'),
                 'saved_job_id' => $jobId,
                 'status' => 'interviewing',
                 'applied_on' => '2026-12-01',
@@ -102,7 +103,7 @@ final class JobApplicationApiTest extends TestCase
         $this->getJson("/api/saved-jobs/{$jobId}/application")
             ->assertNotFound()
             ->assertExactJson(['message' => 'No application is being tracked for this job.']);
-        $this->putJson("/api/saved-jobs/{$jobId}/application", $this->payload(['version' => 1]))
+        $this->putJson("/api/saved-jobs/{$jobId}/application", $this->payload(['id' => 1, 'version' => 1]))
             ->assertNotFound()
             ->assertExactJson(['message' => 'No application is being tracked for this job.']);
         $this->deleteJson("/api/saved-jobs/{$jobId}/application")
@@ -123,7 +124,7 @@ final class JobApplicationApiTest extends TestCase
         foreach ([
             $this->getJson("/api/saved-jobs/{$jobId}/application"),
             $this->postJson("/api/saved-jobs/{$jobId}/application", $this->payload()),
-            $this->putJson("/api/saved-jobs/{$jobId}/application", $this->payload(['status' => 'withdrawn', 'version' => 1])),
+            $this->putJson("/api/saved-jobs/{$jobId}/application", $this->payload(['status' => 'withdrawn', 'id' => DB::table('job_applications')->value('id'), 'version' => 1])),
             $this->deleteJson("/api/saved-jobs/{$jobId}/application"),
         ] as $response) {
             $response->assertNotFound()->assertExactJson(['message' => 'Saved job not found.']);
@@ -148,12 +149,13 @@ final class JobApplicationApiTest extends TestCase
     {
         $this->signIn();
         $jobId = $this->saveJob();
-        $this->postJson("/api/saved-jobs/{$jobId}/application", $this->payload(['notes' => 'Applied online.', 'follow_up_on' => '2026-12-08']))->assertCreated();
+        $id = $this->postJson("/api/saved-jobs/{$jobId}/application", $this->payload(['notes' => 'Applied online.', 'follow_up_on' => '2026-12-08']))->assertCreated()->json('data.id');
         $this->travel(1)->hour();
 
-        $this->putJson("/api/saved-jobs/{$jobId}/application", ['status' => 'offer', 'applied_on' => '2026-12-02', 'version' => 1])
+        $this->putJson("/api/saved-jobs/{$jobId}/application", ['status' => 'offer', 'applied_on' => '2026-12-02', 'id' => $id, 'version' => 1])
             ->assertOk()
             ->assertExactJson(['data' => [
+                'id' => $id,
                 'saved_job_id' => $jobId,
                 'status' => 'offer',
                 'applied_on' => '2026-12-02',
@@ -170,16 +172,35 @@ final class JobApplicationApiTest extends TestCase
     {
         $this->signIn();
         $jobId = $this->saveJob();
-        $this->postJson("/api/saved-jobs/{$jobId}/application", $this->payload())->assertCreated();
-        $this->putJson("/api/saved-jobs/{$jobId}/application", $this->payload(['status' => 'interviewing', 'version' => 1]))->assertOk();
+        $id = $this->postJson("/api/saved-jobs/{$jobId}/application", $this->payload())->assertCreated()->json('data.id');
+        $this->putJson("/api/saved-jobs/{$jobId}/application", $this->payload(['status' => 'interviewing', 'id' => $id, 'version' => 1]))->assertOk();
 
-        $this->putJson("/api/saved-jobs/{$jobId}/application", $this->payload(['status' => 'withdrawn', 'version' => 1]))
+        $this->putJson("/api/saved-jobs/{$jobId}/application", $this->payload(['status' => 'withdrawn', 'id' => $id, 'version' => 1]))
             ->assertConflict()
             ->assertExactJson(['message' => 'This application changed since you opened it. Reload to see the latest version.']);
 
         $this->getJson("/api/saved-jobs/{$jobId}/application")
             ->assertJsonPath('data.status', 'interviewing')
             ->assertJsonPath('data.version', 2);
+    }
+
+    #[Test]
+    public function anUpdateForAnApplicationThatWasDeletedAndTrackedAgainIsAConflictAndChangesNothing(): void
+    {
+        $this->signIn();
+        $jobId = $this->saveJob();
+        $staleId = $this->postJson("/api/saved-jobs/{$jobId}/application", $this->payload())->assertCreated()->json('data.id');
+        $this->deleteJson("/api/saved-jobs/{$jobId}/application")->assertNoContent();
+        $current = $this->postJson("/api/saved-jobs/{$jobId}/application", ['status' => 'preparing'])->assertCreated()->json('data');
+        $before = DB::table('job_applications')->first();
+
+        $this->putJson("/api/saved-jobs/{$jobId}/application", $this->payload(['status' => 'withdrawn', 'id' => $staleId, 'version' => 1]))
+            ->assertConflict()
+            ->assertExactJson(['message' => 'This application changed since you opened it. Reload to see the latest version.']);
+
+        self::assertSame(1, $current['version']);
+        self::assertEquals($before, DB::table('job_applications')->first());
+        $this->getJson("/api/saved-jobs/{$jobId}/application")->assertExactJson(['data' => $current]);
     }
 
     #[Test]
@@ -221,7 +242,7 @@ final class JobApplicationApiTest extends TestCase
             $this->postJson("/api/saved-jobs/{$jobId}/application", $this->payload())->assertCreated();
         }
 
-        $response = $this->json($method, "/api/saved-jobs/{$jobId}/application", $this->payload(['version' => 1, ...$overrides]))
+        $response = $this->json($method, "/api/saved-jobs/{$jobId}/application", $this->payload(['id' => DB::table('job_applications')->value('id') ?? 1, 'version' => 1, ...$overrides]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors($field);
 
@@ -246,6 +267,8 @@ final class JobApplicationApiTest extends TestCase
         yield 'a follow-up before the application date' => ['POST', ['follow_up_on' => '2026-11-30'], 'follow_up_on', 'The follow-up date cannot be before the application date.'];
         yield 'notes over the maximum length' => ['POST', ['notes' => str_repeat('a', 5001)], 'notes'];
         yield 'notes that are not text' => ['POST', ['notes' => ['a']], 'notes'];
+        yield 'an update without an id' => ['PUT', ['id' => null], 'id'];
+        yield 'an id that is not an integer' => ['PUT', ['id' => '1'], 'id'];
         yield 'an update without a version' => ['PUT', ['version' => null], 'version'];
         yield 'a version that is not an integer' => ['PUT', ['version' => '1'], 'version'];
         yield 'a version below one' => ['PUT', ['version' => 0], 'version'];
@@ -261,7 +284,7 @@ final class JobApplicationApiTest extends TestCase
         $this->travel(1)->minute();
         $this->postJson("/api/saved-jobs/{$second}/application", ['status' => 'preparing'])->assertCreated();
         $this->travel(1)->minute();
-        $this->putJson("/api/saved-jobs/{$first}/application", $this->payload(['status' => 'rejected', 'version' => 1]))->assertOk();
+        $this->putJson("/api/saved-jobs/{$first}/application", $this->payload(['status' => 'rejected', 'id' => DB::table('job_applications')->where('saved_job_id', $first)->value('id'), 'version' => 1]))->assertOk();
 
         $this->signIn();
         $this->postJson('/api/saved-jobs/'.$this->saveJob('Not Mine').'/application', $this->payload())->assertCreated();

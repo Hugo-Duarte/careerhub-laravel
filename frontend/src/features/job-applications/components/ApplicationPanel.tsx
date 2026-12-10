@@ -43,37 +43,46 @@ function saveErrorMessage(error: unknown): string {
   return 'The application could not be saved. Please try again.'
 }
 
+/**
+ * The application as it was when editing began; null when tracking a new one. Background
+ * refreshes of the query must not change what the open form creates or updates.
+ */
+interface EditSession {
+  original: JobApplicationDto | null
+}
+
 export function ApplicationPanel({ savedJobId }: { savedJobId: string }) {
   const { data, isPending, isError, refetch, isFetching } = useJobApplication(savedJobId)
-  const [isEditing, setIsEditing] = useState(false)
+  const [session, setSession] = useState<EditSession | null>(null)
+  const endSession = () => {
+    setSession(null)
+  }
 
   return (
     <section aria-labelledby="application-heading" className="grid gap-3">
       <h2 id="application-heading" className="text-lg font-semibold">
         Application
       </h2>
-      {isPending ? (
+      {session !== null ? (
+        <EditApplication
+          savedJobId={savedJobId}
+          application={session.original}
+          onReload={() => void refetch()}
+          onDone={endSession}
+        />
+      ) : isPending ? (
         <LoadingStatus>Loading your application…</LoadingStatus>
       ) : isError ? (
         <ErrorAlert onRetry={() => void refetch()} isRetrying={isFetching}>
           Your application for this job could not be loaded.
         </ErrorAlert>
-      ) : isEditing ? (
-        <EditApplication
-          savedJobId={savedJobId}
-          application={data}
-          onReload={() => void refetch()}
-          onDone={() => {
-            setIsEditing(false)
-          }}
-        />
       ) : data === null ? (
         <div className="grid justify-items-start gap-2">
           <p className="text-slate-700">You are not tracking an application for this job.</p>
           <Button
             variant="primary"
             onClick={() => {
-              setIsEditing(true)
+              setSession({ original: null })
             }}
           >
             Track application
@@ -84,7 +93,7 @@ export function ApplicationPanel({ savedJobId }: { savedJobId: string }) {
           savedJobId={savedJobId}
           application={data}
           onEdit={() => {
-            setIsEditing(true)
+            setSession({ original: data })
           }}
         />
       )}
@@ -109,7 +118,10 @@ function EditApplication({ savedJobId, application, onReload, onDone }: EditAppl
       track.mutate({ savedJobId, request }, { onSuccess: onDone })
     } else {
       update.mutate(
-        { savedJobId, request: { ...request, version: application.version } },
+        {
+          savedJobId,
+          request: { ...request, id: application.id, version: application.version },
+        },
         { onSuccess: onDone },
       )
     }

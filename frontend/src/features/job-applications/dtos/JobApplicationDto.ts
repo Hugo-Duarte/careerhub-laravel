@@ -13,12 +13,13 @@ export type ApplicationStatus = (typeof applicationStatuses)[number]
 
 /** Dates are `YYYY-MM-DD`; `created_at` and `updated_at` are ISO 8601 UTC timestamps. */
 export interface JobApplicationDto {
+  id: number
   saved_job_id: number
   status: ApplicationStatus
   applied_on: string | null
   follow_up_on: string | null
   notes: string | null
-  /** Sent back on update; a stale version is rejected with 409. */
+  /** Sent back with `id` on update; a different record or a stale version is rejected with 409. */
   version: number
   created_at: string
   updated_at: string
@@ -61,5 +62,6 @@ export interface JobApplicationRequestDto {
 }
 
 export interface JobApplicationUpdateDto extends JobApplicationRequestDto {
+  id: number
   version: number
 }

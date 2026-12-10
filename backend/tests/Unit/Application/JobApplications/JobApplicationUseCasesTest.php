@@ -110,7 +110,7 @@ final class JobApplicationUseCasesTest extends TestCase
         $created = $this->track()->execute(self::USER_ID, $this->savedJobId, $this->data(notes: 'First note.'));
         CarbonImmutable::setTestNow('2026-12-10 11:00:00');
 
-        $updated = $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Interviewing, followUpOn: '2026-12-15'), 1);
+        $updated = $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Interviewing, followUpOn: '2026-12-15'), expectedId: 1, expectedVersion: 1);
 
         self::assertSame(ApplicationStatus::Interviewing, $updated->status);
         self::assertSame('2026-12-15', $updated->followUpOn?->toDateString());
@@ -125,7 +125,7 @@ final class JobApplicationUseCasesTest extends TestCase
     {
         $this->track()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Rejected));
 
-        $updated = $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Preparing, appliedOn: null), 1);
+        $updated = $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Preparing, appliedOn: null), expectedId: 1, expectedVersion: 1);
 
         self::assertSame(ApplicationStatus::Preparing, $updated->status);
     }
@@ -134,11 +134,29 @@ final class JobApplicationUseCasesTest extends TestCase
     public function updatingWithAStaleVersionIsAConflictAndChangesNothing(): void
     {
         $this->track()->execute(self::USER_ID, $this->savedJobId, $this->data());
-        $current = $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Interviewing), 1);
+        $current = $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Interviewing), expectedId: 1, expectedVersion: 1);
 
         try {
-            $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Withdrawn), 1);
+            $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Withdrawn), expectedId: 1, expectedVersion: 1);
             self::fail('Expected a version conflict.');
+        } catch (JobApplicationChangedException) {
+        }
+
+        self::assertSame($current, $this->applications->findForSavedJob(self::USER_ID, $this->savedJobId));
+    }
+
+    #[Test]
+    public function updatingAnApplicationThatWasDeletedAndTrackedAgainIsAConflictAndChangesNothing(): void
+    {
+        $original = $this->track()->execute(self::USER_ID, $this->savedJobId, $this->data());
+        $this->applications->deleteForSavedJob(self::USER_ID, $this->savedJobId);
+        $current = $this->track()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Preparing, appliedOn: null));
+        self::assertSame(1, $current->version);
+        self::assertNotSame($original->id, $current->id);
+
+        try {
+            $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(ApplicationStatus::Withdrawn), expectedId: (int) $original->id, expectedVersion: 1);
+            self::fail('Expected a conflict for the deleted application.');
         } catch (JobApplicationChangedException) {
         }
 
@@ -150,7 +168,7 @@ final class JobApplicationUseCasesTest extends TestCase
     {
         $this->expectException(JobApplicationNotFoundException::class);
 
-        $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(), 1);
+        $this->update()->execute(self::USER_ID, $this->savedJobId, $this->data(), expectedId: 1, expectedVersion: 1);
     }
 
     #[Test]
@@ -161,7 +179,7 @@ final class JobApplicationUseCasesTest extends TestCase
 
         $this->expectException(SavedJobNotFoundException::class);
 
-        $this->update()->execute(self::USER_ID, $otherJobId, $this->data(ApplicationStatus::Withdrawn), 1);
+        $this->update()->execute(self::USER_ID, $otherJobId, $this->data(ApplicationStatus::Withdrawn), expectedId: 1, expectedVersion: 1);
     }
 
     private function track(): TrackJobApplicationUseCase

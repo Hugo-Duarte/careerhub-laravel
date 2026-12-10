@@ -23,6 +23,7 @@ function isTimestamp(value: unknown): value is string {
 
 function hasApplicationFields(value: Record<string, unknown>): boolean {
   return (
+    isInteger(value.id) &&
     isInteger(value.saved_job_id) &&
     oneOf(applicationStatuses)(value.status) &&
     nullable(isCalendarDate)(value.applied_on) &&
