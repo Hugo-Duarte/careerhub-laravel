@@ -2,7 +2,7 @@
 
 A personal job-search assistant: a Laravel REST API and an independent React single-page application.
 
-> **Status:** MVP in progress. Authentication, professional profiles, job search through the Reed API, saved jobs and suitability assessment are complete; application tracking is next. AI features follow in phase 2.
+> **Status:** MVP in progress. Authentication, professional profiles, job search through the Reed API, saved jobs, suitability assessment and application tracking are complete; UI refinement and release are next. AI features follow in phase 2.
 
 ## Features
 
@@ -15,6 +15,7 @@ A personal job-search assistant: a Laravel REST API and an independent React sin
 - Paginated search results (25 per page) and detailed job listings with plain-text descriptions and a link to the original listing
 - Saved jobs: save a job from search results as a read-only snapshot fetched by the backend, or enter a job found elsewhere by hand and edit it later
 - Deterministic suitability of saved jobs: pass, fail or unknown for each configured job preference, with the reason and evidence, calculated on request and never as a weighted score
+- Application tracking: one application per saved job with status, application date, follow-up date and notes, listed on an Applications page with a status filter and protected against conflicting edits
 - Provider-independent integration: the application layer depends on a job provider contract, and Reed is one adapter behind it
 - Architectural governance through [architecture decision records](docs/adr/README.md), with automated dependency boundary checks: backend architecture tests for the layers and ESLint import rules in the SPA
 - PostgreSQL 18 in Docker, with an isolated and guarded test database
@@ -22,7 +23,6 @@ A personal job-search assistant: a Laravel REST API and an independent React sin
 
 **Remaining MVP:**
 
-- Application tracking
 - UI/UX refinement
 - Final verification and release
 
